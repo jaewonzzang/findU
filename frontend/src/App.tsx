@@ -147,16 +147,16 @@ const Home = () => {
 
     return (
         <div className="flex h-[100dvh] flex-col overflow-hidden md:flex-row">
-            <main className="z-20 flex shrink-0 flex-col bg-white md:h-full md:w-[400px] md:border-r md:border-line">
+            <main className="z-20 flex shrink-0 flex-col bg-white md:h-full md:w-[360px] md:border-r md:border-line">
                 <div className="shrink-0 px-5 pb-4 pt-3 md:px-6 md:pb-6 md:pt-5">
                     <div className="mb-3 flex h-11 items-center justify-between md:mb-5">
-                        <button type="button" onClick={handleReset} className="text-title font-bold" aria-label="findU 처음으로">
+                        <button type="button" onClick={handleReset} className="text-title font-semibold" aria-label="findU 처음으로">
                             findU
                         </button>
                         <AuthButton />
                     </div>
                     {!showResultsPanel && (
-                        <h1 className="mb-3 text-title font-bold md:mb-4 md:text-display">
+                        <h1 className="mb-3 text-title font-semibold md:mb-4 md:text-display">
                             우리 집에서 <br className="hidden md:block" />
                             가까운 대학 찾기
                         </h1>

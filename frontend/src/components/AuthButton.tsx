@@ -71,12 +71,12 @@ const AuthButton: React.FC = () => {
                 {user.profile_image && (
                     <img src={user.profile_image} alt="" className="h-7 w-7 rounded-full object-cover" />
                 )}
-                <span className="font-semibold">{user.nickname}</span>
+                <span className="font-medium">{user.nickname}</span>
             </button>
 
             {open && (
                 <div className={menu}>
-                    <h3 className="text-small font-semibold">저장한 주소</h3>
+                    <h3 className="text-small font-medium">저장한 주소</h3>
                     {addresses.length === 0 ? (
                         <p className="mt-1 text-small text-sub">아직 없어요. 검색한 뒤 저장할 수 있어요.</p>
                     ) : (
@@ -99,7 +99,7 @@ const AuthButton: React.FC = () => {
                         </ul>
                     )}
 
-                    <h3 className="mt-4 text-small font-semibold">관심 대학</h3>
+                    <h3 className="mt-4 text-small font-medium">관심 대학</h3>
                     {favorites.length > 0 && (
                         <ul className="mt-1 max-h-40 overflow-y-auto text-small">
                             {favorites.map((u) => (

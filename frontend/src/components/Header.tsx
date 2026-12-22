@@ -6,12 +6,12 @@ const Header: React.FC = () => {
     const location = useLocation();
 
     const linkClass = (path: string) =>
-        location.pathname === path ? "font-semibold" : "text-sub hover:text-ink";
+        location.pathname === path ? "font-medium" : "text-sub hover:text-ink";
 
     return (
         <header className="sticky top-0 z-40 border-b border-line bg-white">
             <div className="mx-auto flex h-16 max-w-3xl items-center justify-between gap-6 px-5">
-                <Link to="/" className="text-title font-bold">
+                <Link to="/" className="text-title font-semibold">
                     findU
                 </Link>
                 <nav className="flex items-center gap-5 text-small">
