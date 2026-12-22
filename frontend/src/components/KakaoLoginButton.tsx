@@ -4,7 +4,7 @@ const KakaoLoginButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
     <button
         type="button"
         onClick={onClick}
-        className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-kakao text-small font-semibold text-ink"
+        className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-kakao text-small font-medium text-ink"
     >
         {/* Kakao 심볼(말풍선) */}
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>

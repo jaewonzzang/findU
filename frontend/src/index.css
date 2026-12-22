@@ -16,6 +16,27 @@
     }
 }
 
+/* 브라우저 기본 슬라이더는 굵고 둥글어서 얇은 선과 작은 손잡이로 바꾼다. */
+.range {
+    appearance: none;
+    background: linear-gradient(theme("colors.ink"), theme("colors.ink")) left / var(--fill) 2px no-repeat,
+        linear-gradient(theme("colors.line"), theme("colors.line")) left / 100% 2px no-repeat;
+}
+.range::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: theme("colors.ink");
+}
+.range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 9999px;
+    background: theme("colors.ink");
+}
+
 @media (prefers-reduced-motion: reduce) {
     * {
         transition-duration: 0.01ms !important;

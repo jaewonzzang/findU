@@ -113,10 +113,10 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                     onPointerUp={handlePointerUp}
                     onPointerCancel={handlePointerCancel}
                 >
-                    <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-sub md:hidden" aria-hidden />
+                    <div className="mx-auto mb-1 h-1 w-8 rounded-full bg-line md:hidden" aria-hidden />
                     <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                            <h2 className="flex h-11 items-center text-title font-bold" aria-live="polite">
+                            <h2 className="flex h-11 items-center text-title font-semibold" aria-live="polite">
                                 <span className="sr-only">{origin}에서 </span>
                                 {loading ? "통학 시간 계산 중" : `${maxMinutes}분 안에 ${results.length}곳`}
                             </h2>
@@ -154,7 +154,8 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                         step={5}
                         value={maxMinutes}
                         onChange={(e) => onMaxMinutesChange(Number(e.target.value))}
-                        className="mt-1 h-6 w-full cursor-pointer accent-accent"
+                        style={{ "--fill": `${((maxMinutes - 10) / 110) * 100}%` } as React.CSSProperties}
+                        className="range mt-1 h-6 w-full cursor-pointer"
                         aria-label="최대 통학 시간"
                         aria-valuetext={`${maxMinutes}분`}
                     />
@@ -165,9 +166,9 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                 {loading ? (
                     <ul aria-hidden>
                         {[112, 96, 128, 104, 120].map((w) => (
-                            <li key={w} className="flex h-14 items-center justify-between px-5 md:px-6">
-                                <div className="h-6 rounded bg-fill" style={{ width: w }} />
-                                <div className="h-6 w-12 rounded bg-fill" />
+                            <li key={w} className="flex h-11 items-center justify-between px-5 md:px-6">
+                                <div className="h-4 rounded bg-fill" style={{ width: w }} />
+                                <div className="h-4 w-10 rounded bg-fill" />
                             </li>
                         ))}
                     </ul>
@@ -192,19 +193,19 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                                             type="button"
                                             onClick={() => onSelect(r.university_id)}
                                             aria-pressed={selected}
-                                            className={`block w-full px-5 py-[15px] text-left -outline-offset-2 md:px-6 ${
+                                            className={`block w-full px-5 py-[11px] text-left -outline-offset-2 md:px-6 ${
                                                 selected ? "bg-fill" : "hover:bg-fill"
                                             }`}
                                         >
-                                            <span className="flex items-center justify-between gap-3 leading-[26px]">
-                                                <span className="min-w-0 truncate font-semibold">
+                                            <span className="flex items-center justify-between gap-3 leading-[22px]">
+                                                <span className="min-w-0 truncate">
                                                     {fullUniversityName(r.university_id, r.university_name)}
                                                 </span>
-                                                <span className="shrink-0 text-title font-bold tabular-nums leading-[26px]">
+                                                <span className="shrink-0 font-medium tabular-nums">
                                                     {r.duration_minutes}분
                                                 </span>
                                             </span>
-                                            {selected && <span className="mt-1 block">{r.route_summary}</span>}
+                                            {selected && <span className="mt-0.5 block text-small">{r.route_summary}</span>}
                                         </button>
                                     </li>
                                 );
@@ -214,19 +215,19 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                             <button
                                 type="button"
                                 onClick={onShowAll}
-                                className="h-14 w-full px-5 text-left font-semibold text-accent -outline-offset-2 hover:bg-fill md:px-6"
+                                className="h-11 w-full px-5 text-left font-medium text-accent -outline-offset-2 hover:bg-fill md:px-6"
                             >
                                 {hiddenCount}곳 더 보기
                             </button>
                         )}
                         {hiddenCount === 0 && (
                             <div className="px-5 pb-6 pt-3 md:px-6">
-                                <p>급행과 버스 시간표가 빠진 어림값이에요.</p>
+                                <p className="text-small">급행과 버스 시간표가 빠진 어림값이에요.</p>
                                 {saveAction && (
                                     <button
                                         type="button"
                                         onClick={saveAction.onClick}
-                                        className="h-11 font-semibold text-accent hover:underline"
+                                        className="h-11 font-medium text-accent hover:underline"
                                     >
                                         {saveAction.label}
                                     </button>

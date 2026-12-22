@@ -64,7 +64,7 @@ function arrangeLabels(root: HTMLElement) {
 
 // 학사모 — 관심 대학 마커 안에 넣는다.
 const GRADUATION_CAP =
-    '<svg width="16" height="16" viewBox="0 0 24 24" fill="white" aria-hidden><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5L12 3zM5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.5-7-3.5z"/></svg>';
+    '<svg width="12" height="12" viewBox="0 0 24 24" fill="white" aria-hidden><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5L12 3zM5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.5-7-3.5z"/></svg>';
 
 const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
     homeLocation,
@@ -204,8 +204,8 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
                 map,
                 icon: {
                     content:
-                        '<div class="findu-keep" style="box-sizing:border-box;background:' + INK_COLOR + ';width:20px;height:20px;border-radius:9999px;border:3px solid white;box-shadow:0 0 0 1px ' + INK_COLOR + '"></div>',
-                    anchor: new window.naver.maps.Point(10, 10),
+                        '<div class="findu-keep" style="box-sizing:border-box;background:' + INK_COLOR + ';width:14px;height:14px;border-radius:9999px;border:2px solid white;box-shadow:0 0 0 1px ' + INK_COLOR + '"></div>',
+                    anchor: new window.naver.maps.Point(7, 7),
                 },
                 zIndex: 1000,
             });
@@ -222,8 +222,8 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
                 map,
                 title: saved.address,
                 icon: {
-                    content: `<div style="position:relative;width:26px;height:32px"><div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;background:${INK_COLOR};border:3px solid white;border-radius:9999px;box-shadow:0 2px 6px rgba(0,0,0,0.3);color:white;font-size:12px;line-height:1">★</div><div style="position:absolute;top:25px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid white"></div></div>`,
-                    anchor: new window.naver.maps.Point(13, 32),
+                    content: `<div style="position:relative;width:20px;height:25px"><div style="display:flex;align-items:center;justify-content:center;width:20px;height:20px;background:${INK_COLOR};border:2px solid white;border-radius:9999px;box-shadow:0 1px 3px rgba(0,0,0,0.3);color:white;font-size:10px;line-height:1">★</div><div style="position:absolute;top:19px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:6px solid white"></div></div>`,
+                    anchor: new window.naver.maps.Point(10, 25),
                 },
                 zIndex: 900,
             });
@@ -244,19 +244,17 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
             const isListed = rank !== undefined && rank <= labelCount;
 
             const color = result ? ACCENT_COLOR : NEUTRAL_COLOR;
-            const size = isSelected ? 24 : isListed ? 16 : 10;
-            const border = isSelected ? 7 : isListed ? 4 : 3;
+            const size = isSelected ? 16 : isListed ? 12 : 8;
 
-            // 관심 대학은 점 대신 학사모 마커로 바꾼다. 나머지는 결과 목록의 선 끝과 같은
-            // 노선도 역 모양(흰 원 + 굵은 테두리)이다.
+            // 관심 대학은 점 대신 학사모 마커로 바꾼다. 투명한 테두리는 작은 점을 누르기 쉽게 한다.
             const dot = isFavorite
-                ? `<div style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;background:${color};border:3px solid white;border-radius:9999px;box-shadow:0 2px 8px rgba(0,0,0,0.3);cursor:pointer">${GRADUATION_CAP}</div>`
-                : `<div class="findu-keep" style="box-sizing:border-box;background:white;width:${size}px;height:${size}px;border-radius:9999px;border:${border}px solid ${color};box-shadow:0 0 0 1.5px white;cursor:pointer"></div>`;
+                ? `<div style="display:flex;align-items:center;justify-content:center;width:22px;height:22px;background:${color};border:2px solid white;border-radius:9999px;box-shadow:0 2px 8px rgba(0,0,0,0.3);cursor:pointer">${GRADUATION_CAP}</div>`
+                : `<div class="findu-keep" style="box-sizing:border-box;background:${color};width:${size}px;height:${size}px;border-radius:9999px;border:1.5px solid white;cursor:pointer"><div style="position:absolute;inset:-10px"></div></div>`;
 
-            const iconSize = isFavorite ? 30 : size;
-            const labelTop = isFavorite ? 34 : size + 4;
+            const iconSize = isFavorite ? 22 : size;
+            const labelTop = isFavorite ? 25 : size + 3;
             const positionedLabel = result && isListed && !isSelected
-                ? `<div class="findu-label" data-rank="${rank ?? 99}" style="visibility:hidden;position:absolute;top:${labelTop}px;left:50%;transform:translateX(-50%);background:white;padding:1px 6px;border-radius:4px;font-size:14px;font-weight:600;color:${INK_COLOR};box-shadow:0 0 0 1px #DFE2E6;white-space:nowrap">${shortUniversityName(uni.id, uni.name)} ${result.duration_minutes}분</div>`
+                ? `<div class="findu-label" data-rank="${rank ?? 99}" style="visibility:hidden;position:absolute;top:${labelTop}px;left:50%;transform:translateX(-50%);background:white;padding:1px 5px;border-radius:3px;font-size:12px;font-weight:500;color:${INK_COLOR};box-shadow:0 0 0 1px #DFE2E6;white-space:nowrap">${shortUniversityName(uni.id, uni.name)} ${result.duration_minutes}분</div>`
                 : "";
 
             const marker = new window.naver.maps.Marker({
@@ -273,7 +271,7 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
             const infoLabel = result ? `${uni.name} ${result.duration_minutes}분` : uni.name;
             const showInfo = () => {
                 infoWindowRef.current.setContent(
-                    `<div class="findu-keep" style="background:${INK_COLOR};color:white;font-size:15px;font-weight:600;padding:5px 10px;border-radius:6px;white-space:nowrap">${infoLabel}</div>`
+                    `<div class="findu-keep" style="background:${INK_COLOR};color:white;font-size:13px;font-weight:500;padding:3px 8px;border-radius:4px;white-space:nowrap">${infoLabel}</div>`
                 );
                 infoWindowRef.current.open(mapRef.current, marker);
             };

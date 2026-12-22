@@ -93,7 +93,7 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ origin, onSearch, l
 
     return (
         <form onSubmit={handleSubmit} className="relative" autoComplete="off">
-            <div className="flex h-12 items-center rounded-lg border border-sub bg-white focus-within:border-ink focus-within:ring-1 focus-within:ring-ink">
+            <div className="flex h-11 items-center rounded-lg border border-line bg-white focus-within:border-ink focus-within:ring-1 focus-within:ring-ink">
                 <input
                     type="text"
                     value={value}
@@ -108,13 +108,13 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ origin, onSearch, l
                     role="combobox"
                     aria-expanded={open}
                     aria-autocomplete="list"
-                    className="h-full min-w-0 flex-1 rounded-lg bg-transparent px-4 text-body text-ink placeholder-sub outline-none"
+                    className="h-full min-w-0 flex-1 rounded-lg bg-transparent px-3.5 text-[16px] text-ink md:text-body placeholder-sub outline-none"
                     readOnly={loading}
                 />
                 <button
                     type="submit"
                     disabled={loading || !value.trim()}
-                    className="h-full shrink-0 rounded-lg px-4 font-semibold text-accent disabled:text-sub"
+                    className="h-full shrink-0 rounded-lg px-4 font-medium text-accent disabled:text-sub"
                 >
                     검색
                 </button>
@@ -129,7 +129,7 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ origin, onSearch, l
             {open && suggestions.length > 0 && (
                 <ul
                     role="listbox"
-                    className="absolute inset-x-0 top-12 z-30 mt-1 max-h-80 overflow-y-auto rounded-lg border border-line bg-white py-1 shadow-lg"
+                    className="absolute inset-x-0 top-11 z-30 mt-1 max-h-80 overflow-y-auto rounded-lg border border-line bg-white py-1 shadow-lg"
                 >
                     {suggestions.map((s, i) => (
                         <li

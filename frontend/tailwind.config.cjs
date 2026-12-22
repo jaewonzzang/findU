@@ -16,10 +16,10 @@ module.exports = {
             kakao: "#FEE500", // 카카오 로그인 버튼에만
         },
         fontSize: {
-            small: ["15px", "1.5"],
-            body: ["17px", "1.5"],
-            title: ["20px", "1.4"],
-            display: ["28px", "1.3"],
+            small: ["13px", "1.5"],
+            body: ["15px", "1.5"],
+            title: ["17px", "1.4"],
+            display: ["22px", "1.3"],
         },
         extend: {
             fontFamily: {

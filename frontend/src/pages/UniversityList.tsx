@@ -9,7 +9,7 @@ const UniversityList: React.FC = () => {
 
     return (
         <div className="mx-auto max-w-3xl px-5 py-8">
-            <h1 className="mb-4 text-display font-bold">대학 목록</h1>
+            <h1 className="mb-4 text-display font-semibold">대학 목록</h1>
 
             <ul className="border-t border-line">
                 {UNIVERSITIES.map((uni) => {
@@ -18,7 +18,7 @@ const UniversityList: React.FC = () => {
                         <li key={uni.id} className="flex items-center justify-between gap-4 border-b border-line py-3">
                             <div className="min-w-0">
                                 <h2>
-                                    <span className="font-semibold">{uni.name}</span>
+                                    <span className="font-medium">{uni.name}</span>
                                     {uni.campus !== "본교" && (
                                         <span className="ml-1.5 text-small text-sub">
                                             {uni.campus.replace("캠퍼스", "")}

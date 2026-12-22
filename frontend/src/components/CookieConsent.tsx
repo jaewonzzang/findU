@@ -35,7 +35,7 @@ const CookieConsent: React.FC = () => {
             <p className="text-small">
                 로그인 상태를 유지하는 데만 쿠키를 써요. 2주 동안 쓰지 않으면 지워져요.
             </p>
-            <div className="mt-3 flex justify-end gap-2 text-small font-semibold">
+            <div className="mt-3 flex justify-end gap-2 text-small font-medium">
                 <button type="button" onClick={() => answer("0")} className="h-11 rounded-lg px-4 hover:bg-fill">
                     거부
                 </button>
