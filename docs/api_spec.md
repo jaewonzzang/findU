@@ -9,7 +9,7 @@ Base URL (로컬): `http://localhost:8000`
 연동 상태 확인(외부 호출 없음).
 
 ```json
-{ "status": "ok", "naver_keys": true, "kakao_key": true, "favorites_store": true }
+{ "status": "ok", "naver_keys": true, "kakao_key": true, "favorites_store": true, "direct_access_blocked": true, "sees_client_ip": true }
 ```
 
 ### `GET /api/universities`
@@ -20,7 +20,7 @@ Base URL (로컬): `http://localhost:8000`
 ```
 
 ### `POST /api/commute`
-집 주소 → 각 대학 통학 시간(가까운 순 정렬). IP당 분당 10회 제한.
+집 주소 → 각 대학 통학 시간(가까운 순 정렬). IP당 분당 10회 제한. 캐시에 없는 출발지는 하루 횟수도 센다(비로그인 3회, 로그인 20회, 서비스 전체 50회, 한국 시간 자정 초기화).
 
 요청:
 ```json
@@ -50,6 +50,7 @@ Base URL (로컬): `http://localhost:8000`
 ```
 - `is_fallback: true` → API 키 없음/외부 API 실패로 추정치 사용. `home_location: null`도 동반.
 - 주소 매칭 0건(입력 오류) → `404` + `{ "detail": "..." }` (폴백하지 않음).
+- 하루 한도 초과 → `429` + `{ "detail": "...", "code": "login_required" | "daily_user" | "daily_total" }`
 
 ### `GET /api/autocomplete?query=`
 Kakao 로컬 키워드 검색 프록시. 2글자 미만이면 빈 배열. IP당 분당 60회.
@@ -63,7 +64,7 @@ Kakao 로컬 키워드 검색 프록시. 2글자 미만이면 빈 배열. IP당 
 | GET | `/api/auth/me` | 현재 사용자. 로그아웃 상태면 `401` |
 | POST | `/api/auth/logout` | 세션 쿠키 삭제 |
 
-세션 쿠키는 `SESSION_MAX_AGE`(기본 300초) 후 만료. 배포 시 `Secure`, 로컬 http는 `SESSION_HTTPS_ONLY=false`로 해제.
+세션 쿠키는 `SESSION_MAX_AGE`(기본 2주) 후 만료. 배포 시 `Secure`, 로컬 http는 `SESSION_HTTPS_ONLY=false`로 해제.
 
 ## 즐겨찾기 (로그인 필수 · Supabase)
 

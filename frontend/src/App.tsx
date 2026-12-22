@@ -4,6 +4,7 @@ import Header from "./components/Header";
 import MinimalSearchBar, { type Origin } from "./components/MinimalSearchBar";
 import MapContainer, { type MapContainerHandle } from "./components/MapContainer";
 import AuthButton from "./components/AuthButton";
+import KakaoLoginButton from "./components/KakaoLoginButton";
 import UniversityList from "./pages/UniversityList";
 import UniversityListModal from "./components/UniversityListModal";
 import About from "./pages/About";
@@ -20,7 +21,7 @@ import "./index.css";
 const Home = () => {
     const [universities, setUniversities] = useState<University[]>([]);
     const [maxMinutes, setMaxMinutes] = useState<number>(60);
-    const { search, reset, results, homeLocation, loading, error } = useSearch();
+    const { search, reset, results, homeLocation, loading, error, needsLogin } = useSearch();
     const { user, loading: authLoading, login } = useAuth();
     const { addresses, save, favoriteIds } = useFavorites();
     const [origin, setOrigin] = useState<Origin | null>(null);
@@ -90,14 +91,14 @@ const Home = () => {
     );
     const showResultsPanel = loading || results !== null;
 
-    // 로그인은 "이 주소 저장"을 누를 때 처음 요구한다. 카카오 로그인은 페이지를 떠났다 돌아오므로
+    // 로그인은 주소를 저장하거나 하루 검색 횟수를 다 썼을 때 요구한다. 카카오 로그인은 페이지를 떠났다 돌아오므로
     // 검색하던 주소를 잠시 보관했다가, 돌아오면 같은 결과를 다시 띄워준다.
     const PENDING_KEY = "findu:pendingOrigin";
     const canOfferLoginToSave = !user && !authLoading && hasSavableOrigin;
-    const handleLoginToSave = () => {
+    const handleLoginAndReturn = () => {
         if (!origin) return;
         try {
-            sessionStorage.setItem(PENDING_KEY, JSON.stringify({ ...origin, coords: homeLocation ?? undefined }));
+            sessionStorage.setItem(PENDING_KEY, JSON.stringify({ ...origin, coords: homeLocation ?? origin.coords }));
         } catch {
             /* 저장소를 못 쓰면 복귀 후 다시 검색하면 된다 */
         }
@@ -132,7 +133,7 @@ const Home = () => {
     const saveAction = canSaveCurrent
         ? { label: "이 주소 저장", onClick: handleSaveCurrent }
         : canOfferLoginToSave
-          ? { label: "로그인하고 저장", onClick: handleLoginToSave }
+          ? { label: "로그인하고 저장", onClick: handleLoginAndReturn }
           : null;
 
     return (
@@ -157,6 +158,11 @@ const Home = () => {
                         loading={loading}
                         error={error ?? actionError ?? (loginFailed ? "카카오 로그인에 실패했어요. 다시 시도해 주세요." : null)}
                     />
+                    {needsLogin && !user && (
+                        <div className="mt-3">
+                            <KakaoLoginButton onClick={handleLoginAndReturn} />
+                        </div>
+                    )}
                     <SavedAddresses addresses={addresses} onSelect={handleSearch} />
                     {!showResultsPanel && (
                         <p className="mt-4 hidden text-sub md:block">
