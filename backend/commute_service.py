@@ -8,7 +8,8 @@ import httpx
 import commute_cache
 from universities import UNIVERSITIES
 from models import CommuteResult, TransportMode
-from naver_client import get_geocode, get_direction_duration
+from kakao_client import KakaoKeyMissingError, search_keyword
+from naver_client import AddressNotFoundError, get_geocode, get_direction_duration
 
 
 def fake_duration_minutes(address: str, university_name: str, mode: TransportMode) -> int:
@@ -21,17 +22,46 @@ def fake_duration_minutes(address: str, university_name: str, mode: TransportMod
     return max(10, min(minutes, 90))
 
 
+async def resolve_start(
+    client: httpx.AsyncClient,
+    address: str,
+    lat: float | None,
+    lng: float | None,
+) -> Tuple[float, float] | None:
+    """
+    출발지 좌표를 구한다. 좌표가 함께 오면 그대로 쓰고, 없으면 주소를 지오코딩한다.
+
+    Naver 지오코딩은 도로명/지번만 받아서 "합정역" 같은 장소 이름은 매칭되지 않는다.
+    이때는 Kakao 키워드 검색의 첫 결과를 쓰고, 그것도 없으면 AddressNotFoundError를 그대로 올린다.
+    """
+    if lat is not None and lng is not None:
+        return lat, lng
+
+    try:
+        return await get_geocode(client, address)
+    except AddressNotFoundError:
+        try:
+            places = await search_keyword(address)
+        except (KakaoKeyMissingError, httpx.HTTPError):
+            places = []
+        if not places:
+            raise
+        return places[0]["lat"], places[0]["lng"]
+
+
 async def get_commute_results(
     address: str,
     transport_mode: TransportMode,
     max_commute_minutes: int | None = None,
+    lat: float | None = None,
+    lng: float | None = None,
 ) -> Tuple[List[CommuteResult], Dict | None]:
     use_real_api = False
     start_lat = start_lng = 0.0
     api_results: List[Optional[Tuple[int, str]]] = [None for _ in UNIVERSITIES]
 
     async with httpx.AsyncClient(timeout=15.0) as client:
-        user_coords = await get_geocode(client, address)
+        user_coords = await resolve_start(client, address, lat, lng)
         use_real_api = user_coords is not None
 
         if use_real_api:

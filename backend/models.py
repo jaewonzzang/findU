@@ -1,7 +1,7 @@
 # backend/models.py
 
 from typing import Literal, List
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 TransportMode = Literal["transit", "car"]
@@ -11,6 +11,9 @@ class CommuteRequest(BaseModel):
     address: str
     transport_mode: TransportMode = "transit"
     max_commute_minutes: int | None = None
+    # 자동완성·저장 주소처럼 좌표를 이미 아는 경우. 둘 다 있으면 지오코딩을 건너뛴다.
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lng: float | None = Field(default=None, ge=-180, le=180)
 
 
 class University(BaseModel):
