@@ -1,6 +1,6 @@
 // src/types/university.ts
 
-export type TransportMode = "transit" | "car";
+export type TransportMode = "transit";
 
 export interface University {
     id: string;
@@ -17,7 +17,6 @@ export interface CommuteResult {
     duration_minutes: number;
     transport_mode: TransportMode;
     route_summary: string;
-    is_fallback?: boolean;
 }
 
 export interface CommuteResponse {

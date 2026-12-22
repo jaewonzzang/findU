@@ -213,17 +213,18 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                                                 )}
                                             </span>
                                             <span className="shrink-0 text-title font-bold tabular-nums">
-                                                {r.is_fallback && (
-                                                    <span className="mr-1 text-small font-normal text-sub">추정</span>
-                                                )}
                                                 {r.duration_minutes}분
                                             </span>
                                         </span>
                                         <CommuteLine ratio={r.duration_minutes / maxMinutes} />
+                                        {selected && <span className="mt-1.5 block">{r.route_summary}</span>}
                                     </button>
                                 </li>
                             );
                         })}
+                        <li className="px-5 py-4 md:px-6">
+                            급행과 버스 시간표가 빠진 어림값이에요. 가기 전에 지도 앱에서 확인해 주세요.
+                        </li>
                     </ol>
                 )}
             </div>

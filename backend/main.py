@@ -12,18 +12,20 @@ from starlette.middleware.sessions import SessionMiddleware
 from models import CommuteRequest, CommuteResponse, University
 from universities import UNIVERSITIES
 from client_ip import is_allowed_origin_request, proxy_secret
-from commute_service import get_commute_results
+from commute_service import GeocodingUnavailableError, get_commute_results
 from kakao_client import search_keyword, KakaoKeyMissingError
 from naver_client import AddressNotFoundError
 from rate_limit import autocomplete_rate_limit, commute_rate_limit
 from auth import router as auth_router
 from favorites import router as favorites_router
 from report_interest import record_event, router as report_router
+from transit.table import commute_table
 from usage_limit import SearchLimitError, consume_search, request_subject
 
 logger = logging.getLogger("uvicorn.error")
 
 app = FastAPI(title="findU Prototype API")
+commute_table()  # 첫 검색이 느리지 않게, 데이터가 깨졌으면 배포가 바로 실패하게
 
 allowed_origins = [
     origin.strip()
@@ -96,12 +98,17 @@ async def calculate_commute(request: CommuteRequest, http_request: Request, task
             max_commute_minutes=request.max_commute_minutes,
             lat=request.lat,
             lng=request.lng,
-            before_fetch=lambda: consume_search(http_request),
+            before_compute=lambda: consume_search(http_request),
         )
     except AddressNotFoundError:
         raise HTTPException(
             status_code=404,
             detail="주소를 찾을 수 없어요. 도로명 주소나 역 이름을 다시 확인해 주세요.",
+        )
+    except GeocodingUnavailableError:
+        raise HTTPException(
+            status_code=503,
+            detail="지금은 주소를 찾을 수 없어요. 잠시 후 다시 시도하거나 목록에서 골라 주세요.",
         )
     tasks.add_task(record_event, "search", request_subject(http_request))
     return CommuteResponse(results=results, home_location=home_location)

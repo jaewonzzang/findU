@@ -1,20 +1,27 @@
 # backend/tests/test_rate_limit.py
+import pytest
 from fastapi.testclient import TestClient
 
 import commute_service
 import rate_limit
+import usage_limit
 from main import app
 
 client = TestClient(app)
 
 
+@pytest.fixture(autouse=True)
+def no_daily_limit(monkeypatch):
+    monkeypatch.setattr(usage_limit, "ANON_DAILY_LIMIT", 1000)  # 분당 제한만 본다
+
+
 def _search():
-    return client.post("/api/commute", json={"address": "서울시청", "transport_mode": "car"})
+    return client.post("/api/commute", json={"address": "서울시청"})
 
 
 def test_commute_rate_limited_after_max_requests(monkeypatch):
     async def fake_geocode(client, address):
-        return None  # 폴백 경로로 외부 호출 없이 빠르게
+        return 37.5665, 126.9780
 
     monkeypatch.setattr(commute_service, "get_geocode", fake_geocode)
 
@@ -28,7 +35,7 @@ def test_commute_rate_limited_after_max_requests(monkeypatch):
 
 def test_rate_limit_is_per_ip(monkeypatch):
     async def fake_geocode(client, address):
-        return None
+        return 37.5665, 126.9780
 
     monkeypatch.setattr(commute_service, "get_geocode", fake_geocode)
 
@@ -38,7 +45,7 @@ def test_rate_limit_is_per_ip(monkeypatch):
     # 다른 IP(X-Forwarded-For)는 별도 카운터
     res = client.post(
         "/api/commute",
-        json={"address": "서울시청", "transport_mode": "car"},
+        json={"address": "서울시청"},
         headers={"X-Forwarded-For": "203.0.113.9"},
     )
     assert res.status_code == 200
@@ -51,7 +58,7 @@ def _autocomplete():
 
 def test_autocomplete_limit_is_separate_from_commute(monkeypatch):
     async def fake_geocode(client, address):
-        return None
+        return 37.5665, 126.9780
 
     monkeypatch.setattr(commute_service, "get_geocode", fake_geocode)
 

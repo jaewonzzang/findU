@@ -4,7 +4,7 @@ import asyncio
 import pytest
 
 import naver_client
-from naver_client import AddressNotFoundError, get_direction_duration, get_geocode
+from naver_client import AddressNotFoundError, get_geocode
 
 
 class StubResponse:
@@ -33,49 +33,6 @@ class StubClient:
 def naver_keys(monkeypatch):
     monkeypatch.setattr(naver_client, "NAVER_CLIENT_ID", "test-id")
     monkeypatch.setattr(naver_client, "NAVER_CLIENT_SECRET", "test-secret")
-
-
-def _directions_payload(duration_minutes: int):
-    return {
-        "code": 0,
-        "route": {"trafast": [{"summary": {"duration": duration_minutes * 60 * 1000}}]},
-    }
-
-
-def test_transit_duration_is_estimated_from_driving():
-    client = StubClient(_directions_payload(30))
-    result = asyncio.run(
-        get_direction_duration(client, start_lat=37.5, start_lng=127.0, end_lat=37.6, end_lng=127.1, mode="transit")
-    )
-    assert result is not None
-    duration, summary = result
-    assert duration == int(30 * 1.3 + 15)  # 54
-    assert "추산" in summary
-
-
-def test_car_duration_is_raw_driving_time():
-    client = StubClient(_directions_payload(30))
-    result = asyncio.run(
-        get_direction_duration(client, start_lat=37.5, start_lng=127.0, end_lat=37.6, end_lng=127.1, mode="car")
-    )
-    assert result == (30, "차량 이동 약 30분")
-
-
-def test_directions_missing_keys_returns_none(monkeypatch):
-    monkeypatch.setattr(naver_client, "NAVER_CLIENT_ID", None)
-    client = StubClient(_directions_payload(30))
-    result = asyncio.run(
-        get_direction_duration(client, start_lat=37.5, start_lng=127.0, end_lat=37.6, end_lng=127.1)
-    )
-    assert result is None
-
-
-def test_directions_http_error_returns_none():
-    client = StubClient({}, status_code=500)
-    result = asyncio.run(
-        get_direction_duration(client, start_lat=37.5, start_lng=127.0, end_lat=37.6, end_lng=127.1)
-    )
-    assert result is None
 
 
 def test_geocode_returns_lat_lng():
