@@ -34,26 +34,15 @@ const CookieConsent: React.FC = () => {
     };
 
     return (
-        <div className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 rounded-2xl bg-white/95 p-4 shadow-xl ring-1 ring-black/5 backdrop-blur-xl">
-            <p className="text-sm text-gray-700">
-                로그인 상태를 유지하기 위해 쿠키를 사용합니다.
+        <div className="fixed inset-x-3 bottom-3 z-50 rounded-lg border border-line bg-white p-4 shadow-lg md:left-auto md:right-3 md:w-[400px]">
+            <p className="text-small">
+                로그인 상태를 유지하는 데만 쿠키를 써요. 5분 뒤 자동으로 지워져요.
             </p>
-            <p className="mt-1 text-xs text-gray-500">
-                쿠키와 세션은 5분 뒤 자동으로 만료되며, 광고나 분석 용도로는 쓰지 않습니다.
-            </p>
-            <div className="mt-3 flex justify-end gap-2">
-                <button
-                    type="button"
-                    onClick={() => answer("0")}
-                    className="rounded-lg px-3 py-1.5 text-xs text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
-                >
+            <div className="mt-3 flex justify-end gap-2 text-small font-semibold">
+                <button type="button" onClick={() => answer("0")} className="h-11 rounded-lg px-4 hover:bg-fill">
                     거부
                 </button>
-                <button
-                    type="button"
-                    onClick={() => answer("1")}
-                    className="rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90"
-                >
+                <button type="button" onClick={() => answer("1")} className="h-11 rounded-lg bg-ink px-4 text-white">
                     허용
                 </button>
             </div>

@@ -1,35 +1,31 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-    content: [
-        "./index.html",
-        "./src/**/*.{ts,tsx}",
-    ],
+    content: ["./index.html", "./src/**/*.{ts,tsx}"],
     theme: {
+        // extend가 아니라 통째로 교체한다. 여기 없는 색과 크기(text-gray-400, text-xs 등)는 아예 못 쓴다.
+        colors: {
+            transparent: "transparent",
+            current: "currentColor",
+            white: "#FFFFFF",
+            ink: "#17191C", // 제목, 본문, 출발지
+            sub: "#565B63", // 보조 글씨. 이보다 연한 글씨는 없다 (흰 배경 대비 6.9:1)
+            line: "#DFE2E6", // 구분선, 테두리
+            fill: "#F3F4F5", // 눌림, 선택 배경
+            accent: "#00804A", // 통학 시간 선과 역 표시, 주요 버튼
+            error: "#B42318",
+            kakao: "#FEE500", // 카카오 로그인 버튼에만
+        },
+        fontSize: {
+            small: ["15px", "1.5"],
+            body: ["17px", "1.5"],
+            title: ["20px", "1.4"],
+            display: ["28px", "1.3"],
+        },
         extend: {
-            colors: {
-                brand: {
-                    DEFAULT: "#4F7DFF",
-                    dark: "#3A63D0",
-                },
-            },
             fontFamily: {
-                sans: ["Inter", "sans-serif"],
-            },
-            animation: {
-                "fade-in": "fadeIn 0.5s ease-out forwards",
-                "fade-in-up": "fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards",
-            },
-            keyframes: {
-                fadeIn: {
-                    "0%": { opacity: "0" },
-                    "100%": { opacity: "1" },
-                },
-                fadeInUp: {
-                    "0%": { opacity: "0", transform: "translateY(20px)" },
-                    "100%": { opacity: "1", transform: "translateY(0)" },
-                },
+                sans: ['"Pretendard Variable"', "Pretendard", "-apple-system", '"Apple SD Gothic Neo"', '"Malgun Gothic"', "sans-serif"],
             },
         },
     },
     plugins: [],
-}
+};

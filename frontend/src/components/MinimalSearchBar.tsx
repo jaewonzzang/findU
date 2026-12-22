@@ -2,13 +2,20 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AddressSuggestion, Coords, fetchAutocomplete } from "../api";
 
-interface MinimalSearchBarProps {
-    onSearch: (address: string, coords?: Coords) => void;
-    loading?: boolean;
+export interface Origin {
+    label: string;
+    coords?: Coords;
 }
 
-const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ onSearch, loading }) => {
-    const [value, setValue] = useState("");
+interface MinimalSearchBarProps {
+    origin: Origin | null; // 지금 결과의 출발지. 저장 주소로 검색해도 입력창이 따라온다.
+    onSearch: (label: string, coords?: Coords) => void;
+    loading?: boolean;
+    error?: string | null;
+}
+
+const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ origin, onSearch, loading, error }) => {
+    const [value, setValue] = useState(origin?.label ?? "");
     const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
     const [open, setOpen] = useState(false);
     const [activeIndex, setActiveIndex] = useState(-1);
@@ -16,25 +23,27 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ onSearch, loading }
     const debounceRef = useRef<ReturnType<typeof setTimeout>>();
     const seqRef = useRef(0); // 뒤늦게 도착한 응답이 최신 입력을 덮어쓰지 않게 하는 순번
 
-    const selectedRef = useRef<AddressSuggestion | null>(null); // 입력창에 들어 있는 주소의 출처
-
     useEffect(() => () => clearTimeout(debounceRef.current), []);
+    useEffect(() => setValue(origin?.label ?? ""), [origin]);
 
-    const runSearch = (address: string, coords?: Coords) => {
-        if (!address.trim()) return;
+    const runSearch = (label: string, coords?: Coords) => {
+        if (!label.trim()) return;
+        // 검색이 시작된 뒤에 도착하는 자동완성이 목록을 다시 열지 않게 한다.
+        clearTimeout(debounceRef.current);
+        seqRef.current++;
         setOpen(false);
         setSuggestions([]);
         setActiveIndex(-1);
-        onSearch(address, coords);
+        onSearch(label, coords);
     };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const v = e.target.value;
         setValue(v);
-        selectedRef.current = null;
         clearTimeout(debounceRef.current);
 
         if (v.trim().length < 2) {
+            seqRef.current++;
             setSuggestions([]);
             setOpen(false);
             setActiveIndex(-1);
@@ -51,11 +60,11 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ onSearch, loading }
         }, 250);
     };
 
+    // 역 주소("양화로 지하 55")는 Naver 지오코딩이 안 되므로 자동완성이 준 좌표를 함께 넘긴다.
+    // 좌표가 있으니 화면에는 주소 대신 고른 이름("합정역 2호선")을 쓴다.
     const select = (s: AddressSuggestion) => {
-        // 역 주소("양화로 지하 55")는 Naver 지오코딩이 안 되므로 자동완성이 준 좌표를 함께 넘긴다.
-        selectedRef.current = s;
-        setValue(s.address);
-        runSearch(s.address, { lat: s.lat, lng: s.lng });
+        setValue(s.name);
+        runSearch(s.name, { lat: s.lat, lng: s.lng });
     };
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -63,9 +72,8 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ onSearch, loading }
         if (open && activeIndex >= 0 && activeIndex < suggestions.length) {
             select(suggestions[activeIndex]);
         } else {
-            // 고른 주소를 그대로 다시 검색하면 좌표도 다시 쓴다.
-            const s = selectedRef.current;
-            runSearch(value, s ? { lat: s.lat, lng: s.lng } : undefined);
+            // 같은 출발지를 다시 검색하면 좌표도 다시 쓴다.
+            runSearch(value, value === origin?.label ? origin.coords : undefined);
         }
     };
 
@@ -84,48 +92,44 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ onSearch, loading }
     };
 
     return (
-        <form onSubmit={handleSubmit} className="relative w-full max-w-3xl mx-auto group" autoComplete="off">
-            <input
-                type="text"
-                value={value}
-                onChange={handleChange}
-                onKeyDown={handleKeyDown}
-                onFocus={() => suggestions.length > 0 && setOpen(true)}
-                onBlur={() => setTimeout(() => setOpen(false), 120)}
-                placeholder="집 주소나 가까운 역을 검색해 보세요"
-                role="combobox"
-                aria-expanded={open}
-                aria-autocomplete="list"
-                className="w-full py-4 md:py-5 pr-12 text-xl md:text-3xl font-light text-gray-900 bg-transparent border-b border-gray-200 outline-none placeholder-[#CFCFCF] focus:border-brand transition-colors duration-300"
-                disabled={loading}
-            />
-            <button
-                type="submit"
-                disabled={loading || !value.trim()}
-                className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 bg-brand rounded-full flex items-center justify-center text-white hover:scale-105 active:scale-95 transition-all duration-300 disabled:opacity-0 disabled:cursor-default"
-            >
-                {loading ? (
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                ) : (
-                    <svg
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    >
-                        <path d="M5 12h14M12 5l7 7-7 7" />
-                    </svg>
-                )}
-            </button>
+        <form onSubmit={handleSubmit} className="relative" autoComplete="off">
+            <div className="flex h-12 items-center rounded-lg border border-sub bg-white focus-within:border-ink focus-within:ring-1 focus-within:ring-ink">
+                <input
+                    type="text"
+                    value={value}
+                    onChange={handleChange}
+                    onKeyDown={handleKeyDown}
+                    onFocus={() => suggestions.length > 0 && setOpen(true)}
+                    onBlur={() => setTimeout(() => setOpen(false), 120)}
+                    placeholder="집 주소나 가까운 역"
+                    aria-label="출발지"
+                    aria-invalid={!!error}
+                    aria-describedby={error ? "search-error" : undefined}
+                    role="combobox"
+                    aria-expanded={open}
+                    aria-autocomplete="list"
+                    className="h-full min-w-0 flex-1 rounded-lg bg-transparent px-4 text-body text-ink placeholder-sub outline-none"
+                    readOnly={loading}
+                />
+                <button
+                    type="submit"
+                    disabled={loading || !value.trim()}
+                    className="h-full shrink-0 rounded-lg px-4 font-semibold text-accent disabled:text-sub"
+                >
+                    검색
+                </button>
+            </div>
+
+            {error && (
+                <p id="search-error" role="alert" className="mt-2 text-small text-error">
+                    {error}
+                </p>
+            )}
 
             {open && suggestions.length > 0 && (
                 <ul
                     role="listbox"
-                    className="absolute left-0 right-0 top-full z-20 mt-2 max-h-72 overflow-y-auto rounded-xl bg-white py-1 shadow-xl ring-1 ring-black/5"
+                    className="absolute inset-x-0 top-12 z-30 mt-1 max-h-80 overflow-y-auto rounded-lg border border-line bg-white py-1 shadow-lg"
                 >
                     {suggestions.map((s, i) => (
                         <li
@@ -138,17 +142,10 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ onSearch, loading }
                                 select(s);
                             }}
                             onMouseEnter={() => setActiveIndex(i)}
-                            className={`flex cursor-pointer items-baseline justify-between gap-3 px-4 py-2 text-left ${
-                                i === activeIndex ? "bg-brand/5" : ""
-                            }`}
+                            className={`cursor-pointer px-4 py-2 ${i === activeIndex ? "bg-fill" : ""}`}
                         >
-                            <span className="min-w-0">
-                                <span className="text-sm font-medium text-gray-900">{s.name}</span>
-                                <span className="ml-2 truncate text-xs text-gray-400">{s.address}</span>
-                            </span>
-                            {s.category && (
-                                <span className="shrink-0 text-[11px] text-gray-300">{s.category}</span>
-                            )}
+                            <span className="block truncate">{s.name}</span>
+                            <span className="block truncate text-small text-sub">{s.address}</span>
                         </li>
                     ))}
                 </ul>
