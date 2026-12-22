@@ -323,11 +323,29 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
                 showInfo();
                 pinnedIdRef.current = uni.id;
                 openInfoIdRef.current = uni.id;
-                // 모바일은 시트 위쪽에 남은 지도의 한가운데로 옮긴다.
+                const { LatLng, LatLngBounds } = window.naver.maps;
+                const target = new LatLng(uni.lat, uni.lng);
                 const projection = map.getProjection();
-                const point = projection.fromCoordToOffset(new window.naver.maps.LatLng(uni.lat, uni.lng));
-                point.y += sheetHeight() / 2;
-                map.panTo(projection.fromOffsetToCoord(point));
+                const point = projection.fromCoordToOffset(target);
+                const home = homeLocation && new LatLng(homeLocation.lat, homeLocation.lng);
+                const homePoint = home && projection.fromCoordToOffset(home);
+                const box = mapElement.current!.getBoundingClientRect();
+                const visibleHeight = box.height - sheetHeight();
+                // 학교를 가운데 두면 출발지가 화면 밖으로 나가는 경우엔 둘 다 보이게 맞춘다.
+                const homeWouldHide =
+                    homePoint &&
+                    (Math.abs(homePoint.x - point.x) > box.width / 2 - 20 ||
+                        Math.abs(homePoint.y - point.y) > visibleHeight / 2 - 20);
+                if (home && homeWouldHide) {
+                    const bounds = new LatLngBounds(home, home);
+                    bounds.extend(target);
+                    // 위쪽은 이름표가 들어갈 자리까지 비운다.
+                    map.fitBounds(bounds, { top: 80, right: 80, bottom: sheetHeight() + 40, left: 80, maxZoom: 14 });
+                } else {
+                    // 모바일은 시트 위쪽에 남은 지도의 한가운데로 옮긴다.
+                    point.y += sheetHeight() / 2;
+                    map.panTo(projection.fromOffsetToCoord(point));
+                }
             }
         });
         requestAnimationFrame(() => mapElement.current && arrangeLabels(mapElement.current));
