@@ -89,3 +89,16 @@ def test_storage_unconfigured_returns_503(logged_in, monkeypatch):
     monkeypatch.setattr(favorites, "SUPABASE_URL", None)
     res = client.get("/api/me/addresses")
     assert res.status_code == 503
+
+
+def test_unknown_university_is_rejected(logged_in, sb_recorder):
+    calls, _ = sb_recorder
+    assert client.put("/api/me/universities/nope").status_code == 404
+    assert calls == []
+
+
+def test_address_rejects_bad_input(logged_in, sb_recorder):
+    calls, _ = sb_recorder
+    assert client.post("/api/me/addresses", json={"address": "가" * 201}).status_code == 422
+    assert client.post("/api/me/addresses", json={"address": "집", "lat": 999, "lng": 127}).status_code == 422
+    assert calls == []

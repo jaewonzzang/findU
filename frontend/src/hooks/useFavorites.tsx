@@ -26,8 +26,10 @@ function useSavedAddresses(enabled: boolean) {
     };
 
     const remove = async (id: number) => {
+        const before = addresses;
         setAddresses((prev) => prev.filter((a) => a.id !== id));
-        await deleteSavedAddress(id).catch(() => {});
+        // 서버에서 못 지웠으면 목록에 되돌려 놓는다.
+        await deleteSavedAddress(id).catch(() => setAddresses(before));
     };
 
     return { addresses, save, remove };

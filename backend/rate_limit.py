@@ -35,7 +35,7 @@ def _check(bucket: str, request: Request, max_requests: int) -> None:
 
     # ponytail: 빈 엔트리 정리(무한 IP 누적 방지). 트래픽 커지면 LRU로 교체.
     if len(_hits) > 10_000:
-        for key in [key for key, h in _hits.items() if not h]:
+        for key in [key for key, h in _hits.items() if not h or now - h[-1] > WINDOW_SECONDS]:
             del _hits[key]
 
 

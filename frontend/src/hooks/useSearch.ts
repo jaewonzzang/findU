@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CommuteResult } from "../types/university";
 import { Coords, LoginRequiredError, fetchCommute } from "../api";
 
@@ -14,7 +14,11 @@ export const useSearch = () => {
     const [results, setResults] = useState<CommuteResult[] | null>(null);
     const [homeLocation, setHomeLocation] = useState<HomeLocation | null>(null);
 
+    // 처음으로 돌아가거나 다른 곳을 검색한 뒤에 도착한 옛 응답은 버린다.
+    const seqRef = useRef(0);
+
     const reset = () => {
+        seqRef.current++;
         setResults(null);
         setHomeLocation(null);
         setError(null);
@@ -23,15 +27,18 @@ export const useSearch = () => {
     };
 
     const search = async (address: string, coords?: Coords) => {
+        const seq = ++seqRef.current;
         setLoading(true);
         setError(null);
         setNeedsLogin(false);
 
         try {
             const data = await fetchCommute(address, "transit", null, coords);
+            if (seq !== seqRef.current) return;
             setResults(data.results);
             setHomeLocation(data.home_location ?? null);
         } catch (err) {
+            if (seq !== seqRef.current) return;
             setNeedsLogin(err instanceof LoginRequiredError);
             setError(
                 err instanceof Error
@@ -41,7 +48,7 @@ export const useSearch = () => {
             setResults(null);
             setHomeLocation(null);
         } finally {
-            setLoading(false);
+            if (seq === seqRef.current) setLoading(false);
         }
     };
 

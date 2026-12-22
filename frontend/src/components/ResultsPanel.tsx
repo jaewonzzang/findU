@@ -155,7 +155,7 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                         value={maxMinutes}
                         onChange={(e) => onMaxMinutesChange(Number(e.target.value))}
                         style={{ "--fill": `${((maxMinutes - 10) / 110) * 100}%` } as React.CSSProperties}
-                        className="range mt-1 h-6 w-full cursor-pointer"
+                        className="range h-9 w-full cursor-pointer"
                         aria-label="최대 통학 시간"
                         aria-valuetext={`${maxMinutes}분`}
                     />
@@ -174,7 +174,8 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                     </ul>
                 ) : results.length === 0 ? (
                     <p className="px-5 py-6 md:px-6">
-                        {maxMinutes}분 안에 갈 수 있는 대학이 없어요. 시간을 늘려 보세요.
+                        {maxMinutes}분 안에 갈 수 있는 대학이 없어요.{" "}
+                        {maxMinutes < 120 ? "시간을 늘려 보세요." : "서울·수도권 대학만 있어서 먼 곳은 나오지 않아요."}
                     </p>
                 ) : (
                     <>

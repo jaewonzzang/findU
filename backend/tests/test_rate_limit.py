@@ -74,3 +74,14 @@ def test_autocomplete_rate_limited_at_its_own_max():
     for _ in range(rate_limit.AUTOCOMPLETE_MAX_REQUESTS):
         assert _autocomplete().status_code == 200
     assert _autocomplete().status_code == 429
+
+
+def test_old_visitors_are_forgotten(monkeypatch):
+    # 다시 오지 않는 IP가 메모리에 계속 쌓이지 않아야 한다
+    now = [1000.0]
+    monkeypatch.setattr(rate_limit.time, "monotonic", lambda: now[0])
+    for n in range(10_001):
+        rate_limit._hits[f"commute:old{n}"].append(now[0])
+    now[0] += rate_limit.WINDOW_SECONDS + 1
+    assert client.get("/api/autocomplete", params={"query": "a"}).status_code == 200
+    assert len(rate_limit._hits) == 1

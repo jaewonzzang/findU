@@ -3,7 +3,7 @@ import { SavedAddress } from "../api";
 import { CommuteResult, University } from "../types/university";
 import { loadNaverMaps } from "../utils/naverMaps";
 import { fitPoints } from "../utils/fitPoints";
-import { shortUniversityName } from "../utils/universityName";
+import { fullUniversityName, shortUniversityName } from "../utils/universityName";
 
 declare global {
     interface Window {
@@ -268,7 +268,8 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
                 zIndex: isSelected ? 999 : isFavorite ? 500 : result ? 200 : 100,
             });
 
-            const infoLabel = result ? `${uni.name} ${result.duration_minutes}분` : uni.name;
+            const fullName = fullUniversityName(uni.id, uni.name);
+            const infoLabel = result ? `${fullName} ${result.duration_minutes}분` : fullName;
             const showInfo = () => {
                 infoWindowRef.current.setContent(
                     `<div class="findu-keep" style="background:${INK_COLOR};color:white;font-size:13px;font-weight:500;padding:3px 8px;border-radius:4px;white-space:nowrap">${infoLabel}</div>`
@@ -322,32 +323,22 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
                 showInfo();
                 pinnedIdRef.current = uni.id;
                 openInfoIdRef.current = uni.id;
-                const { LatLng } = window.naver.maps;
-                const target = new LatLng(uni.lat, uni.lng);
-                const projection = map.getProjection();
-                const point = projection.fromCoordToOffset(target);
-                const home = homeLocation && new LatLng(homeLocation.lat, homeLocation.lng);
-                const homePoint = home && projection.fromCoordToOffset(home);
-                const box = mapElement.current!.getBoundingClientRect();
-                const visibleHeight = box.height - sheetHeight();
-                // 학교를 가운데 두면 출발지가 화면 밖으로 나가는 경우엔 둘 다 보이게 맞춘다.
-                const homeWouldHide =
-                    homePoint &&
-                    (Math.abs(homePoint.x - point.x) > box.width / 2 - 20 ||
-                        Math.abs(homePoint.y - point.y) > visibleHeight / 2 - 20);
-                if (homeLocation && homeWouldHide) {
-                    // 위쪽은 이름표가 들어갈 자리까지 비운다.
-                    const padding = { top: 70, right: 70, bottom: sheetHeight() + 30, left: 70 };
-                    fitPoints(map, [homeLocation, uni], box, padding, 14);
-                } else {
-                    // 모바일은 시트 위쪽에 남은 지도의 한가운데로 옮긴다.
-                    point.y += sheetHeight() / 2;
-                    map.panTo(projection.fromOffsetToCoord(point));
-                }
             }
         });
         requestAnimationFrame(() => mapElement.current && arrangeLabels(mapElement.current));
     }, [mapReady, homeLocation, universities, commuteResults, visibleUniversityIds, selectedUniversityId, onSelectUniversity, maxMinutes, labelCount, savedAddresses, favoriteUniversityIds]);
+
+    // 학교를 고르면 출발지와 그 학교가 함께 보이게 맞춘다. 먼 곳을 봤다가 가까운 곳을 고르면 다시 확대된다.
+    // 핀을 그리는 effect와 나눠야 슬라이더를 움직이거나 저장할 때 지도가 따라 움직이지 않는다.
+    useEffect(() => {
+        if (!mapReady || !mapRef.current || !mapsAvailable() || !selectedUniversityId) return;
+        const uni = universities.find((u) => u.id === selectedUniversityId);
+        if (!uni) return;
+        // 위쪽은 이름표가 들어갈 자리까지 비운다.
+        const padding = { top: 70, right: 70, bottom: sheetHeight() + 30, left: 70 };
+        const points = homeLocation ? [homeLocation, uni] : [uni];
+        fitPoints(mapRef.current, points, mapElement.current!.getBoundingClientRect(), padding, 14);
+    }, [mapReady, selectedUniversityId, homeLocation, universities]);
 
     // 새 결과가 나오면 출발지와 목록에 보이는 대학이 한눈에 들어오게 맞춘다.
     // 슬라이더를 움직일 때마다 지도가 튀면 어지러우니 maxMinutes는 의존성에서 뺀다.

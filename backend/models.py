@@ -8,7 +8,7 @@ TransportMode = Literal["transit"]
 
 
 class CommuteRequest(BaseModel):
-    address: str
+    address: str = Field(max_length=200)
     transport_mode: TransportMode = "transit"
     max_commute_minutes: int | None = None
     # 자동완성·저장 주소처럼 좌표를 이미 아는 경우. 둘 다 있으면 지오코딩을 건너뛴다.

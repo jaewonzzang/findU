@@ -88,16 +88,17 @@ async def kakao_callback(
             )
             user_res.raise_for_status()
             profile = user_res.json()
-    except (httpx.HTTPStatusError, httpx.RequestError, KeyError) as e:
+            user_id = profile["id"]
+    except (httpx.HTTPStatusError, httpx.RequestError, KeyError, ValueError) as e:
         logger.error(f"Kakao token/userinfo failed: {e}")
         return RedirectResponse(f"{FRONTEND_URL}?login=failed")
 
     account = profile.get("kakao_account") or {}
     kakao_profile = account.get("profile") or {}
     request.session["user"] = {
-        "id": profile["id"],
+        "id": user_id,
         "nickname": kakao_profile.get("nickname", ""),
-        "profile_image": kakao_profile.get("profile_image_url", ""),
+        "profile_image": (kakao_profile.get("profile_image_url") or "").replace("http://", "https://", 1),
     }
     return RedirectResponse(FRONTEND_URL)
 

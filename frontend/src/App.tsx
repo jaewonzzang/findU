@@ -153,7 +153,7 @@ const Home = () => {
                         <button type="button" onClick={handleReset} className="text-title font-semibold" aria-label="findU 처음으로">
                             findU
                         </button>
-                        <AuthButton />
+                        <AuthButton onLogin={origin ? handleLoginAndReturn : undefined} />
                     </div>
                     {!showResultsPanel && (
                         <h1 className="mb-3 text-title font-semibold md:mb-4 md:text-display">
