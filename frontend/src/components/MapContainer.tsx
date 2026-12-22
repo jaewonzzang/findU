@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import { SavedAddress } from "../api";
 import { CommuteResult, University } from "../types/university";
 import { loadNaverMaps } from "../utils/naverMaps";
+import { fitPoints } from "../utils/fitPoints";
 import { shortUniversityName } from "../utils/universityName";
 
 declare global {
@@ -323,7 +324,7 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
                 showInfo();
                 pinnedIdRef.current = uni.id;
                 openInfoIdRef.current = uni.id;
-                const { LatLng, LatLngBounds } = window.naver.maps;
+                const { LatLng } = window.naver.maps;
                 const target = new LatLng(uni.lat, uni.lng);
                 const projection = map.getProjection();
                 const point = projection.fromCoordToOffset(target);
@@ -336,11 +337,10 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
                     homePoint &&
                     (Math.abs(homePoint.x - point.x) > box.width / 2 - 20 ||
                         Math.abs(homePoint.y - point.y) > visibleHeight / 2 - 20);
-                if (home && homeWouldHide) {
-                    const bounds = new LatLngBounds(home, home);
-                    bounds.extend(target);
+                if (homeLocation && homeWouldHide) {
                     // 위쪽은 이름표가 들어갈 자리까지 비운다.
-                    map.fitBounds(bounds, { top: 80, right: 80, bottom: sheetHeight() + 40, left: 80, maxZoom: 14 });
+                    const padding = { top: 70, right: 70, bottom: sheetHeight() + 30, left: 70 };
+                    fitPoints(map, [homeLocation, uni], box, padding, 14);
                 } else {
                     // 모바일은 시트 위쪽에 남은 지도의 한가운데로 옮긴다.
                     point.y += sheetHeight() / 2;
@@ -355,25 +355,14 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
     // 슬라이더를 움직일 때마다 지도가 튀면 어지러우니 maxMinutes는 의존성에서 뺀다.
     useEffect(() => {
         if (!mapReady || !mapRef.current || !mapsAvailable() || !homeLocation || !commuteResults) return;
-        const { LatLng, LatLngBounds } = window.naver.maps;
-        const home = new LatLng(homeLocation.lat, homeLocation.lng);
-        const bounds = new LatLngBounds(home, home);
         const uniById = new Map(universities.map((u) => [u.id, u]));
-        commuteResults
+        const listed = commuteResults
             .filter((r) => r.duration_minutes <= maxMinutes)
             .sort((a, b) => a.duration_minutes - b.duration_minutes)
             .slice(0, labelCount)
-            .forEach((r) => {
-                const uni = uniById.get(r.university_id);
-                if (uni) bounds.extend(new LatLng(uni.lat, uni.lng));
-            });
-        mapRef.current.fitBounds(bounds, {
-            top: 40,
-            right: 60,
-            bottom: sheetHeight() + 60,
-            left: 60,
-            maxZoom: 14,
-        });
+            .flatMap((r) => uniById.get(r.university_id) ?? []);
+        const padding = { top: 30, right: 50, bottom: sheetHeight() + 45, left: 50 };
+        fitPoints(mapRef.current, [homeLocation, ...listed], mapElement.current!.getBoundingClientRect(), padding, 14);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [mapReady, homeLocation, commuteResults, universities, labelCount]);
 
