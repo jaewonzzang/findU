@@ -9,7 +9,7 @@ import UniversityList from "./pages/UniversityList";
 import UniversityListModal from "./components/UniversityListModal";
 import About from "./pages/About";
 import SavedAddresses from "./components/SavedAddresses";
-import ResultsPanel from "./components/ResultsPanel";
+import ResultsPanel, { TOP_COUNT } from "./components/ResultsPanel";
 import CookieConsent from "./components/CookieConsent";
 import { fetchUniversities, type Coords } from "./api";
 import { useSearch } from "./hooks/useSearch";
@@ -28,6 +28,7 @@ const Home = () => {
     const [actionError, setActionError] = useState<string | null>(null);
     // 리스트와 지도가 공유하는 선택 대학. 한쪽에서 고르면 다른 쪽도 강조된다.
     const [selectedUniversityId, setSelectedUniversityId] = useState<string | null>(null);
+    const [showAll, setShowAll] = useState(false);
     const mapRef = useRef<MapContainerHandle | null>(null);
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -66,6 +67,7 @@ const Home = () => {
             origin.coords?.lng === coords?.lng;
         if (isShown) return;
         setOrigin({ label, coords });
+        setShowAll(false);
         setSelectedUniversityId(null);
         search(label, coords);
     };
@@ -188,6 +190,8 @@ const Home = () => {
                         selectedId={selectedUniversityId}
                         onSelect={handleSelectUniversity}
                         saveAction={saveAction}
+                        showAll={showAll}
+                        onShowAll={() => setShowAll(true)}
                     />
                 )}
             </main>
@@ -204,6 +208,7 @@ const Home = () => {
                     onSelectUniversity={handleSelectUniversity}
                     onMapClick={handleClearSelection}
                     maxMinutes={maxMinutes}
+                    labelCount={showAll ? Infinity : TOP_COUNT}
                     savedAddresses={addresses}
                     favoriteUniversityIds={favoriteIds}
                 />

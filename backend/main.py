@@ -4,7 +4,7 @@ import logging
 import os
 
 import httpx
-from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.sessions import SessionMiddleware
@@ -18,9 +18,8 @@ from naver_client import AddressNotFoundError
 from rate_limit import autocomplete_rate_limit, commute_rate_limit
 from auth import router as auth_router
 from favorites import router as favorites_router
-from report_interest import record_event, router as report_router
 from transit.table import commute_table
-from usage_limit import SearchLimitError, consume_search, request_subject
+from usage_limit import SearchLimitError, consume_search
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -69,7 +68,6 @@ async def search_limit_handler(_: Request, exc: SearchLimitError):
 
 app.include_router(auth_router)
 app.include_router(favorites_router)
-app.include_router(report_router)
 
 
 @app.get("/api/universities", response_model=list[University])
@@ -86,7 +84,7 @@ def get_universities():
     response_model=CommuteResponse,
     dependencies=[Depends(commute_rate_limit)],
 )
-async def calculate_commute(request: CommuteRequest, http_request: Request, tasks: BackgroundTasks):
+async def calculate_commute(request: CommuteRequest, http_request: Request):
     """
     집 주소 + 교통수단 + 최대 통학시간을 받아
     각 명문대까지의 통학 시간 결과를 반환.
@@ -110,7 +108,6 @@ async def calculate_commute(request: CommuteRequest, http_request: Request, task
             status_code=503,
             detail="지금은 주소를 찾을 수 없어요. 잠시 후 다시 시도하거나 목록에서 골라 주세요.",
         )
-    tasks.add_task(record_event, "search", request_subject(http_request))
     return CommuteResponse(results=results, home_location=home_location)
 
 

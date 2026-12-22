@@ -25,3 +25,10 @@ const SHORT_BY_ID = new Map<string, string>(
 export function shortUniversityName(id: string, fallbackName: string): string {
     return SHORT_BY_ID.get(id) ?? fallbackName.replace("대학교", "대");
 }
+
+// 목록에 쓰는 이름. 헷갈릴 때만 캠퍼스를 붙인다. ("서강대학교", "연세대학교 국제")
+export function fullUniversityName(id: string, name: string): string {
+    const campus = UNIVERSITIES.find((u) => u.id === id)?.campus;
+    const needsCampus = campus && (nameCount.get(name) ?? 0) > 1 && !MAIN_CAMPUSES.has(campus);
+    return needsCampus ? `${name} ${campus.replace("캠퍼스", "")}` : name;
+}

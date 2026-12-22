@@ -55,12 +55,6 @@ Base URL (로컬): `http://localhost:8000`
 ### `GET /api/autocomplete?query=`
 Kakao 로컬 키워드 검색 프록시. 2글자 미만이면 빈 배열. IP당 분당 60회.
 
-### `POST /api/report/open`
-유료 리포트(준비 중) 안내를 열었다고 기록한다. 하루에 한 사람당 한 번만 센다. `204`
-
-### `POST /api/report/signup`
-출시 알림 신청. `{ "email": "...", "agreed": true }` → `204`. 동의가 없거나 이메일 형식이 틀리면 `422`.
-
 ## 인증 (Kakao OAuth)
 
 | 메서드 | 경로 | 설명 |

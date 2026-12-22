@@ -16,7 +16,6 @@ WINDOW_SECONDS = 60
 MAX_REQUESTS = 10
 # 자동완성은 타이핑마다 호출되므로 한도를 넉넉히 잡되, 무제한으로 두지는 않는다.
 AUTOCOMPLETE_MAX_REQUESTS = 60
-INTEREST_MAX_REQUESTS = 10
 
 # ponytail: 단일 프로세스 인메모리 리미터. 인스턴스가 늘면 Redis 등으로 교체.
 _hits: dict[str, deque] = defaultdict(deque)
@@ -46,7 +45,3 @@ def commute_rate_limit(request: Request) -> None:
 
 def autocomplete_rate_limit(request: Request) -> None:
     _check("autocomplete", request, AUTOCOMPLETE_MAX_REQUESTS)
-
-
-def interest_rate_limit(request: Request) -> None:
-    _check("interest", request, INTEREST_MAX_REQUESTS)
