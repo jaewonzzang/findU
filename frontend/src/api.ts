@@ -13,6 +13,9 @@ export async function fetchUniversities(): Promise<University[]> {
   return res.json();
 }
 
+// 비로그인 하루 검색 횟수를 다 썼을 때
+export class LoginRequiredError extends Error {}
+
 export interface Coords {
   lat: number;
   lng: number;
@@ -38,10 +41,9 @@ export async function fetchCommute(
   });
 
   if (!res.ok) {
-    const detail = await res
-      .json()
-      .then((body) => (typeof body?.detail === "string" ? body.detail : null))
-      .catch(() => null);
+    const body = await res.json().catch(() => null);
+    const detail = typeof body?.detail === "string" ? body.detail : null;
+    if (body?.code === "login_required") throw new LoginRequiredError(detail ?? "로그인이 필요해요.");
     throw new Error(detail ?? "통학 시간 계산에 실패했어요. 잠시 후 다시 시도해 주세요.");
   }
 

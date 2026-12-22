@@ -1,7 +1,7 @@
 # backend/commute_service.py
 
 import asyncio
-from typing import List, Optional, Tuple, Dict
+from typing import Awaitable, Callable, List, Optional, Tuple, Dict
 
 import httpx
 
@@ -55,6 +55,7 @@ async def get_commute_results(
     max_commute_minutes: int | None = None,
     lat: float | None = None,
     lng: float | None = None,
+    before_fetch: Callable[[], Awaitable[None]] | None = None,
 ) -> Tuple[List[CommuteResult], Dict | None]:
     use_real_api = False
     start_lat = start_lng = 0.0
@@ -76,6 +77,9 @@ async def get_commute_results(
                     fetch_indices.append(idx)
 
             if fetch_indices:
+                # 여기서부터 비용이 든다. 전부 캐시에 있으면 부르지 않는다.
+                if before_fetch:
+                    await before_fetch()
                 tasks = [
                     get_direction_duration(
                         client,

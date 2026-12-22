@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CommuteResult } from "../types/university";
-import { Coords, fetchCommute } from "../api";
+import { Coords, LoginRequiredError, fetchCommute } from "../api";
 
 interface HomeLocation {
     lat: number;
@@ -10,6 +10,7 @@ interface HomeLocation {
 export const useSearch = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [needsLogin, setNeedsLogin] = useState(false);
     const [results, setResults] = useState<CommuteResult[] | null>(null);
     const [homeLocation, setHomeLocation] = useState<HomeLocation | null>(null);
 
@@ -17,18 +18,21 @@ export const useSearch = () => {
         setResults(null);
         setHomeLocation(null);
         setError(null);
+        setNeedsLogin(false);
         setLoading(false);
     };
 
     const search = async (address: string, coords?: Coords) => {
         setLoading(true);
         setError(null);
+        setNeedsLogin(false);
 
         try {
             const data = await fetchCommute(address, "transit", null, coords);
             setResults(data.results);
             setHomeLocation(data.home_location ?? null);
         } catch (err) {
+            setNeedsLogin(err instanceof LoginRequiredError);
             setError(
                 err instanceof Error
                     ? err.message
@@ -41,5 +45,5 @@ export const useSearch = () => {
         }
     };
 
-    return { search, reset, results, homeLocation, loading, error };
+    return { search, reset, results, homeLocation, loading, error, needsLogin };
 };
