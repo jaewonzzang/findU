@@ -1,20 +1,11 @@
 # backend/tests/test_api.py
-import pytest
 from fastapi.testclient import TestClient
 
-import commute_cache
 import commute_service
 from main import app
 from naver_client import AddressNotFoundError
 
 client = TestClient(app)
-
-
-@pytest.fixture(autouse=True)
-def clean_cache():
-    commute_cache._cache.clear()
-    yield
-    commute_cache._cache.clear()
 
 
 def _search(address="서울시청", mode="transit", max_minutes=None):

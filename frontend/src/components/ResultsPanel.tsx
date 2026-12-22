@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { CommuteResult } from "../types/university";
+import ReportInterest from "./ReportInterest";
 import { UNIVERSITIES } from "../data/universities";
 
 // 같은 이름의 대학(경희대 서울/국제 등)을 구분하려면 캠퍼스가 필요한데,
@@ -226,6 +227,8 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                     </ol>
                 )}
             </div>
+
+            {!loading && results.length > 0 && <ReportInterest />}
         </section>
     );
 };

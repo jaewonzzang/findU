@@ -1,8 +1,9 @@
 # backend/tests/test_usage_limit.py
+from datetime import date
+
 import pytest
 from fastapi.testclient import TestClient
 
-import commute_cache
 import commute_service
 import favorites
 import rate_limit
@@ -16,14 +17,11 @@ client = TestClient(app, base_url="https://testserver")
 def isolated(monkeypatch):
     monkeypatch.setattr(favorites, "SUPABASE_URL", None)  # 메모리로 센다
     monkeypatch.setattr(rate_limit, "MAX_REQUESTS", 1000)  # 분당 제한과 섞이지 않게
-    commute_cache._cache.clear()
 
     async def fake_direction(client, **kwargs):
         return 30, "약 30분"
 
     monkeypatch.setattr(commute_service, "get_direction_duration", fake_direction)
-    yield
-    commute_cache._cache.clear()
 
 
 def _search(n, ip="198.51.100.1", **headers):
@@ -42,10 +40,21 @@ def test_anonymous_limit_then_login_required():
     assert res.json()["code"] == "login_required"
 
 
-def test_cached_origin_does_not_count():
-    for _ in range(10):
+def test_same_origin_is_fetched_and_counted_every_time():
+    # 결과를 저장하지 않으므로 같은 출발지도 매번 새로 부른다
+    for _ in range(usage_limit.ANON_DAILY_LIMIT):
         assert _search(1).status_code == 200
-    assert _search(2).status_code == 200
+    assert _search(1).status_code == 429
+
+
+def test_global_limit_schedule(monkeypatch):
+    monkeypatch.delenv("GLOBAL_DAILY_LIMIT", raising=False)
+    assert usage_limit.global_daily_limit(date(2026, 12, 22)) == 100
+    assert usage_limit.global_daily_limit(date(2027, 1, 7)) == 100
+    assert usage_limit.global_daily_limit(date(2027, 1, 8)) == 35
+    assert usage_limit.global_daily_limit(date(2027, 2, 1)) == 50
+    monkeypatch.setenv("GLOBAL_DAILY_LIMIT", "7")
+    assert usage_limit.global_daily_limit(date(2026, 12, 22)) == 7
 
 
 def test_users_behind_vercel_are_counted_separately():
@@ -56,7 +65,7 @@ def test_users_behind_vercel_are_counted_separately():
 
 
 def test_global_limit(monkeypatch):
-    monkeypatch.setattr(usage_limit, "GLOBAL_DAILY_LIMIT", 2)
+    monkeypatch.setenv("GLOBAL_DAILY_LIMIT", "2")
     assert _search(1, ip="198.51.100.1").status_code == 200
     assert _search(2, ip="198.51.100.2").status_code == 200
     res = _search(3, ip="198.51.100.3")

@@ -5,7 +5,6 @@ from typing import Awaitable, Callable, List, Optional, Tuple, Dict
 
 import httpx
 
-import commute_cache
 from universities import UNIVERSITIES
 from models import CommuteResult, TransportMode
 from kakao_client import KakaoKeyMissingError, search_keyword
@@ -68,37 +67,24 @@ async def get_commute_results(
         if use_real_api:
             start_lat, start_lng = user_coords
 
-            fetch_indices: List[int] = []
-            for idx, uni in enumerate(UNIVERSITIES):
-                cached = commute_cache.get(start_lat, start_lng, uni["id"], transport_mode)
-                if cached is not None:
-                    api_results[idx] = cached
-                else:
-                    fetch_indices.append(idx)
+            # 여기서부터 비용이 든다.
+            if before_fetch:
+                await before_fetch()
 
-            if fetch_indices:
-                # 여기서부터 비용이 든다. 전부 캐시에 있으면 부르지 않는다.
-                if before_fetch:
-                    await before_fetch()
-                tasks = [
+            # Naver Maps 약관상 결과는 받은 즉시 한 번만 쓸 수 있어서 저장하지 않는다.
+            api_results = await asyncio.gather(
+                *(
                     get_direction_duration(
                         client,
                         start_lat=start_lat,
                         start_lng=start_lng,
-                        end_lat=UNIVERSITIES[idx]["lat"],
-                        end_lng=UNIVERSITIES[idx]["lng"],
+                        end_lat=uni["lat"],
+                        end_lng=uni["lng"],
                         mode=transport_mode,
                     )
-                    for idx in fetch_indices
-                ]
-                fetched = await asyncio.gather(*tasks)
-                for idx, value in zip(fetch_indices, fetched):
-                    api_results[idx] = value
-                    if value is not None:
-                        duration, summary = value
-                        commute_cache.put(
-                            start_lat, start_lng, UNIVERSITIES[idx]["id"], transport_mode, duration, summary
-                        )
+                    for uni in UNIVERSITIES
+                )
+            )
 
     results: List[CommuteResult] = []
     for idx, uni in enumerate(UNIVERSITIES):
