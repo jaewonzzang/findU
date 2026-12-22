@@ -11,7 +11,7 @@ import About from "./pages/About";
 import SavedAddresses from "./components/SavedAddresses";
 import ResultsPanel from "./components/ResultsPanel";
 import CookieConsent from "./components/CookieConsent";
-import { fetchUniversities } from "./api";
+import { fetchUniversities, type Coords } from "./api";
 import { useSearch } from "./hooks/useSearch";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { FavoritesProvider, useFavorites } from "./hooks/useFavorites";
@@ -59,10 +59,10 @@ const Home = () => {
         navigate("/", { state: null, replace: true });
     };
 
-    const handleSearch = (address: string) => {
+    const handleSearch = (address: string, coords?: Coords) => {
         setLastAddress(address);
         setSelectedUniversityId(null);
-        search(address);
+        search(address, coords);
     };
 
     // 로그아웃(또는 세션 만료)으로 user가 사라지면 검색·마커까지 초기화해 로그인 흔적을 남기지 않는다.

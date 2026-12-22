@@ -28,6 +28,8 @@ Base URL (로컬): `http://localhost:8000`
 ```
 - `transport_mode`: `"transit"`(기본) | `"car"`. transit은 차량 시간 × 1.3 + 15분 추산.
 - `max_commute_minutes`: `int | null`. null이면 전체 반환.
+- `lat`, `lng`: `float | null`(선택). 둘 다 있으면 지오코딩 없이 이 좌표를 출발지로 쓴다. 자동완성·저장 주소 검색에서 보낸다.
+- 좌표 없이 역·장소 이름만 오면 Naver 지오코딩 실패 후 Kakao 키워드 검색의 첫 결과를 쓴다.
 
 응답:
 ```json

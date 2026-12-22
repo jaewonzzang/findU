@@ -1,12 +1,12 @@
 // frontend/src/components/SavedAddresses.tsx
 import React from "react";
-import { SavedAddress } from "../api";
+import { Coords, SavedAddress } from "../api";
 
 interface SavedAddressesProps {
     addresses: SavedAddress[];
     canSaveCurrent: boolean;
     onSaveCurrent: () => void;
-    onSelect: (address: string) => void;
+    onSelect: (address: string, coords?: Coords) => void;
     onDelete: (id: number) => void;
 }
 
@@ -37,7 +37,12 @@ const SavedAddresses: React.FC<SavedAddressesProps> = ({
                 >
                     <button
                         type="button"
-                        onClick={() => onSelect(a.address)}
+                        onClick={() =>
+                            onSelect(
+                                a.address,
+                                a.lat !== null && a.lng !== null ? { lat: a.lat, lng: a.lng } : undefined
+                            )
+                        }
                         className="hover:text-brand transition-colors max-w-[180px] truncate"
                         title={a.address}
                     >

@@ -75,11 +75,13 @@ async def calculate_commute(request: CommuteRequest):
             address=request.address,
             transport_mode=request.transport_mode,
             max_commute_minutes=request.max_commute_minutes,
+            lat=request.lat,
+            lng=request.lng,
         )
     except AddressNotFoundError:
         raise HTTPException(
             status_code=404,
-            detail="주소를 찾을 수 없어요. 도로명 주소나 지번 주소를 다시 확인해 주세요.",
+            detail="주소를 찾을 수 없어요. 도로명 주소나 역 이름을 다시 확인해 주세요.",
         )
     return CommuteResponse(results=results, home_location=home_location)
 
