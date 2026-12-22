@@ -13,10 +13,16 @@ export async function fetchUniversities(): Promise<University[]> {
   return res.json();
 }
 
+export interface Coords {
+  lat: number;
+  lng: number;
+}
+
 export async function fetchCommute(
   address: string,
   mode: TransportMode,
-  maxMinutes: number | null
+  maxMinutes: number | null,
+  coords?: Coords
 ): Promise<CommuteResponse> {
   const res = await fetch(`${BASE_URL}/api/commute`, {
     method: "POST",
@@ -26,7 +32,8 @@ export async function fetchCommute(
     body: JSON.stringify({
       address,
       transport_mode: mode,
-      max_commute_minutes: maxMinutes
+      max_commute_minutes: maxMinutes,
+      ...(coords && { lat: coords.lat, lng: coords.lng })
     })
   });
 

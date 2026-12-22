@@ -1,9 +1,9 @@
 // src/components/MinimalSearchBar.tsx
 import React, { useEffect, useRef, useState } from "react";
-import { AddressSuggestion, fetchAutocomplete } from "../api";
+import { AddressSuggestion, Coords, fetchAutocomplete } from "../api";
 
 interface MinimalSearchBarProps {
-    onSearch: (address: string) => void;
+    onSearch: (address: string, coords?: Coords) => void;
     loading?: boolean;
 }
 
@@ -16,19 +16,22 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ onSearch, loading }
     const debounceRef = useRef<ReturnType<typeof setTimeout>>();
     const seqRef = useRef(0); // 뒤늦게 도착한 응답이 최신 입력을 덮어쓰지 않게 하는 순번
 
+    const selectedRef = useRef<AddressSuggestion | null>(null); // 입력창에 들어 있는 주소의 출처
+
     useEffect(() => () => clearTimeout(debounceRef.current), []);
 
-    const runSearch = (address: string) => {
+    const runSearch = (address: string, coords?: Coords) => {
         if (!address.trim()) return;
         setOpen(false);
         setSuggestions([]);
         setActiveIndex(-1);
-        onSearch(address);
+        onSearch(address, coords);
     };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const v = e.target.value;
         setValue(v);
+        selectedRef.current = null;
         clearTimeout(debounceRef.current);
 
         if (v.trim().length < 2) {
@@ -49,9 +52,10 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ onSearch, loading }
     };
 
     const select = (s: AddressSuggestion) => {
-        // 도로명/지번 주소로 검색해야 Naver 지오코딩이 되므로 name이 아니라 address를 넘긴다.
+        // 역 주소("양화로 지하 55")는 Naver 지오코딩이 안 되므로 자동완성이 준 좌표를 함께 넘긴다.
+        selectedRef.current = s;
         setValue(s.address);
-        runSearch(s.address);
+        runSearch(s.address, { lat: s.lat, lng: s.lng });
     };
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -59,7 +63,9 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ onSearch, loading }
         if (open && activeIndex >= 0 && activeIndex < suggestions.length) {
             select(suggestions[activeIndex]);
         } else {
-            runSearch(value);
+            // 고른 주소를 그대로 다시 검색하면 좌표도 다시 쓴다.
+            const s = selectedRef.current;
+            runSearch(value, s ? { lat: s.lat, lng: s.lng } : undefined);
         }
     };
 

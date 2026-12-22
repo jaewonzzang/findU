@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CommuteResult } from "../types/university";
-import { fetchCommute } from "../api";
+import { Coords, fetchCommute } from "../api";
 
 interface HomeLocation {
     lat: number;
@@ -20,12 +20,12 @@ export const useSearch = () => {
         setLoading(false);
     };
 
-    const search = async (address: string) => {
+    const search = async (address: string, coords?: Coords) => {
         setLoading(true);
         setError(null);
 
         try {
-            const data = await fetchCommute(address, "transit", null);
+            const data = await fetchCommute(address, "transit", null, coords);
             setResults(data.results);
             setHomeLocation(data.home_location ?? null);
         } catch (err) {
