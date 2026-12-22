@@ -39,9 +39,10 @@ const INK_COLOR = "#17191C";
 // 저장 주소를 그대로 검색하면 좌표가 사실상 같다 — 집 마커를 겹쳐 그리지 않고 별 하나로만 표시한다.
 const SAME_POINT_EPSILON = 0.0002; // 약 22m
 
-// 모바일 결과 시트가 덮는 높이(ResultsPanel의 56dvh). 지도 중심을 그만큼 위로 잡는다.
+// 모바일 결과 시트가 지금 덮고 있는 높이. 접었으면 그만큼 지도를 넓게 쓴다.
 const isMobile = () => !window.matchMedia("(min-width: 768px)").matches;
-const sheetHeight = () => (isMobile() ? Math.round(window.innerHeight * 0.56) : 0);
+const sheetHeight = () =>
+    isMobile() ? document.getElementById("results-sheet")?.getBoundingClientRect().height ?? 0 : 0;
 
 // 이름표가 겹치면 읽을 수 없으니, 가까운 학교부터 자리를 주고 겹치는 이름표는 숨긴다.
 function arrangeLabels(root: HTMLElement) {
