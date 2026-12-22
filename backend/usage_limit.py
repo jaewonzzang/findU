@@ -2,7 +2,9 @@
 """
 하루 검색 횟수 제한 (한국 시간 자정에 초기화).
 
-새 출발지 검색 1번은 Naver Directions를 최대 38건 부른다. 그 결과를 저장하지 않으므로 같은 출발지를 다시 검색해도 센다.
+통학 시간은 직접 계산하므로 검색에 외부 길찾기 비용이 들지 않는다.
+사람별 한도는 로그인을 유도하고 대량 수집을 막기 위한 것이고,
+전체 한도는 공격이나 오류로 폭주할 때 지오코딩 호출을 멈추는 안전장치다.
 
 횟수는 Supabase에 저장해 재배포 뒤에도 남긴다. Supabase가 응답하지 않으면
 서버 메모리로 세서, 저장소 장애가 무제한 호출이나 서비스 중단으로 번지지 않게 한다.
@@ -13,7 +15,7 @@ import hmac
 import logging
 import os
 from collections import defaultdict
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 
 import httpx
 from fastapi import Request
@@ -26,11 +28,8 @@ logger = logging.getLogger("uvicorn.error")
 ANON_DAILY_LIMIT = int(os.getenv("ANON_DAILY_LIMIT", "3"))
 USER_DAILY_LIMIT = int(os.getenv("USER_DAILY_LIMIT", "20"))
 
-# 하루 전체 한도. Directions 5 무료 60,000건/월 ÷ 38건 ÷ 30일 ≈ 52
-DEFAULT_GLOBAL_LIMIT = 50
-# (이 날짜까지, 한도). 정시 원서접수(1/4~1/7)까지 늘리고, 1월 무료분을 넘지 않게 남은 날은 줄인다.
-# 1월: 100×7 + 35×24 = 1,540번 × 38건 = 58,520건
-SEASON_LIMITS = [(date(2027, 1, 7), 100), (date(2027, 1, 31), 35)]
+# 하루 전체 한도. 평소에는 닿지 않을 만큼 넉넉하게 둔다.
+DEFAULT_GLOBAL_LIMIT = 3000
 
 _KST = timezone(timedelta(hours=9))
 _GLOBAL = "all"
@@ -44,12 +43,8 @@ class SearchLimitError(Exception):
         self.detail = detail
 
 
-def global_daily_limit(today: date | None = None) -> int:
-    override = os.getenv("GLOBAL_DAILY_LIMIT")
-    if override:
-        return int(override)
-    today = today or datetime.now(_KST).date()
-    return next((limit for until, limit in SEASON_LIMITS if today <= until), DEFAULT_GLOBAL_LIMIT)
+def global_daily_limit() -> int:
+    return int(os.getenv("GLOBAL_DAILY_LIMIT") or DEFAULT_GLOBAL_LIMIT)
 
 
 def _subject(kind: str, value: str) -> str:
@@ -103,7 +98,7 @@ def request_subject(request: Request) -> str:
 
 
 async def consume_search(request: Request) -> None:
-    """비용이 드는 검색 직전에 부른다. 한도를 넘으면 SearchLimitError."""
+    """계산 직전에 부른다. 한도를 넘으면 SearchLimitError."""
     user = request.session.get("user")
     result = await _consume(request_subject(request), USER_DAILY_LIMIT if user else ANON_DAILY_LIMIT)
 

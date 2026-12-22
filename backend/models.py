@@ -4,7 +4,7 @@ from typing import Literal, List
 from pydantic import BaseModel, Field
 
 
-TransportMode = Literal["transit", "car"]
+TransportMode = Literal["transit"]
 
 
 class CommuteRequest(BaseModel):
@@ -31,7 +31,6 @@ class CommuteResult(BaseModel):
     duration_minutes: int
     transport_mode: TransportMode
     route_summary: str
-    is_fallback: bool = False
 
 
 class HomeLocation(BaseModel):

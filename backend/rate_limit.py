@@ -1,7 +1,7 @@
 # backend/rate_limit.py
 """
 외부 API 쿼터 보호용 IP당 레이트 리밋.
-/api/commute 는 검색 1회가 Naver Directions 호출 최대 38건을 유발하고,
+/api/commute 는 주소를 좌표로 바꿀 때 Naver·Kakao 를 호출하고,
 /api/autocomplete 는 타이핑마다 Kakao 를 호출하므로 둘 다 상한을 둔다.
 """
 

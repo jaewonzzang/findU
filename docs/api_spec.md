@@ -20,13 +20,13 @@ Base URL (로컬): `http://localhost:8000`
 ```
 
 ### `POST /api/commute`
-집 주소 → 각 대학 통학 시간(가까운 순 정렬). IP당 분당 10회 제한. 하루 횟수도 센다(비로그인 3회, 로그인 20회, 한국 시간 자정 초기화). 서비스 전체 한도는 2027-01-07까지 100회, 1월 말까지 35회, 이후 50회.
+집 주소 → 각 대학 통학 시간(가까운 순 정렬). IP당 분당 10회 제한. 하루 횟수도 센다(비로그인 3회, 로그인 20회, 한국 시간 자정 초기화). 서비스 전체 한도는 하루 3,000회(`GLOBAL_DAILY_LIMIT`)로, 폭주를 막는 안전장치다.
 
 요청:
 ```json
 { "address": "서울시청", "transport_mode": "transit", "max_commute_minutes": 60 }
 ```
-- `transport_mode`: `"transit"`(기본) | `"car"`. transit은 차량 시간 × 1.3 + 15분 추산.
+- `transport_mode`: `"transit"`만 받는다(생략 가능).
 - `max_commute_minutes`: `int | null`. null이면 전체 반환.
 - `lat`, `lng`: `float | null`(선택). 둘 다 있으면 지오코딩 없이 이 좌표를 출발지로 쓴다. 자동완성·저장 주소 검색에서 보낸다.
 - 좌표 없이 역·장소 이름만 오면 Naver 지오코딩 실패 후 Kakao 키워드 검색의 첫 결과를 쓴다.
@@ -41,15 +41,15 @@ Base URL (로컬): `http://localhost:8000`
       "university_address": "...",
       "duration_minutes": 42,
       "transport_mode": "transit",
-      "route_summary": "차량 기준 추산 약 42분",
-      "is_fallback": false
+      "route_summary": "강남역 → 낙성대역 → 버스, 환승 없음"
     }
   ],
   "home_location": { "lat": 37.5665, "lng": 126.9780 }
 }
 ```
-- `is_fallback: true` → API 키 없음/외부 API 실패로 추정치 사용. `home_location: null`도 동반.
-- 주소 매칭 0건(입력 오류) → `404` + `{ "detail": "..." }` (폴백하지 않음).
+- `duration_minutes`는 지하철 역간 소요 시간으로 계산한 어림값이다. 급행과 버스 시간표는 없다. (`backend/transit/NOTICE.md`)
+- 지오코딩 API를 쓸 수 없음 → `503` + `{ "detail": "..." }`. 좌표를 함께 보내면 외부 API 없이 계산한다.
+- 주소 매칭 0건(입력 오류) → `404` + `{ "detail": "..." }`.
 - 하루 한도 초과 → `429` + `{ "detail": "...", "code": "login_required" | "daily_user" | "daily_total" }`
 
 ### `GET /api/autocomplete?query=`
