@@ -113,7 +113,6 @@ flowchart TD
 │   ├── models.py : Pydantic 입출력 (CommuteRequest/Response, University)
 │   ├── commute_service.py : 지오코딩 + 통학 시간 조립
 │   ├── usage_limit.py : 하루 검색 횟수 제한 (Supabase)
-│   ├── report_interest.py : 유료 리포트 수요 확인
 │   ├── transit/ : 지하철 데이터 + 역 → 대학 시간표 계산
 │   ├── naver_client.py : Naver Geocoding
 │   ├── kakao_client.py : Kakao 로컬 키워드 검색 (주소 자동완성)

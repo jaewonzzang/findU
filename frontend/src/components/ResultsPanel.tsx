@@ -1,13 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { CommuteResult } from "../types/university";
-import ReportInterest from "./ReportInterest";
-import { UNIVERSITIES } from "../data/universities";
+import { fullUniversityName } from "../utils/universityName";
 
-// 같은 이름의 대학(경희대 서울/국제 등)을 구분하려면 캠퍼스가 필요한데,
-// 통학 API 응답엔 캠퍼스가 없어서 프론트 정적 데이터에서 id로 찾아 붙인다.
-const CAMPUS_BY_ID = new Map<string, string>(UNIVERSITIES.map((u) => [u.id, u.campus]));
+// 처음에는 가까운 몇 곳만 보여준다. 지도 이름표도 같은 학교에만 붙는다.
+export const TOP_COUNT = 5;
 
-const COLLAPSED_HEIGHT = 96;
+const COLLAPSED_HEIGHT = 76;
 const EXPANDED_RATIO = 0.56;
 
 interface ResultsPanelProps {
@@ -19,6 +17,8 @@ interface ResultsPanelProps {
     selectedId: string | null;
     onSelect: (id: string) => void;
     saveAction: { label: string; onClick: () => void } | null;
+    showAll: boolean; // false면 가까운 몇 곳만 보여준다
+    onShowAll: () => void;
 }
 
 const ResultsPanel: React.FC<ResultsPanelProps> = ({
@@ -30,6 +30,8 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
     selectedId,
     onSelect,
     saveAction,
+    showAll,
+    onShowAll,
 }) => {
     // 모바일 바텀시트 펼침 여부. 데스크톱에선 항상 펼쳐져 있다.
     const [expanded, setExpanded] = useState(true);
@@ -73,6 +75,12 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
         setDragHeight(null);
     };
 
+    // 지도에서 목록 밖의 학교를 고르면 그 학교도 목록에 붙여 보여준다.
+    const shown = showAll
+        ? results
+        : results.filter((r, i) => i < TOP_COUNT || r.university_id === selectedId);
+    const hiddenCount = results.length - shown.length;
+
     // 지도에서 마커를 고르면 리스트에서도 그 줄이 보이게 스크롤한다.
     // 접어 둔 시트는 펴지 않는다. 지도를 넓게 보려고 접은 것이고, 이름과 시간은 지도에 뜬다.
     useEffect(() => {
@@ -90,13 +98,13 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                 "z-10 flex flex-col bg-white",
                 // 모바일: 하단 시트
                 "fixed inset-x-0 bottom-0 rounded-t-2xl shadow-[0_-2px_12px_rgba(0,0,0,0.12)]",
-                expanded ? "h-[56dvh]" : "h-24",
+                expanded ? "h-[56dvh]" : "h-[76px]",
                 dragHeight !== null ? "" : "transition-[height] duration-200 ease-out",
                 // 데스크톱: 왼쪽 패널의 나머지 높이
                 "md:static md:h-auto md:min-h-0 md:flex-1 md:rounded-none md:border-t md:border-line md:shadow-none md:transition-none",
             ].join(" ")}
         >
-            <div className="shrink-0 px-5 pb-4 md:px-6 md:pt-5">
+            <div className="shrink-0 px-5 pb-3 md:px-6 md:pt-3">
                 {/* 모바일 손잡이 영역: 끌거나 눌러서 접고 편다 */}
                 <div
                     className="-mx-5 touch-none px-5 pb-1 pt-2 md:mx-0 md:touch-auto md:p-0"
@@ -106,24 +114,14 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                     onPointerCancel={handlePointerCancel}
                 >
                     <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-sub md:hidden" aria-hidden />
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                            <p className="truncate text-small text-sub">{origin}에서</p>
-                            <h2 className="text-title font-bold" aria-live="polite">
+                            <h2 className="flex h-11 items-center text-title font-bold" aria-live="polite">
+                                <span className="sr-only">{origin}에서 </span>
                                 {loading ? "통학 시간 계산 중" : `${maxMinutes}분 안에 ${results.length}곳`}
                             </h2>
                         </div>
-                        {/* 두 버튼 모두 모바일 손가락 기준 44px 높이 */}
                         <div className="flex shrink-0 items-center">
-                            {saveAction && (
-                                <button
-                                    type="button"
-                                    onClick={saveAction.onClick}
-                                    className="h-11 text-small font-semibold text-accent hover:underline"
-                                >
-                                    {saveAction.label}
-                                </button>
-                            )}
                             <button
                                 type="button"
                                 onClick={() => setExpanded((v) => !v)}
@@ -156,24 +154,20 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                         step={5}
                         value={maxMinutes}
                         onChange={(e) => onMaxMinutesChange(Number(e.target.value))}
-                        className="mt-3 h-6 w-full cursor-pointer accent-accent"
+                        className="mt-1 h-6 w-full cursor-pointer accent-accent"
                         aria-label="최대 통학 시간"
                         aria-valuetext={`${maxMinutes}분`}
                     />
-                    <div className="flex justify-between text-small tabular-nums text-sub" aria-hidden>
-                        <span>10분</span>
-                        <span>120분</span>
-                    </div>
                 </div>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-line">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                 {loading ? (
                     <ul aria-hidden>
-                        {[38, 46, 55, 63, 70].map((w) => (
-                            <li key={w} className="border-b border-line px-5 py-4 md:px-6">
-                                <div className="h-[26px] w-32 rounded bg-fill" />
-                                <div className="mt-2 h-3 rounded bg-fill" style={{ width: `${w}%` }} />
+                        {[112, 96, 128, 104, 120].map((w) => (
+                            <li key={w} className="flex h-14 items-center justify-between px-5 md:px-6">
+                                <div className="h-6 rounded bg-fill" style={{ width: w }} />
+                                <div className="h-6 w-12 rounded bg-fill" />
                             </li>
                         ))}
                     </ul>
@@ -182,70 +176,69 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                         {maxMinutes}분 안에 갈 수 있는 대학이 없어요. 시간을 늘려 보세요.
                     </p>
                 ) : (
-                    <ol>
-                        {results.map((r) => {
-                            const selected = r.university_id === selectedId;
-                            const campus = CAMPUS_BY_ID.get(r.university_id);
-                            return (
-                                <li
-                                    key={r.university_id}
-                                    ref={(el) => {
-                                        if (el) rowRefs.current.set(r.university_id, el);
-                                        else rowRefs.current.delete(r.university_id);
-                                    }}
-                                    className="border-b border-line"
-                                >
+                    <>
+                        <ol>
+                            {shown.map((r) => {
+                                const selected = r.university_id === selectedId;
+                                return (
+                                    <li
+                                        key={r.university_id}
+                                        ref={(el) => {
+                                            if (el) rowRefs.current.set(r.university_id, el);
+                                            else rowRefs.current.delete(r.university_id);
+                                        }}
+                                    >
+                                        <button
+                                            type="button"
+                                            onClick={() => onSelect(r.university_id)}
+                                            aria-pressed={selected}
+                                            className={`block w-full px-5 py-[15px] text-left -outline-offset-2 md:px-6 ${
+                                                selected ? "bg-fill" : "hover:bg-fill"
+                                            }`}
+                                        >
+                                            <span className="flex items-center justify-between gap-3 leading-[26px]">
+                                                <span className="min-w-0 truncate font-semibold">
+                                                    {fullUniversityName(r.university_id, r.university_name)}
+                                                </span>
+                                                <span className="shrink-0 text-title font-bold tabular-nums leading-[26px]">
+                                                    {r.duration_minutes}분
+                                                </span>
+                                            </span>
+                                            {selected && <span className="mt-1 block">{r.route_summary}</span>}
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                        {hiddenCount > 0 && (
+                            <button
+                                type="button"
+                                onClick={onShowAll}
+                                className="h-14 w-full px-5 text-left font-semibold text-accent -outline-offset-2 hover:bg-fill md:px-6"
+                            >
+                                {hiddenCount}곳 더 보기
+                            </button>
+                        )}
+                        {hiddenCount === 0 && (
+                            <div className="px-5 pb-6 pt-3 md:px-6">
+                                <p>급행과 버스 시간표가 빠진 어림값이에요.</p>
+                                {saveAction && (
                                     <button
                                         type="button"
-                                        onClick={() => onSelect(r.university_id)}
-                                        aria-pressed={selected}
-                                        className={`block w-full px-5 py-3.5 text-left -outline-offset-2 md:px-6 ${
-                                            selected ? "bg-fill" : "hover:bg-fill"
-                                        }`}
+                                        onClick={saveAction.onClick}
+                                        className="h-11 font-semibold text-accent hover:underline"
                                     >
-                                        <span className="flex items-baseline justify-between gap-3">
-                                            <span className="min-w-0 truncate">
-                                                <span className="font-semibold">{r.university_name}</span>
-                                                {campus && campus !== "본교" && (
-                                                    <span className="ml-1.5 text-small text-sub">
-                                                        {campus.replace("캠퍼스", "")}
-                                                    </span>
-                                                )}
-                                            </span>
-                                            <span className="shrink-0 text-title font-bold tabular-nums">
-                                                {r.duration_minutes}분
-                                            </span>
-                                        </span>
-                                        <CommuteLine ratio={r.duration_minutes / maxMinutes} />
-                                        {selected && <span className="mt-1.5 block">{r.route_summary}</span>}
+                                        {saveAction.label}
                                     </button>
-                                </li>
-                            );
-                        })}
-                        <li className="px-5 py-4 md:px-6">
-                            급행과 버스 시간표가 빠진 어림값이에요. 가기 전에 지도 앱에서 확인해 주세요.
-                        </li>
-                    </ol>
+                                )}
+                            </div>
+                        )}
+                    </>
                 )}
             </div>
 
-            {!loading && results.length > 0 && <ReportInterest />}
         </section>
     );
 };
-
-// 노선도처럼 출발지에서 학교까지를 선으로 잇는다. 선이 길수록 오래 걸린다.
-const CommuteLine: React.FC<{ ratio: number }> = ({ ratio }) => (
-    <span className="mt-1.5 flex h-3 items-center" aria-hidden>
-        <span className="h-2 w-2 shrink-0 rounded-full bg-ink" />
-        <span className="flex min-w-0 flex-1 items-center">
-            <span
-                className="h-[3px] bg-accent transition-[width] duration-200 ease-out"
-                style={{ width: `calc((100% - 12px) * ${Math.min(1, ratio)})` }}
-            />
-            <span className="h-3 w-3 shrink-0 rounded-full border-[3px] border-accent bg-white" />
-        </span>
-    </span>
-);
 
 export default ResultsPanel;

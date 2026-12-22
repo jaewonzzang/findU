@@ -24,6 +24,7 @@ interface MapContainerProps {
     onSelectUniversity?: (id: string) => void;
     onMapClick?: () => void;
     maxMinutes: number;
+    labelCount: number; // 가까운 순으로 이만큼만 이름표를 붙인다
     savedAddresses?: SavedAddress[];
     favoriteUniversityIds?: Set<string>;
 }
@@ -73,6 +74,7 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
     onSelectUniversity,
     onMapClick,
     maxMinutes,
+    labelCount,
     savedAddresses,
     favoriteUniversityIds,
 }, ref) => {
@@ -237,9 +239,12 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
 
             const isSelected = uni.id === selectedUniversityId;
 
+            const rank = rankById.get(uni.id);
+            const isListed = rank !== undefined && rank <= labelCount;
+
             const color = result ? ACCENT_COLOR : NEUTRAL_COLOR;
-            const size = isSelected ? 24 : result ? 16 : 10;
-            const border = isSelected ? 7 : result ? 4 : 3;
+            const size = isSelected ? 24 : isListed ? 16 : 10;
+            const border = isSelected ? 7 : isListed ? 4 : 3;
 
             // 관심 대학은 점 대신 학사모 마커로 바꾼다. 나머지는 결과 목록의 선 끝과 같은
             // 노선도 역 모양(흰 원 + 굵은 테두리)이다.
@@ -249,8 +254,7 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
 
             const iconSize = isFavorite ? 30 : size;
             const labelTop = isFavorite ? 34 : size + 4;
-            const rank = rankById.get(uni.id);
-            const positionedLabel = result && !isSelected
+            const positionedLabel = result && isListed && !isSelected
                 ? `<div class="findu-label" data-rank="${rank ?? 99}" style="visibility:hidden;position:absolute;top:${labelTop}px;left:50%;transform:translateX(-50%);background:white;padding:1px 6px;border-radius:4px;font-size:14px;font-weight:600;color:${INK_COLOR};box-shadow:0 0 0 1px #DFE2E6;white-space:nowrap">${shortUniversityName(uni.id, uni.name)} ${result.duration_minutes}분</div>`
                 : "";
 
@@ -327,9 +331,9 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
             }
         });
         requestAnimationFrame(() => mapElement.current && arrangeLabels(mapElement.current));
-    }, [mapReady, homeLocation, universities, commuteResults, visibleUniversityIds, selectedUniversityId, onSelectUniversity, maxMinutes, savedAddresses, favoriteUniversityIds]);
+    }, [mapReady, homeLocation, universities, commuteResults, visibleUniversityIds, selectedUniversityId, onSelectUniversity, maxMinutes, labelCount, savedAddresses, favoriteUniversityIds]);
 
-    // 새 결과가 나오면 출발지와 최대 시간 안의 대학이 한눈에 들어오게 맞춘다.
+    // 새 결과가 나오면 출발지와 목록에 보이는 대학이 한눈에 들어오게 맞춘다.
     // 슬라이더를 움직일 때마다 지도가 튀면 어지러우니 maxMinutes는 의존성에서 뺀다.
     useEffect(() => {
         if (!mapReady || !mapRef.current || !mapsAvailable() || !homeLocation || !commuteResults) return;
@@ -339,6 +343,8 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
         const uniById = new Map(universities.map((u) => [u.id, u]));
         commuteResults
             .filter((r) => r.duration_minutes <= maxMinutes)
+            .sort((a, b) => a.duration_minutes - b.duration_minutes)
+            .slice(0, labelCount)
             .forEach((r) => {
                 const uni = uniById.get(r.university_id);
                 if (uni) bounds.extend(new LatLng(uni.lat, uni.lng));
@@ -351,7 +357,7 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
             maxZoom: 14,
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [mapReady, homeLocation, commuteResults, universities]);
+    }, [mapReady, homeLocation, commuteResults, universities, labelCount]);
 
     if (loadError) {
         return (

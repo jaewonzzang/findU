@@ -69,21 +69,6 @@ export async function fetchAutocomplete(query: string): Promise<AddressSuggestio
   }
 }
 
-export function reportOpened(): void {
-  // 집계용이라 실패해도 사용자에게 알리지 않는다.
-  fetch(`${BASE_URL}/api/report/open`, { method: "POST", credentials: "include" }).catch(() => {});
-}
-
-export async function signUpForReport(email: string): Promise<void> {
-  const res = await fetch(`${BASE_URL}/api/report/signup`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify({ email, agreed: true })
-  });
-  await jsonOrThrow(res);
-}
-
 export interface AuthUser {
   id: number;
   nickname: string;
