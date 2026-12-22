@@ -58,6 +58,13 @@ const Home = () => {
     };
 
     const handleSearch = (label: string, coords?: Coords) => {
+        // 이미 화면에 있는 출발지를 다시 검색하면 하루 횟수만 쓰게 되므로 그대로 둔다.
+        const isShown =
+            !!results &&
+            origin?.label === label &&
+            origin.coords?.lat === coords?.lat &&
+            origin.coords?.lng === coords?.lng;
+        if (isShown) return;
         setOrigin({ label, coords });
         setSelectedUniversityId(null);
         search(label, coords);
