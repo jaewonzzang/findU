@@ -1,82 +1,153 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { CommuteResult } from "../types/university";
-import { getCommuteColor } from "../utils/commute";
 import { UNIVERSITIES } from "../data/universities";
 
 // 같은 이름의 대학(경희대 서울/국제 등)을 구분하려면 캠퍼스가 필요한데,
 // 통학 API 응답엔 캠퍼스가 없어서 프론트 정적 데이터에서 id로 찾아 붙인다.
 const CAMPUS_BY_ID = new Map<string, string>(UNIVERSITIES.map((u) => [u.id, u.campus]));
 
+const COLLAPSED_HEIGHT = 96;
+const EXPANDED_RATIO = 0.56;
+
 interface ResultsPanelProps {
     results: CommuteResult[]; // maxMinutes 이내로 이미 걸러지고 시간순 정렬된 결과
     loading: boolean;
-    address: string | null;
+    origin: string | null;
     maxMinutes: number;
     onMaxMinutesChange: (v: number) => void;
     selectedId: string | null;
     onSelect: (id: string) => void;
+    saveAction: { label: string; onClick: () => void } | null;
 }
 
 const ResultsPanel: React.FC<ResultsPanelProps> = ({
     results,
     loading,
-    address,
+    origin,
     maxMinutes,
     onMaxMinutesChange,
     selectedId,
     onSelect,
+    saveAction,
 }) => {
     // 모바일 바텀시트 펼침 여부. 데스크톱에선 항상 펼쳐져 있다.
     const [expanded, setExpanded] = useState(true);
     const rowRefs = useRef(new Map<string, HTMLLIElement>());
 
+    // 손가락을 따라오는 동안의 시트 높이. 끌고 있지 않으면 null이고 CSS 높이를 쓴다.
+    const [dragHeight, setDragHeight] = useState<number | null>(null);
+    const dragRef = useRef<{ startY: number; startHeight: number; moved: boolean } | null>(null);
+
+    const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (window.matchMedia("(min-width: 768px)").matches) return;
+        if ((e.target as HTMLElement).closest("button")) return; // 버튼은 그대로 눌리게
+        e.currentTarget.setPointerCapture(e.pointerId);
+        dragRef.current = {
+            startY: e.clientY,
+            startHeight: expanded ? window.innerHeight * EXPANDED_RATIO : COLLAPSED_HEIGHT,
+            moved: false,
+        };
+    };
+    const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+        const drag = dragRef.current;
+        if (!drag) return;
+        const delta = drag.startY - e.clientY;
+        if (Math.abs(delta) > 6) drag.moved = true;
+        if (!drag.moved) return;
+        const max = window.innerHeight * EXPANDED_RATIO;
+        setDragHeight(Math.max(COLLAPSED_HEIGHT, Math.min(max, drag.startHeight + delta)));
+    };
+    const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+        const drag = dragRef.current;
+        if (!drag) return;
+        dragRef.current = null;
+        setDragHeight(null);
+        // 40px 넘게 끌면 끈 방향으로, 거의 안 움직였으면 탭으로 보고 접고 편다.
+        const delta = drag.startY - e.clientY;
+        if (!drag.moved) setExpanded((v) => !v);
+        else if (Math.abs(delta) > 40) setExpanded(delta > 0);
+    };
+    const handlePointerCancel = () => {
+        dragRef.current = null;
+        setDragHeight(null);
+    };
+
     // 지도에서 마커를 고르면 리스트에서도 그 줄이 보이게 스크롤한다.
+    // 접어 둔 시트는 펴지 않는다. 지도를 넓게 보려고 접은 것이고, 이름과 시간은 지도에 뜬다.
     useEffect(() => {
         if (!selectedId) return;
-        setExpanded(true);
         const row = rowRefs.current.get(selectedId);
         row?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }, [selectedId]);
 
     return (
         <section
+            id="results-sheet"
             aria-label="통학시간 순위"
+            style={dragHeight !== null ? { height: dragHeight } : undefined}
             className={[
-                "fixed z-10 flex flex-col bg-white/95 backdrop-blur-xl shadow-2xl",
-                // 모바일: 하단 바텀시트
-                "inset-x-0 bottom-0 rounded-t-2xl",
-                expanded ? "max-h-[55vh]" : "max-h-[88px]",
-                // 데스크톱: 우측 플로팅 패널
-                "md:inset-x-auto md:bottom-auto md:top-20 md:right-4 md:w-[340px] md:max-h-[calc(100vh-6rem)] md:rounded-2xl",
-                "transition-[max-height] duration-300",
+                "z-10 flex flex-col bg-white",
+                // 모바일: 하단 시트
+                "fixed inset-x-0 bottom-0 rounded-t-2xl shadow-[0_-2px_12px_rgba(0,0,0,0.12)]",
+                expanded ? "h-[56dvh]" : "h-24",
+                dragHeight !== null ? "" : "transition-[height] duration-200 ease-out",
+                // 데스크톱: 왼쪽 패널의 나머지 높이
+                "md:static md:h-auto md:min-h-0 md:flex-1 md:rounded-none md:border-t md:border-line md:shadow-none md:transition-none",
             ].join(" ")}
         >
-            {/* 헤더 — 모바일에선 탭하면 시트를 접고 편다 */}
-            <button
-                type="button"
-                onClick={() => setExpanded((v) => !v)}
-                className="md:cursor-default text-left px-5 pt-2 pb-3 md:pt-4 shrink-0"
-                aria-expanded={expanded}
-            >
-                <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-gray-300 md:hidden" />
-                {address && (
-                    <p className="text-xs text-gray-500 truncate">{address}에서</p>
-                )}
-                <h2 className="text-base font-bold text-gray-900">
-                    {loading ? (
-                        "통학 시간 계산 중…"
-                    ) : (
-                        <>
-                            {maxMinutes}분 이내 대학{" "}
-                            <span className="text-brand tabular-nums">{results.length}곳</span>
-                        </>
-                    )}
-                </h2>
-            </button>
+            <div className="shrink-0 px-5 pb-4 md:px-6 md:pt-5">
+                {/* 모바일 손잡이 영역: 끌거나 눌러서 접고 편다 */}
+                <div
+                    className="-mx-5 touch-none px-5 pb-1 pt-2 md:mx-0 md:touch-auto md:p-0"
+                    onPointerDown={handlePointerDown}
+                    onPointerMove={handlePointerMove}
+                    onPointerUp={handlePointerUp}
+                    onPointerCancel={handlePointerCancel}
+                >
+                    <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-sub md:hidden" aria-hidden />
+                    <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                            <p className="truncate text-small text-sub">{origin}에서</p>
+                            <h2 className="text-title font-bold" aria-live="polite">
+                                {loading ? "통학 시간 계산 중" : `${maxMinutes}분 안에 ${results.length}곳`}
+                            </h2>
+                        </div>
+                        {/* 두 버튼 모두 모바일 손가락 기준 44px 높이 */}
+                        <div className="flex shrink-0 items-center">
+                            {saveAction && (
+                                <button
+                                    type="button"
+                                    onClick={saveAction.onClick}
+                                    className="h-11 text-small font-semibold text-accent hover:underline"
+                                >
+                                    {saveAction.label}
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => setExpanded((v) => !v)}
+                                aria-expanded={expanded}
+                                aria-label={expanded ? "결과 접기" : "결과 펼치기"}
+                                className="-mr-3 ml-1 flex h-11 w-11 items-center justify-center md:hidden"
+                            >
+                                <svg
+                                    width="20"
+                                    height="20"
+                                    viewBox="0 0 20 20"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    aria-hidden
+                                    className={expanded ? "" : "rotate-180"}
+                                >
+                                    <path d="m4 7 6 6 6-6" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
 
-            {/* 모바일엔 왼쪽 사이드바가 없어서 최대 시간 조절을 여기 둔다 */}
-            <div className={`md:hidden px-5 pb-3 shrink-0 ${expanded ? "" : "hidden"}`}>
-                <div className="flex items-center gap-3">
+                <div className={expanded || dragHeight !== null ? "" : "hidden md:block"}>
                     <input
                         type="range"
                         min={10}
@@ -84,35 +155,34 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                         step={5}
                         value={maxMinutes}
                         onChange={(e) => onMaxMinutesChange(Number(e.target.value))}
-                        className="flex-1 h-1 bg-gray-200 rounded-full appearance-none cursor-pointer accent-brand"
+                        className="mt-3 h-6 w-full cursor-pointer accent-accent"
                         aria-label="최대 통학 시간"
+                        aria-valuetext={`${maxMinutes}분`}
                     />
-                    <span className="w-14 text-right text-xs font-medium text-brand tabular-nums">
-                        {maxMinutes}분
-                    </span>
+                    <div className="flex justify-between text-small tabular-nums text-sub" aria-hidden>
+                        <span>10분</span>
+                        <span>120분</span>
+                    </div>
                 </div>
             </div>
 
-            <div className="border-t border-gray-100 overflow-y-auto overscroll-contain">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-line">
                 {loading ? (
-                    <ul className="px-5 py-2" aria-hidden>
-                        {Array.from({ length: 5 }).map((_, i) => (
-                            <li key={i} className="flex items-center gap-3 py-3">
-                                <div className="h-3 w-4 rounded bg-gray-100" />
-                                <div className="h-3 flex-1 rounded bg-gray-100" />
-                                <div className="h-3 w-10 rounded bg-gray-100" />
+                    <ul aria-hidden>
+                        {[38, 46, 55, 63, 70].map((w) => (
+                            <li key={w} className="border-b border-line px-5 py-4 md:px-6">
+                                <div className="h-[26px] w-32 rounded bg-fill" />
+                                <div className="mt-2 h-3 rounded bg-fill" style={{ width: `${w}%` }} />
                             </li>
                         ))}
                     </ul>
                 ) : results.length === 0 ? (
-                    <p className="px-5 py-6 text-sm text-gray-500 text-center">
-                        {maxMinutes}분 이내에 닿는 대학이 없어요.
-                        <br />
-                        최대 시간을 늘려보세요.
+                    <p className="px-5 py-6 md:px-6">
+                        {maxMinutes}분 안에 갈 수 있는 대학이 없어요. 시간을 늘려 보세요.
                     </p>
                 ) : (
-                    <ol className="py-1">
-                        {results.map((r, i) => {
+                    <ol>
+                        {results.map((r) => {
                             const selected = r.university_id === selectedId;
                             const campus = CAMPUS_BY_ID.get(r.university_id);
                             return (
@@ -122,44 +192,33 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                                         if (el) rowRefs.current.set(r.university_id, el);
                                         else rowRefs.current.delete(r.university_id);
                                     }}
+                                    className="border-b border-line"
                                 >
                                     <button
                                         type="button"
                                         onClick={() => onSelect(r.university_id)}
-                                        className={`w-full flex items-center gap-3 px-5 py-2.5 text-left transition-colors ${
-                                            selected ? "bg-brand/10" : "hover:bg-gray-50"
+                                        aria-pressed={selected}
+                                        className={`block w-full px-5 py-3.5 text-left -outline-offset-2 md:px-6 ${
+                                            selected ? "bg-fill" : "hover:bg-fill"
                                         }`}
                                     >
-                                        <span className="w-5 shrink-0 text-xs font-semibold text-gray-400 tabular-nums">
-                                            {i + 1}
-                                        </span>
-                                        <span
-                                            className="h-2.5 w-2.5 shrink-0 rounded-full"
-                                            style={{ background: getCommuteColor(r.duration_minutes, maxMinutes) }}
-                                            aria-hidden
-                                        />
-                                        <span className="min-w-0 flex-1">
-                                            <span
-                                                className={`block truncate text-sm ${
-                                                    selected ? "font-bold text-brand" : "font-medium text-gray-900"
-                                                }`}
-                                            >
-                                                {r.university_name}
+                                        <span className="flex items-baseline justify-between gap-3">
+                                            <span className="min-w-0 truncate">
+                                                <span className="font-semibold">{r.university_name}</span>
+                                                {campus && campus !== "본교" && (
+                                                    <span className="ml-1.5 text-small text-sub">
+                                                        {campus.replace("캠퍼스", "")}
+                                                    </span>
+                                                )}
                                             </span>
-                                            {campus && (
-                                                <span className="block truncate text-[11px] text-gray-400">
-                                                    {campus}
-                                                </span>
-                                            )}
-                                        </span>
-                                        <span className="shrink-0 text-right">
-                                            <span className="text-sm font-bold text-gray-900 tabular-nums">
+                                            <span className="shrink-0 text-title font-bold tabular-nums">
+                                                {r.is_fallback && (
+                                                    <span className="mr-1 text-small font-normal text-sub">추정</span>
+                                                )}
                                                 {r.duration_minutes}분
                                             </span>
-                                            {r.is_fallback && (
-                                                <span className="block text-[10px] text-gray-400">추정</span>
-                                            )}
                                         </span>
+                                        <CommuteLine ratio={r.duration_minutes / maxMinutes} />
                                     </button>
                                 </li>
                             );
@@ -170,5 +229,19 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
         </section>
     );
 };
+
+// 노선도처럼 출발지에서 학교까지를 선으로 잇는다. 선이 길수록 오래 걸린다.
+const CommuteLine: React.FC<{ ratio: number }> = ({ ratio }) => (
+    <span className="mt-1.5 flex h-3 items-center" aria-hidden>
+        <span className="h-2 w-2 shrink-0 rounded-full bg-ink" />
+        <span className="flex min-w-0 flex-1 items-center">
+            <span
+                className="h-[3px] bg-accent transition-[width] duration-200 ease-out"
+                style={{ width: `calc((100% - 12px) * ${Math.min(1, ratio)})` }}
+            />
+            <span className="h-3 w-3 shrink-0 rounded-full border-[3px] border-accent bg-white" />
+        </span>
+    </span>
+);
 
 export default ResultsPanel;

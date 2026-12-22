@@ -1,8 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { SavedAddress } from "../api";
 import { CommuteResult, University } from "../types/university";
-import { getCommuteColor } from "../utils/commute";
 import { loadNaverMaps } from "../utils/naverMaps";
+import { shortUniversityName } from "../utils/universityName";
 
 declare global {
     interface Window {
@@ -32,10 +32,33 @@ export interface MapContainerHandle {
     resetView: () => void;
 }
 
-const NEUTRAL_COLOR = "#8B95A1";
-const SAVED_ADDRESS_COLOR = "#F59E0B";
-// 저장 주소를 그대로 검색하면 좌표가 사실상 같다 — 파란 집 마커를 겹쳐 그리지 않고 노란 별 하나로만 표시한다.
+// tailwind.config.cjs의 sub, accent, ink와 같은 값. 핀은 HTML 문자열이라 클래스 대신 직접 쓴다.
+const NEUTRAL_COLOR = "#565B63";
+const ACCENT_COLOR = "#00804A";
+const INK_COLOR = "#17191C";
+// 저장 주소를 그대로 검색하면 좌표가 사실상 같다 — 집 마커를 겹쳐 그리지 않고 별 하나로만 표시한다.
 const SAME_POINT_EPSILON = 0.0002; // 약 22m
+
+// 모바일 결과 시트가 지금 덮고 있는 높이. 접었으면 그만큼 지도를 넓게 쓴다.
+const isMobile = () => !window.matchMedia("(min-width: 768px)").matches;
+const sheetHeight = () =>
+    isMobile() ? document.getElementById("results-sheet")?.getBoundingClientRect().height ?? 0 : 0;
+
+// 이름표가 겹치면 읽을 수 없으니, 가까운 학교부터 자리를 주고 겹치는 이름표는 숨긴다.
+function arrangeLabels(root: HTMLElement) {
+    const labels = Array.from(root.querySelectorAll<HTMLElement>(".findu-label")).sort(
+        (a, b) => Number(a.dataset.rank) - Number(b.dataset.rank)
+    );
+    const taken = Array.from(root.querySelectorAll(".findu-keep")).map((el) => el.getBoundingClientRect());
+    labels.forEach((el) => {
+        const box = el.getBoundingClientRect();
+        const overlaps = taken.some(
+            (t) => box.left < t.right && box.right > t.left && box.top < t.bottom && box.bottom > t.top
+        );
+        el.style.visibility = overlaps ? "hidden" : "visible";
+        if (!overlaps) taken.push(box);
+    });
+}
 
 // 학사모 — 관심 대학 마커 안에 넣는다.
 const GRADUATION_CAP =
@@ -93,10 +116,11 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
                 const map = new window.naver.maps.Map(mapElement.current, {
                     center: new window.naver.maps.LatLng(37.5665, 126.9780),
                     zoom: 11,
-                    zoomControl: true,
-                    // 오른쪽 위는 결과 패널이 차지하므로 줌 버튼은 왼쪽 아래로 옮긴다.
+                    // 모바일은 두 손가락으로 확대하므로 버튼을 두지 않는다.
+                    zoomControl: !isMobile(),
                     zoomControlOptions: {
-                        position: window.naver.maps.Position.LEFT_BOTTOM,
+                        style: window.naver.maps.ZoomControlStyle.SMALL,
+                        position: window.naver.maps.Position.TOP_RIGHT,
                     },
                 });
                 mapRef.current = map;
@@ -105,7 +129,11 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
                     borderWidth: 0,
                     backgroundColor: "transparent",
                     disableAnchor: true,
-                    pixelOffset: new window.naver.maps.Point(0, -10),
+                    pixelOffset: new window.naver.maps.Point(0, -8),
+                });
+                // 확대·이동이 끝날 때마다 이름표 자리를 다시 잡는다.
+                window.naver.maps.Event.addListener(map, "idle", () => {
+                    if (mapElement.current) arrangeLabels(mapElement.current);
                 });
                 mapClickHandle = window.naver.maps.Event.addListener(map, "click", () => {
                     if (infoWindowRef.current && (openInfoIdRef.current || pinnedIdRef.current)) {
@@ -148,8 +176,15 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
         const resultById = new Map(
             (commuteResults ?? []).map((r) => [r.university_id, r])
         );
+        // 순위 패널과 같은 기준(최대 시간 이내, 가까운 순)으로 등수를 매긴다.
+        const rankById = new Map(
+            (commuteResults ?? [])
+                .filter((r) => r.duration_minutes <= maxMinutes)
+                .sort((a, b) => a.duration_minutes - b.duration_minutes)
+                .map((r, i) => [r.university_id, i + 1])
+        );
 
-        // 현재 위치가 저장 주소와 겹치면 파란 마커는 생략하고 노란 별 하나로만 표시한다.
+        // 현재 위치가 저장 주소와 겹치면 집 마커는 생략하고 별 하나로만 표시한다.
         const homeIsSaved =
             !!homeLocation &&
             (savedAddresses ?? []).some(
@@ -166,7 +201,7 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
                 map,
                 icon: {
                     content:
-                        '<div style="background:#3182F6;width:20px;height:20px;border-radius:9999px;border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.25)"></div>',
+                        '<div class="findu-keep" style="box-sizing:border-box;background:' + INK_COLOR + ';width:20px;height:20px;border-radius:9999px;border:3px solid white;box-shadow:0 0 0 1px ' + INK_COLOR + '"></div>',
                     anchor: new window.naver.maps.Point(10, 10),
                 },
                 zIndex: 1000,
@@ -174,8 +209,8 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
             markersRef.current.push(homeMarker);
         }
 
-        // 핀 끝을 좌표에 맞춘다. 저장 주소가 현재 위치와 겹칠 땐 파란 마커를 안 그리므로
-        // 이 노란 별 하나가 그 지점을 대표한다.
+        // 핀 끝을 좌표에 맞춘다. 저장 주소가 현재 위치와 겹칠 땐 집 마커를 안 그리므로
+        // 이 별 하나가 그 지점을 대표한다.
         (savedAddresses ?? []).forEach((saved) => {
             if (saved.lat === null || saved.lng === null) return;
 
@@ -184,7 +219,7 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
                 map,
                 title: saved.address,
                 icon: {
-                    content: `<div style="position:relative;width:26px;height:32px"><div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;background:${SAVED_ADDRESS_COLOR};border:3px solid white;border-radius:9999px;box-shadow:0 2px 6px rgba(0,0,0,0.3);color:white;font-size:12px;line-height:1">★</div><div style="position:absolute;top:25px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid white"></div></div>`,
+                    content: `<div style="position:relative;width:26px;height:32px"><div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;background:${INK_COLOR};border:3px solid white;border-radius:9999px;box-shadow:0 2px 6px rgba(0,0,0,0.3);color:white;font-size:12px;line-height:1">★</div><div style="position:absolute;top:25px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid white"></div></div>`,
                     anchor: new window.naver.maps.Point(13, 32),
                 },
                 zIndex: 900,
@@ -202,23 +237,21 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
 
             const isSelected = uni.id === selectedUniversityId;
 
-            const color = result
-                ? getCommuteColor(result.duration_minutes, maxMinutes)
-                : NEUTRAL_COLOR;
-            const size = isSelected ? 26 : result ? 16 : 12;
-            const border = isSelected ? 4 : 2;
-            const half = size / 2;
+            const color = result ? ACCENT_COLOR : NEUTRAL_COLOR;
+            const size = isSelected ? 24 : result ? 16 : 10;
+            const border = isSelected ? 7 : result ? 4 : 3;
 
-            // 관심 대학은 점 대신 학사모 마커로 바꾼다. 배경색은 통학시간 색상을 그대로 써서
-            // 다른 대학과 같은 기준으로 읽히게 한다.
+            // 관심 대학은 점 대신 학사모 마커로 바꾼다. 나머지는 결과 목록의 선 끝과 같은
+            // 노선도 역 모양(흰 원 + 굵은 테두리)이다.
             const dot = isFavorite
                 ? `<div style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;background:${color};border:3px solid white;border-radius:9999px;box-shadow:0 2px 8px rgba(0,0,0,0.3);cursor:pointer">${GRADUATION_CAP}</div>`
-                : `<div style="background:${color};width:${size}px;height:${size}px;border-radius:9999px;border:${border}px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.2);cursor:pointer"></div>`;
+                : `<div class="findu-keep" style="box-sizing:border-box;background:white;width:${size}px;height:${size}px;border-radius:9999px;border:${border}px solid ${color};box-shadow:0 0 0 1.5px white;cursor:pointer"></div>`;
 
             const iconSize = isFavorite ? 30 : size;
             const labelTop = isFavorite ? 34 : size + 4;
-            const positionedLabel = result
-                ? `<div style="position:absolute;top:${labelTop}px;left:50%;transform:translateX(-50%);background:white;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:600;color:#374151;box-shadow:0 1px 3px rgba(0,0,0,0.15);white-space:nowrap">${result.duration_minutes}분</div>`
+            const rank = rankById.get(uni.id);
+            const positionedLabel = result && !isSelected
+                ? `<div class="findu-label" data-rank="${rank ?? 99}" style="visibility:hidden;position:absolute;top:${labelTop}px;left:50%;transform:translateX(-50%);background:white;padding:1px 6px;border-radius:4px;font-size:14px;font-weight:600;color:${INK_COLOR};box-shadow:0 0 0 1px #DFE2E6;white-space:nowrap">${shortUniversityName(uni.id, uni.name)} ${result.duration_minutes}분</div>`
                 : "";
 
             const marker = new window.naver.maps.Marker({
@@ -232,10 +265,10 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
                 zIndex: isSelected ? 999 : isFavorite ? 500 : result ? 200 : 100,
             });
 
-            const infoLabel = result ? `${uni.name} · ${result.duration_minutes}분` : uni.name;
+            const infoLabel = result ? `${uni.name} ${result.duration_minutes}분` : uni.name;
             const showInfo = () => {
                 infoWindowRef.current.setContent(
-                    `<div style="position:relative;background:white;color:#1f2937;font-family:'Inter',sans-serif;font-size:11px;font-weight:600;padding:4px 9px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.18);white-space:nowrap">${infoLabel}<div style="position:absolute;bottom:-5px;left:50%;transform:translateX(-50%) rotate(45deg);width:10px;height:10px;background:white;box-shadow:2px 2px 4px rgba(0,0,0,0.06)"></div></div>`
+                    `<div class="findu-keep" style="background:${INK_COLOR};color:white;font-size:15px;font-weight:600;padding:5px 10px;border-radius:6px;white-space:nowrap">${infoLabel}</div>`
                 );
                 infoWindowRef.current.open(mapRef.current, marker);
             };
@@ -286,14 +319,43 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
                 showInfo();
                 pinnedIdRef.current = uni.id;
                 openInfoIdRef.current = uni.id;
-                map.panTo(new window.naver.maps.LatLng(uni.lat, uni.lng));
+                // 모바일은 시트 위쪽에 남은 지도의 한가운데로 옮긴다.
+                const projection = map.getProjection();
+                const point = projection.fromCoordToOffset(new window.naver.maps.LatLng(uni.lat, uni.lng));
+                point.y += sheetHeight() / 2;
+                map.panTo(projection.fromOffsetToCoord(point));
             }
         });
+        requestAnimationFrame(() => mapElement.current && arrangeLabels(mapElement.current));
     }, [mapReady, homeLocation, universities, commuteResults, visibleUniversityIds, selectedUniversityId, onSelectUniversity, maxMinutes, savedAddresses, favoriteUniversityIds]);
+
+    // 새 결과가 나오면 출발지와 최대 시간 안의 대학이 한눈에 들어오게 맞춘다.
+    // 슬라이더를 움직일 때마다 지도가 튀면 어지러우니 maxMinutes는 의존성에서 뺀다.
+    useEffect(() => {
+        if (!mapReady || !mapRef.current || !mapsAvailable() || !homeLocation || !commuteResults) return;
+        const { LatLng, LatLngBounds } = window.naver.maps;
+        const home = new LatLng(homeLocation.lat, homeLocation.lng);
+        const bounds = new LatLngBounds(home, home);
+        const uniById = new Map(universities.map((u) => [u.id, u]));
+        commuteResults
+            .filter((r) => r.duration_minutes <= maxMinutes)
+            .forEach((r) => {
+                const uni = uniById.get(r.university_id);
+                if (uni) bounds.extend(new LatLng(uni.lat, uni.lng));
+            });
+        mapRef.current.fitBounds(bounds, {
+            top: 40,
+            right: 60,
+            bottom: sheetHeight() + 60,
+            left: 60,
+            maxZoom: 14,
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [mapReady, homeLocation, commuteResults, universities]);
 
     if (loadError) {
         return (
-            <div className="w-full h-full flex items-center justify-center bg-gray-50 text-sm text-gray-500 px-6 text-center">
+            <div className="flex h-full w-full items-center justify-center bg-fill px-6 text-center text-small text-sub">
                 지도를 불러오지 못했습니다. ({loadError})
             </div>
         );

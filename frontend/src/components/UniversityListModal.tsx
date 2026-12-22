@@ -16,20 +16,19 @@ const UniversityListModal: React.FC = () => {
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
             <div
-                className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+                className="absolute inset-0 bg-ink/40"
                 onClick={() => navigate(-1)}
             />
             <div
-                className="relative bg-white rounded-2xl shadow-xl max-w-3xl w-full max-h-[80vh] overflow-y-auto p-6 m-4"
+                className="relative bg-white m-4 max-h-[80vh] w-full max-w-3xl overflow-y-auto rounded-lg"
                 onClick={(e) => e.stopPropagation()}
             >
                 <button
                     type="button"
-                    aria-label="닫기"
                     onClick={() => navigate(-1)}
-                    className="absolute top-4 right-4 text-gray-400 hover:text-gray-700 text-2xl leading-none w-8 h-8 flex items-center justify-center"
+                    className="absolute right-3 top-3 h-11 px-3 text-small text-sub hover:text-ink"
                 >
-                    ×
+                    닫기
                 </button>
                 <UniversityList />
             </div>

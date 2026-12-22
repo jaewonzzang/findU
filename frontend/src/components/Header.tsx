@@ -5,24 +5,20 @@ import AuthButton from "./AuthButton";
 const Header: React.FC = () => {
     const location = useLocation();
 
-    const isActive = (path: string) => {
-        return location.pathname === path
-            ? "text-gray-900 font-medium"
-            : "text-gray-500 hover:text-gray-900";
-    };
+    const linkClass = (path: string) =>
+        location.pathname === path ? "font-semibold" : "text-sub hover:text-ink";
 
     return (
-        <header className="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-md z-50 border-b border-gray-100">
-            <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-                <Link to="/" className="text-xl font-bold tracking-tighter text-brand">
+        <header className="sticky top-0 z-40 border-b border-line bg-white">
+            <div className="mx-auto flex h-16 max-w-3xl items-center justify-between gap-6 px-5">
+                <Link to="/" className="text-title font-bold">
                     findU
                 </Link>
-
-                <nav className="flex items-center gap-8 text-sm transition-colors">
-                    <Link to="/universities" className={isActive("/universities")}>
+                <nav className="flex items-center gap-5 text-small">
+                    <Link to="/universities" className={linkClass("/universities")}>
                         대학 목록
                     </Link>
-                    <Link to="/about" className={isActive("/about")}>
+                    <Link to="/about" className={linkClass("/about")}>
                         소개
                     </Link>
                     <AuthButton />
