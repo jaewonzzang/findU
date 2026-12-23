@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import { SavedAddress } from "../api";
 import { CommuteResult, University } from "../types/university";
 import { loadNaverMaps } from "../utils/naverMaps";
-import { fitPoints } from "../utils/fitPoints";
+import { CameraView, flyTo, viewOfPoints } from "../utils/mapCamera";
 import { fullUniversityName, shortUniversityName } from "../utils/universityName";
 
 declare global {
@@ -37,6 +37,7 @@ export interface MapContainerHandle {
 const NEUTRAL_COLOR = "#565B63";
 const ACCENT_COLOR = "#00804A";
 const INK_COLOR = "#17191C";
+const SCHOOL_ZOOM = 15; // 학교와 주변 역이 함께 보이는 배율
 // 저장 주소를 그대로 검색하면 좌표가 사실상 같다 — 집 마커를 겹쳐 그리지 않고 별 하나로만 표시한다.
 const SAME_POINT_EPSILON = 0.0002; // 약 22m
 
@@ -78,6 +79,7 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
     favoriteUniversityIds,
 }, ref) => {
     const mapElement = useRef<HTMLDivElement | null>(null);
+    const stopCamera = useRef<() => void>(() => {});
     const mapRef = useRef<any>(null);
     const markersRef = useRef<any[]>([]);
     const infoWindowRef = useRef<any>(null);
@@ -325,22 +327,14 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
         requestAnimationFrame(() => mapElement.current && arrangeLabels(mapElement.current));
     }, [mapReady, homeLocation, universities, commuteResults, selectedUniversityId, onSelectUniversity, maxMinutes, labelCount, savedAddresses, favoriteUniversityIds]);
 
-    // 학교를 고르면 출발지와 그 학교가 함께 보이게 맞춘다. 먼 곳을 봤다가 가까운 곳을 고르면 다시 확대된다.
-    // 핀을 그리는 effect와 나눠야 슬라이더를 움직이거나 저장할 때 지도가 따라 움직이지 않는다.
-    useEffect(() => {
-        if (!mapReady || !mapRef.current || !mapsAvailable() || !selectedUniversityId) return;
-        const uni = universities.find((u) => u.id === selectedUniversityId);
-        if (!uni) return;
-        // 위쪽은 이름표가 들어갈 자리까지 비운다.
-        const padding = { top: 70, right: 70, bottom: sheetHeight() + 30, left: 70 };
-        const points = homeLocation ? [homeLocation, uni] : [uni];
-        fitPoints(mapRef.current, points, mapElement.current!.getBoundingClientRect(), padding, 14);
-    }, [mapReady, selectedUniversityId, homeLocation, universities]);
+    const moveCamera = (view: CameraView) => {
+        stopCamera.current();
+        stopCamera.current = flyTo(mapRef.current, view, mapElement.current!.getBoundingClientRect());
+    };
 
-    // 새 결과가 나오면 출발지와 목록에 보이는 대학이 한눈에 들어오게 맞춘다.
-    // 슬라이더를 움직일 때마다 지도가 튀면 어지러우니 maxMinutes는 의존성에서 뺀다.
-    useEffect(() => {
-        if (!mapReady || !mapRef.current || !mapsAvailable() || !homeLocation || !commuteResults) return;
+    // 출발지와 목록에 보이는 대학이 한눈에 들어오는 위치
+    const showOverview = () => {
+        if (!homeLocation || !commuteResults) return;
         const uniById = new Map(universities.map((u) => [u.id, u]));
         const listed = commuteResults
             .filter((r) => r.duration_minutes <= maxMinutes)
@@ -348,9 +342,49 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
             .slice(0, labelCount)
             .flatMap((r) => uniById.get(r.university_id) ?? []);
         const padding = { top: 30, right: 50, bottom: sheetHeight() + 45, left: 50 };
-        fitPoints(mapRef.current, [homeLocation, ...listed], mapElement.current!.getBoundingClientRect(), padding, 14);
+        const size = mapElement.current!.getBoundingClientRect();
+        moveCamera(viewOfPoints(mapRef.current, [homeLocation, ...listed], size, padding, 14));
+    };
+
+    // 새 결과가 나오거나 "더 보기"를 누르면 전체를 보여준다.
+    // 슬라이더를 움직일 때마다 지도가 튀면 어지러우니 maxMinutes는 의존성에서 뺀다.
+    useEffect(() => {
+        if (!mapReady || !mapRef.current || !mapsAvailable()) return;
+        showOverview();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [mapReady, homeLocation, commuteResults, universities, labelCount]);
+
+    // 학교를 고르면 그 학교로 날아가 확대하고, 선택을 풀면 전체로 돌아온다.
+    // 핀을 그리는 effect와 나눠야 슬라이더를 움직이거나 저장할 때 지도가 따라 움직이지 않는다.
+    const hadSelection = useRef(false);
+    useEffect(() => {
+        if (!mapReady || !mapRef.current || !mapsAvailable()) return;
+        const uni = universities.find((u) => u.id === selectedUniversityId);
+        if (uni) {
+            const size = mapElement.current!.getBoundingClientRect();
+            // 위쪽은 이름표가 들어갈 자리까지 비운다.
+            const padding = { top: 40, right: 0, bottom: sheetHeight(), left: 0 };
+            moveCamera(viewOfPoints(mapRef.current, [uni], size, padding, SCHOOL_ZOOM));
+        } else if (hadSelection.current) {
+            showOverview();
+        }
+        hadSelection.current = !!uni;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [mapReady, selectedUniversityId, universities]);
+
+    // 날아가는 중에 직접 지도를 만지면 멈춘다.
+    useEffect(() => {
+        const element = mapElement.current;
+        if (!element) return;
+        const stop = () => stopCamera.current();
+        element.addEventListener("pointerdown", stop, true);
+        element.addEventListener("wheel", stop, { capture: true, passive: true });
+        return () => {
+            stop();
+            element.removeEventListener("pointerdown", stop, true);
+            element.removeEventListener("wheel", stop, true);
+        };
+    }, []);
 
     if (loadError) {
         return (
