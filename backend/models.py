@@ -24,6 +24,15 @@ class University(BaseModel):
     lng: float
 
 
+class Neighborhood(BaseModel):
+    id: str
+    name: str
+    lat: float
+    lng: float
+    duration_minutes: int
+    route_summary: str
+
+
 class CommuteResult(BaseModel):
     university_id: str
     university_name: str

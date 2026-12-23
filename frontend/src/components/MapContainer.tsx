@@ -18,6 +18,7 @@ const mapsAvailable = () => !!window.naver?.maps;
 
 interface MapContainerProps {
     homeLocation: { lat: number; lng: number } | null;
+    homeLabel?: string; // 기준 지점에 이름을 붙일 때 (대학에서 동네를 찾을 때의 학교)
     universities: University[];
     commuteResults: CommuteResult[] | null;
     selectedUniversityId: string | null;
@@ -68,6 +69,7 @@ const GRADUATION_CAP =
 
 const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
     homeLocation,
+    homeLabel,
     universities,
     commuteResults,
     selectedUniversityId,
@@ -95,6 +97,7 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
     useImperativeHandle(ref, () => ({
         resetView: () => {
             if (mapRef.current && mapsAvailable()) {
+                stopCamera.current();
                 mapRef.current.setCenter(new window.naver.maps.LatLng(37.5665, 126.9780));
                 mapRef.current.setZoom(11);
             }
@@ -199,12 +202,15 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
             );
 
         if (homeLocation && !homeIsSaved) {
+            const name = homeLabel
+                ? `<div class="findu-keep" style="position:absolute;top:18px;left:50%;transform:translateX(-50%);background:${INK_COLOR};padding:1px 5px;border-radius:3px;font-size:12px;font-weight:500;color:white;white-space:nowrap">${homeLabel}</div>`
+                : "";
             const homeMarker = new window.naver.maps.Marker({
                 position: new window.naver.maps.LatLng(homeLocation.lat, homeLocation.lng),
                 map,
                 icon: {
                     content:
-                        '<div class="findu-keep" style="box-sizing:border-box;background:' + INK_COLOR + ';width:14px;height:14px;border-radius:9999px;border:2px solid white;box-shadow:0 0 0 1px ' + INK_COLOR + '"></div>',
+                        `<div style="position:relative"><div class="findu-keep" style="box-sizing:border-box;background:${INK_COLOR};width:14px;height:14px;border-radius:9999px;border:2px solid white;box-shadow:0 0 0 1px ${INK_COLOR}"></div>${name}</div>`,
                     anchor: new window.naver.maps.Point(7, 7),
                 },
                 zIndex: 1000,
@@ -325,7 +331,7 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
             }
         });
         requestAnimationFrame(() => mapElement.current && arrangeLabels(mapElement.current));
-    }, [mapReady, homeLocation, universities, commuteResults, selectedUniversityId, onSelectUniversity, maxMinutes, labelCount, savedAddresses, favoriteUniversityIds]);
+    }, [mapReady, homeLocation, homeLabel, universities, commuteResults, selectedUniversityId, onSelectUniversity, maxMinutes, labelCount, savedAddresses, favoriteUniversityIds]);
 
     const moveCamera = (view: CameraView) => {
         stopCamera.current();

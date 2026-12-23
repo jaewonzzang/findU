@@ -65,6 +65,7 @@ class Leg:
 class Commute:
     minutes: int
     summary: str
+    cost: float  # 환승과 버스의 번거로움까지 더한 값
 
 
 def _read(name: str) -> list[dict]:
@@ -194,8 +195,10 @@ def commutes_from(lat: float, lng: float) -> dict[str, Commute]:
         direct, by_bus = access_minutes(lat, lng, uni["lat"], uni["lng"])
 
         # 한 정거장도 타지 않는 경로는 지하철을 타는 게 아니다.
-        if direct + BUS_PENALTY_MIN * by_bus <= access + BUS_PENALTY_MIN * to_station_by_bus + leg.cost or leg.exit_station == name:
-            result[uni["id"]] = Commute(round(direct), "버스로 어림한 시간" if by_bus else "걸어서")
+        direct_cost = direct + BUS_PENALTY_MIN * by_bus
+        ride_cost = access + BUS_PENALTY_MIN * to_station_by_bus + leg.cost
+        if direct_cost <= ride_cost or leg.exit_station == name:
+            result[uni["id"]] = Commute(round(direct), "버스로 어림한 시간" if by_bus else "걸어서", direct_cost)
             continue
         stops = [_station_label(name), _station_label(leg.exit_station)]
         if to_station_by_bus:
@@ -204,7 +207,8 @@ def commutes_from(lat: float, lng: float) -> dict[str, Commute]:
             stops.append("버스")
         transfers = f"환승 {leg.transfers}번" if leg.transfers else "환승 없음"
         express = ", 9호선 급행" if leg.express else ""
-        result[uni["id"]] = Commute(round(access + leg.minutes), f"{' → '.join(stops)}, {transfers}{express}")
+        summary = f"{' → '.join(stops)}, {transfers}{express}"
+        result[uni["id"]] = Commute(round(access + leg.minutes), summary, ride_cost)
     return result
 
 
@@ -229,3 +233,38 @@ def station_list() -> list[dict]:
             by_name[s.name].append(g)
             groups.append(g)
     return groups
+
+
+NEIGHBORHOOD_COUNT = 5
+_CANDIDATES = 20
+
+
+@lru_cache(maxsize=None)
+def neighborhoods_near(university_id: str) -> list[dict]:
+    """대학에 다니기 좋은 역 몇 곳. 역 앞에서 출발한다고 보고 시간을 잰다.
+
+    표에서 후보를 추린 뒤 commutes_from으로 다시 구한다. 그래야 그 역을 집으로 검색한 결과와 시간이 같다.
+    고를 때는 번거로움까지 본다. 시간만 보면 걸어가는 역 대신 버스로 어림한 먼 역이 올라온다.
+    """
+    cost_by_name: dict[str, float] = {}
+    for node, leg in commute_table()[university_id].items():
+        label = _station_label(stations()[node].name)
+        cost_by_name[label] = min(leg.cost, cost_by_name.get(label, leg.cost))
+    candidates = sorted(station_list(), key=lambda s: cost_by_name[s["name"]])[:_CANDIDATES]
+
+    found = [(commutes_from(s["lat"], s["lng"])[university_id], s) for s in candidates]
+    found = sorted(found, key=lambda f: f[0].cost)[:NEIGHBORHOOD_COUNT]
+    found.sort(key=lambda f: f[0].minutes)
+    names = [s["name"] for _, s in found]
+    return [
+        {
+            "id": f"{s['name']}-{s['lines'][0]}",
+            # 신촌역은 2호선과 경의중앙선 역이 떨어져 있어 노선까지 적는다.
+            "name": f"{s['name']} {s['lines'][0]}" if names.count(s["name"]) > 1 else s["name"],
+            "lat": s["lat"],
+            "lng": s["lng"],
+            "duration_minutes": commute.minutes,
+            "route_summary": commute.summary,
+        }
+        for commute, s in found
+    ]

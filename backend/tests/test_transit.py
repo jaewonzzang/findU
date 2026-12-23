@@ -2,7 +2,7 @@
 import pytest
 
 from transit.model import access_minutes, crosses_river
-from transit.table import commute_table, commutes_from, station_list, stations
+from transit.table import commute_table, commutes_from, neighborhoods_near, station_list, stations
 from universities import UNIVERSITIES
 
 GANGNAM = (37.4979, 127.0276)
@@ -82,3 +82,19 @@ def test_line_9_express_is_used_when_faster():
     # 급행이 서지 않는 역 사이에서는 완행을 탄다
     heukseok = commutes_from(by_name["신반포"].lat, by_name["신반포"].lng)["chungang_seoul"]
     assert "급행" not in heukseok.summary
+
+
+def test_neighborhoods_match_searching_from_that_station():
+    for uni in UNIVERSITIES:
+        found = neighborhoods_near(uni["id"])
+        assert len(found) == 5
+        assert len({n["name"] for n in found}) == 5
+        minutes = [n["duration_minutes"] for n in found]
+        assert minutes == sorted(minutes)
+        for n in found:
+            assert commutes_from(n["lat"], n["lng"])[uni["id"]].minutes == n["duration_minutes"]
+
+
+def test_neighborhoods_prefer_the_station_people_walk_from():
+    assert "회기역" in [n["name"] for n in neighborhoods_near("kyunghee_seoul")]
+    assert neighborhoods_near("hanyang_seoul")[0]["name"] == "한양대역"

@@ -12,12 +12,23 @@ import SavedAddresses from "./components/SavedAddresses";
 import ResultsPanel, { TOP_COUNT } from "./components/ResultsPanel";
 import { fetchUniversities, type Coords } from "./api";
 import { useSearch } from "./hooks/useSearch";
+import { useNeighborhoods } from "./hooks/useNeighborhoods";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { FavoritesProvider, useFavorites } from "./hooks/useFavorites";
-import type { University } from "./types/university";
+import { SCHOOLS, matchSchools } from "./utils/schools";
+import { shortUniversityName } from "./utils/universityName";
+import type { CommuteResult, University } from "./types/university";
 import "./index.css";
 
+type Mode = "home" | "school";
+const MODES: [Mode, string][] = [
+    ["home", "집에서 대학 찾기"],
+    ["school", "대학에서 동네 찾기"],
+];
+
 const Home = () => {
+    const [mode, setMode] = useState<Mode>("home");
+    const nearby = useNeighborhoods();
     const [universities, setUniversities] = useState<University[]>([]);
     const [maxMinutes, setMaxMinutes] = useState<number>(60);
     const { search, reset, results, homeLocation, loading, error, needsLogin } = useSearch();
@@ -49,6 +60,8 @@ const Home = () => {
     }, []);
 
     const handleReset = () => {
+        setMode("home");
+        nearby.reset();
         reset();
         setOrigin(null);
         setSelectedUniversityId(null);
@@ -97,7 +110,52 @@ const Home = () => {
                 .sort((a, b) => a.duration_minutes - b.duration_minutes),
         [results, maxMinutes]
     );
-    const showResultsPanel = loading || results !== null;
+
+    // 한쪽 결과는 다른 쪽을 보는 동안에도 남겨 둔다. 돌아올 때 다시 검색하면 하루 횟수를 쓰기 때문이다.
+    const isSchoolMode = mode === "school";
+    const handleModeChange = (next: Mode) => {
+        if (next === mode) return;
+        setMode(next);
+        setSelectedUniversityId(null);
+        if (next === "school" ? !nearby.neighborhoods : !results) mapRef.current?.resetView();
+    };
+
+    // 동네도 대학과 같은 목록과 지도에 그린다.
+    const places = useMemo<University[]>(
+        () => (nearby.neighborhoods ?? []).map((n) => ({ id: n.id, name: n.name, address: "", lat: n.lat, lng: n.lng })),
+        [nearby.neighborhoods]
+    );
+    const placeResults = useMemo<CommuteResult[] | null>(
+        () =>
+            nearby.neighborhoods?.map((n) => ({
+                university_id: n.id,
+                university_name: n.name,
+                university_address: "",
+                duration_minutes: n.duration_minutes,
+                transport_mode: "transit",
+                route_summary: n.route_summary,
+            })) ?? null,
+        [nearby.neighborhoods]
+    );
+    const { school } = nearby;
+    const schoolOrigin = useMemo<Origin | null>(() => (school ? { label: school.name } : null), [school]);
+    const schoolLabel = school ? shortUniversityName(school.id, school.name) : "";
+
+    const handlePickSchool = (name: string) => {
+        setSelectedUniversityId(null);
+        nearby.pick(name);
+    };
+    // 학교를 고르기 전에는 지도의 학교 핀을 눌러도 고를 수 있다. 지도 effect 의존성이라 참조를 고정한다.
+    const pickSchoolRef = useRef(handlePickSchool);
+    pickSchoolRef.current = handlePickSchool;
+    const handlePickPin = useCallback((id: string) => {
+        const pinned = SCHOOLS.find((s) => s.id === id);
+        if (pinned) pickSchoolRef.current(pinned.name);
+    }, []);
+
+    const showResultsPanel = isSchoolMode
+        ? nearby.loading || nearby.neighborhoods !== null
+        : loading || results !== null;
 
     // 로그인은 주소를 저장하거나 하루 검색 횟수를 다 썼을 때 요구한다. 카카오 로그인은 페이지를 떠났다 돌아오므로
     // 검색하던 주소를 잠시 보관했다가, 돌아오면 같은 결과를 다시 띄워준다.
@@ -154,38 +212,83 @@ const Home = () => {
                         </button>
                         <AuthButton onLogin={origin ? handleLoginAndReturn : undefined} />
                     </div>
-                    {!showResultsPanel && (
-                        <h1 className="mb-3 text-title font-semibold md:mb-4 md:text-display">
-                            우리 집에서 <br className="hidden md:block" />
-                            가까운 대학 찾기
-                        </h1>
+                    <h1 className="sr-only">집에서 가까운 대학, 대학에서 가까운 동네 찾기</h1>
+                    <div role="group" aria-label="찾는 방법" className="mb-3 flex gap-5 md:mb-4">
+                        {MODES.map(([value, label]) => (
+                            <button
+                                key={value}
+                                type="button"
+                                aria-pressed={mode === value}
+                                onClick={() => handleModeChange(value)}
+                                className={`h-10 border-b-2 ${
+                                    mode === value
+                                        ? "border-ink font-semibold"
+                                        : "border-transparent text-sub hover:text-ink"
+                                }`}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+                    {isSchoolMode ? (
+                        <MinimalSearchBar
+                            key="school"
+                            origin={schoolOrigin}
+                            onSearch={handlePickSchool}
+                            loading={nearby.loading}
+                            error={nearby.error}
+                            placeholder="대학 이름"
+                            label="대학"
+                            matchOptions={matchSchools}
+                        />
+                    ) : (
+                        <MinimalSearchBar
+                            key="home"
+                            origin={origin}
+                            onSearch={handleSearch}
+                            loading={loading}
+                            error={error ?? actionError ?? (loginFailed ? "카카오 로그인에 실패했어요. 다시 시도해 주세요." : null)}
+                            placeholder="집 주소나 가까운 역"
+                            label="출발지"
+                        />
                     )}
-                    <MinimalSearchBar
-                        origin={origin}
-                        onSearch={handleSearch}
-                        loading={loading}
-                        error={error ?? actionError ?? (loginFailed ? "카카오 로그인에 실패했어요. 다시 시도해 주세요." : null)}
-                    />
-                    {needsLogin && !user && (
+                    {!isSchoolMode && needsLogin && !user && (
                         <div className="mt-3">
                             <KakaoLoginButton onClick={handleLoginAndReturn} />
                         </div>
                     )}
-                    <SavedAddresses addresses={addresses} onSelect={handleSearch} />
+                    {!isSchoolMode && <SavedAddresses addresses={addresses} onSelect={handleSearch} />}
                     {!showResultsPanel && (
                         <p className="mt-4 hidden text-sub md:block">
-                            서울·수도권 대학 {universities.length || 38}곳을 통학 시간순으로 보여줘요.
+                            {isSchoolMode
+                                ? "학교 다니기 가까운 역 5곳을 보여줘요."
+                                : `서울·수도권 대학 ${universities.length || 38}곳을 통학 시간순으로 보여줘요.`}
                         </p>
                     )}
                 </div>
 
-                {showResultsPanel && (
+                {showResultsPanel && isSchoolMode && (
                     <ResultsPanel
+                        key="school"
+                        results={placeResults ?? []}
+                        loading={nearby.loading}
+                        title={nearby.loading ? "가까운 동네 찾는 중" : `${schoolLabel}에서 가까운 동네`}
+                        note="지하철역 앞에서 출발한 시간이에요. 버스는 거리로 어림했어요."
+                        selectedId={selectedUniversityId}
+                        onSelect={handleSelectUniversity}
+                        saveAction={null}
+                        showAll
+                        onShowAll={() => {}}
+                    />
+                )}
+                {showResultsPanel && !isSchoolMode && (
+                    <ResultsPanel
+                        key="home"
                         results={rankedResults}
                         loading={loading}
-                        origin={origin?.label ?? null}
-                        maxMinutes={maxMinutes}
-                        onMaxMinutesChange={setMaxMinutes}
+                        title={loading ? "통학 시간 계산 중" : `${maxMinutes}분 안에 ${rankedResults.length}곳`}
+                        slider={{ minutes: maxMinutes, onChange: setMaxMinutes }}
+                        note="버스 시간표와 일부 급행이 빠진 어림값이에요."
                         selectedId={selectedUniversityId}
                         onSelect={handleSelectUniversity}
                         saveAction={saveAction}
@@ -199,14 +302,15 @@ const Home = () => {
             <div className="relative isolate min-h-0 min-w-0 flex-1 border-t border-line md:border-t-0">
                 <MapContainer
                     ref={mapRef}
-                    homeLocation={homeLocation}
-                    universities={universities}
-                    commuteResults={results}
+                    homeLocation={isSchoolMode ? school : homeLocation}
+                    homeLabel={isSchoolMode ? schoolLabel : undefined}
+                    universities={isSchoolMode && placeResults ? places : universities}
+                    commuteResults={isSchoolMode ? placeResults : results}
                     selectedUniversityId={selectedUniversityId}
-                    onSelectUniversity={handleSelectUniversity}
+                    onSelectUniversity={isSchoolMode && !placeResults ? handlePickPin : handleSelectUniversity}
                     onMapClick={handleClearSelection}
-                    maxMinutes={maxMinutes}
-                    labelCount={showAll ? Infinity : TOP_COUNT}
+                    maxMinutes={isSchoolMode ? Infinity : maxMinutes}
+                    labelCount={isSchoolMode || !showAll ? TOP_COUNT : Infinity}
                     savedAddresses={addresses}
                     favoriteUniversityIds={favoriteIds}
                 />
