@@ -165,6 +165,9 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
         };
     }, []);
 
+    // 슬라이더가 움직여도 보이는 대학이 그대로면 핀을 다시 그리지 않는다. 매분 다시 그리면 지도가 깜빡인다.
+    const visibleCount = (commuteResults ?? []).filter((r) => r.duration_minutes <= maxMinutes).length;
+
     useEffect(() => {
         if (!mapReady || !mapRef.current || !mapsAvailable()) return;
 
@@ -331,7 +334,8 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
             }
         });
         requestAnimationFrame(() => mapElement.current && arrangeLabels(mapElement.current));
-    }, [mapReady, homeLocation, homeLabel, universities, commuteResults, selectedUniversityId, onSelectUniversity, maxMinutes, labelCount, savedAddresses, favoriteUniversityIds]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [mapReady, homeLocation, homeLabel, universities, commuteResults, selectedUniversityId, onSelectUniversity, visibleCount, labelCount, savedAddresses, favoriteUniversityIds]);
 
     const moveCamera = (view: CameraView) => {
         stopCamera.current();
