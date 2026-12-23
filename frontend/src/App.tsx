@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate, useSearchParams, type Location } from "react-router-dom";
+import { BrowserRouter as Router, Link, Routes, Route, useLocation, useNavigate, useSearchParams, type Location } from "react-router-dom";
 import Header from "./components/Header";
 import MinimalSearchBar, { type Origin } from "./components/MinimalSearchBar";
 import MapContainer, { type MapContainerHandle } from "./components/MapContainer";
@@ -9,6 +9,7 @@ import type { LoginProvider } from "./api";
 import UniversityList from "./pages/UniversityList";
 import UniversityListModal from "./components/UniversityListModal";
 import About from "./pages/About";
+import Privacy from "./pages/Privacy";
 import SavedAddresses from "./components/SavedAddresses";
 import ResultsPanel, { TOP_COUNT } from "./components/ResultsPanel";
 import { fetchUniversities, type Coords } from "./api";
@@ -275,6 +276,11 @@ const Home = () => {
                                 : `서울·수도권 대학 ${universities.length || 38}곳을 통학 시간순으로 보여줘요.`}
                         </p>
                     )}
+                    {!showResultsPanel && (
+                        <Link to="/privacy" className="mt-3 inline-block text-small text-sub hover:text-ink">
+                            개인정보처리방침
+                        </Link>
+                    )}
                 </div>
 
                 {showResultsPanel && isSchoolMode && (
@@ -357,6 +363,7 @@ const AppContent = () => {
                     <Route path="/" element={<Home />} />
                     <Route path="/universities" element={<UniversityList />} />
                     <Route path="/about" element={<About />} />
+                    <Route path="/privacy" element={<Privacy />} />
                 </Routes>
                 {backgroundLocation && (
                     <Routes>

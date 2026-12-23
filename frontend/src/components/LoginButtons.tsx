@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import type { LoginProvider } from "../api";
 import { useAuth } from "../hooks/useAuth";
 
@@ -28,7 +29,12 @@ const LoginButtons: React.FC<{ onLogin: (provider: LoginProvider) => void }> = (
                     Google로 로그인
                 </button>
             )}
-            <p className="text-small">로그인 상태를 기억하려고 쿠키를 2주 동안 써요.</p>
+            <p className="text-small">
+                로그인 상태를 기억하려고 쿠키를 2주 동안 써요.{" "}
+                <Link to="/privacy" className="underline">
+                    개인정보처리방침
+                </Link>
+            </p>
         </div>
     );
 };
