@@ -11,9 +11,9 @@ const EXPANDED_RATIO = 0.56;
 interface ResultsPanelProps {
     results: CommuteResult[]; // maxMinutes 이내로 이미 걸러지고 시간순 정렬된 결과
     loading: boolean;
-    origin: string | null;
-    maxMinutes: number;
-    onMaxMinutesChange: (v: number) => void;
+    title: string;
+    slider?: { minutes: number; onChange: (v: number) => void }; // 없으면 시간으로 거르지 않는다
+    note: string; // 목록 끝에 붙는 한 줄
     selectedId: string | null;
     onSelect: (id: string) => void;
     saveAction: { label: string; onClick: () => void } | null;
@@ -24,9 +24,9 @@ interface ResultsPanelProps {
 const ResultsPanel: React.FC<ResultsPanelProps> = ({
     results,
     loading,
-    origin,
-    maxMinutes,
-    onMaxMinutesChange,
+    title,
+    slider,
+    note,
     selectedId,
     onSelect,
     saveAction,
@@ -117,8 +117,7 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                     <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
                             <h2 className="flex h-11 items-center text-title font-semibold" aria-live="polite">
-                                <span className="sr-only">{origin}에서 </span>
-                                {loading ? "통학 시간 계산 중" : `${maxMinutes}분 안에 ${results.length}곳`}
+                                {title}
                             </h2>
                         </div>
                         <div className="flex shrink-0 items-center">
@@ -146,20 +145,22 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                     </div>
                 </div>
 
-                <div className={expanded || dragHeight !== null ? "" : "hidden md:block"}>
-                    <input
-                        type="range"
-                        min={10}
-                        max={120}
-                        step={5}
-                        value={maxMinutes}
-                        onChange={(e) => onMaxMinutesChange(Number(e.target.value))}
-                        style={{ "--fill": `${((maxMinutes - 10) / 110) * 100}%` } as React.CSSProperties}
-                        className="range h-9 w-full cursor-pointer"
-                        aria-label="최대 통학 시간"
-                        aria-valuetext={`${maxMinutes}분`}
-                    />
-                </div>
+                {slider && (
+                    <div className={expanded || dragHeight !== null ? "" : "hidden md:block"}>
+                        <input
+                            type="range"
+                            min={10}
+                            max={120}
+                            step={5}
+                            value={slider.minutes}
+                            onChange={(e) => slider.onChange(Number(e.target.value))}
+                            style={{ "--fill": `${((slider.minutes - 10) / 110) * 100}%` } as React.CSSProperties}
+                            className="range h-9 w-full cursor-pointer"
+                            aria-label="최대 통학 시간"
+                            aria-valuetext={`${slider.minutes}분`}
+                        />
+                    </div>
+                )}
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
@@ -172,10 +173,10 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                             </li>
                         ))}
                     </ul>
-                ) : results.length === 0 ? (
+                ) : results.length === 0 && slider ? (
                     <p className="px-5 py-6 md:px-6">
-                        {maxMinutes}분 안에 갈 수 있는 대학이 없어요.{" "}
-                        {maxMinutes < 120 ? "시간을 늘려 보세요." : "서울·수도권 대학만 있어서 먼 곳은 나오지 않아요."}
+                        {slider.minutes}분 안에 갈 수 있는 대학이 없어요.{" "}
+                        {slider.minutes < 120 ? "시간을 늘려 보세요." : "서울·수도권 대학만 있어서 먼 곳은 나오지 않아요."}
                     </p>
                 ) : (
                     <>
@@ -223,7 +224,7 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                         )}
                         {hiddenCount === 0 && (
                             <div className="px-5 pb-6 pt-3 md:px-6">
-                                <p className="text-small">버스 시간표와 일부 급행이 빠진 어림값이에요.</p>
+                                <p className="text-small">{note}</p>
                                 {saveAction && (
                                     <button
                                         type="button"

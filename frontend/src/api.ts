@@ -70,6 +70,20 @@ export async function fetchStations(): Promise<Station[]> {
   return res.ok ? res.json() : [];
 }
 
+export interface Neighborhood {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  duration_minutes: number;
+  route_summary: string;
+}
+
+export async function fetchNeighborhoods(universityId: string): Promise<Neighborhood[]> {
+  const res = await fetch(`${BASE_URL}/api/universities/${encodeURIComponent(universityId)}/neighborhoods`);
+  return jsonOrThrow(res);
+}
+
 // Kakao 주소·장소 검색 프록시. 실패하면 빈 배열로 조용히 — 자동완성이 검색 흐름을 막지 않게.
 export async function fetchAutocomplete(query: string): Promise<AddressSuggestion[]> {
   try {

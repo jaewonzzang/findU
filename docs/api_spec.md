@@ -52,6 +52,13 @@ Base URL (로컬): `http://localhost:8000`
 - 주소 매칭 0건(입력 오류) → `404` + `{ "detail": "..." }`.
 - 하루 한도 초과 → `429` + `{ "detail": "...", "code": "login_required" | "daily_user" | "daily_total" }`
 
+### `GET /api/universities/{university_id}/neighborhoods`
+대학에 다니기 가까운 역 5곳. 시간순이고 검색 횟수에 넣지 않는다. 없는 대학이면 404.
+
+```json
+[{"id": "대흥역-6호선", "name": "대흥역", "lat": 37.5477, "lng": 126.9421, "duration_minutes": 9, "route_summary": "걸어서"}]
+```
+
 ### `GET /api/stations`
 자동완성용 역 목록 `[{ "name": "잠실역", "lines": ["2호선", "8호선"], "lat": 37.51, "lng": 127.10 }]`. 하루 캐시한다.
 

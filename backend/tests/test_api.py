@@ -126,3 +126,10 @@ def test_commute_station_name_falls_back_to_keyword_search(monkeypatch):
 def test_commute_rejects_out_of_range_coords():
     res = client.post("/api/commute", json={"address": "합정역", "lat": 999, "lng": 126.9})
     assert res.status_code == 422
+
+
+def test_neighborhoods_of_a_university():
+    res = client.get("/api/universities/sogang/neighborhoods")
+    assert res.status_code == 200
+    assert "대흥역" in [n["name"] for n in res.json()]
+    assert client.get("/api/universities/nowhere/neighborhoods").status_code == 404

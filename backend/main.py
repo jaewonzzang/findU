@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.sessions import SessionMiddleware
 
-from models import CommuteRequest, CommuteResponse, University
+from models import CommuteRequest, CommuteResponse, Neighborhood, University
 from universities import UNIVERSITIES
 from client_ip import is_allowed_origin_request, proxy_secret
 from commute_service import GeocodingUnavailableError, get_commute_results
@@ -19,7 +19,7 @@ from rate_limit import autocomplete_rate_limit, commute_rate_limit
 from auth import router as auth_router
 from favorites import router as favorites_router
 from session_secret import IS_CONFIGURED as SESSION_SECRET_CONFIGURED, SESSION_SECRET
-from transit.table import commute_table, station_list
+from transit.table import commute_table, neighborhoods_near, station_list
 from usage_limit import SearchLimitError, consume_search
 
 logger = logging.getLogger("uvicorn.error")
@@ -78,6 +78,14 @@ def get_universities():
     프론트에서 대학 목록을 지도 마커용으로 쓸 때 사용.
     """
     return UNIVERSITIES
+
+
+@app.get("/api/universities/{university_id}/neighborhoods", response_model=list[Neighborhood])
+def get_neighborhoods(university_id: str):
+    """대학에 다니기 좋은 역 5곳. 외부 API를 쓰지 않고 답도 38가지뿐이라 검색 횟수에 넣지 않는다."""
+    if university_id not in commute_table():
+        raise HTTPException(status_code=404, detail="findU에 없는 대학이에요.")
+    return neighborhoods_near(university_id)
 
 
 @app.get("/api/stations")
