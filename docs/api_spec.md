@@ -9,7 +9,7 @@ Base URL (로컬): `http://localhost:8000`
 연동 상태 확인(외부 호출 없음).
 
 ```json
-{ "status": "ok", "naver_keys": true, "kakao_key": true, "favorites_store": true, "direct_access_blocked": true, "sees_client_ip": true }
+{ "status": "ok", "naver_keys": true, "kakao_key": true, "favorites_store": true, "session_secret": true, "direct_access_blocked": true, "sees_client_ip": true }
 ```
 
 ### `GET /api/universities`
@@ -20,7 +20,7 @@ Base URL (로컬): `http://localhost:8000`
 ```
 
 ### `POST /api/commute`
-집 주소 → 각 대학 통학 시간(가까운 순 정렬). IP당 분당 10회 제한. 하루 횟수도 센다(비로그인 3회, 로그인 20회, 한국 시간 자정 초기화). 서비스 전체 한도는 하루 3,000회(`GLOBAL_DAILY_LIMIT`)로, 폭주를 막는 안전장치다.
+집 주소 → 각 대학 통학 시간(가까운 순 정렬). IP당 분당 10회 제한. 하루 횟수도 센다(비로그인 10회, 로그인 20회, 한국 시간 자정 초기화). 서비스 전체 한도는 하루 3,000회(`GLOBAL_DAILY_LIMIT`)로, 폭주를 막는 안전장치다.
 
 요청:
 ```json

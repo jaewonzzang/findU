@@ -22,6 +22,7 @@ HEADWAY_MIN: dict[str, float] = {
     "서해선": 12,
     "경강선": 12,
     "GTX-A": 15,
+    "9 급행": 10,
 }
 DEFAULT_HEADWAY_MIN = 5
 
@@ -102,3 +103,13 @@ BRANCH_CHANGES = {(line, a, j, b) for line, a, j, b in _BRANCHES} | {(line, b, j
 # 6호선 응암순환은 응암 → 역촌 → 불광 → 독바위 → 연신내 → 구산 → 응암 한 방향으로만 돈다.
 _LOOP = ["응암", "역촌", "불광", "독바위", "연신내", "구산", "응암"]
 MISSING_RIDES = {("6", b, a) for a, b in zip(_LOOP, _LOOP[1:])}
+
+# 9호선 급행. 원본 자료에는 완행만 있어 여기서 보탠다.
+# 완행 65.4분, 급행 42.6분(김포공항 ↔ 종합운동장, subway-etl이 시간표에서 잰 값)의 비율을 모든 구간에 쓴다.
+EXPRESS_LINE = "9 급행"
+EXPRESS_OF = "9"
+EXPRESS_RATIO = 42.6 / 65.4
+EXPRESS_STOPS = [
+    "김포공항", "마곡나루", "가양", "염창", "당산", "여의도", "노량진", "동작",
+    "고속터미널", "신논현", "선정릉", "봉은사", "종합운동장", "석촌", "올림픽공원", "중앙보훈병원",
+]

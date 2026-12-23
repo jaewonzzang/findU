@@ -18,6 +18,7 @@ from naver_client import AddressNotFoundError
 from rate_limit import autocomplete_rate_limit, commute_rate_limit
 from auth import router as auth_router
 from favorites import router as favorites_router
+from session_secret import IS_CONFIGURED as SESSION_SECRET_CONFIGURED, SESSION_SECRET
 from transit.table import commute_table, station_list
 from usage_limit import SearchLimitError, consume_search
 
@@ -43,7 +44,7 @@ app.add_middleware(
 # 배포(프론트/백엔드 도메인 분리) 시 SESSION_SAMESITE=none 필요(https 전제).
 app.add_middleware(
     SessionMiddleware,
-    secret_key=os.getenv("SESSION_SECRET", "dev-insecure-change-me"),
+    secret_key=SESSION_SECRET,
     same_site=os.getenv("SESSION_SAMESITE", "lax"),
     # 기본값을 켜 둬서 배포 환경이 별도 설정 없이도 https 전용 쿠키를 쓴다.
     # http 로 도는 로컬 개발에서만 SESSION_HTTPS_ONLY=false 로 내린다.
@@ -150,6 +151,7 @@ def health(request: Request):
         "naver_keys": bool(os.getenv("NAVER_CLIENT_ID") and os.getenv("NAVER_CLIENT_SECRET")),
         "kakao_key": bool(os.getenv("KAKAO_REST_API_KEY")),
         "favorites_store": bool(os.getenv("SUPABASE_URL") and os.getenv("SUPABASE_SERVICE_ROLE_KEY")),
+        "session_secret": SESSION_SECRET_CONFIGURED,
         "direct_access_blocked": bool(proxy_secret()),
         # false면 사용자 IP 대신 Vercel 서버 IP로 세고 있다는 뜻이다.
         "sees_client_ip": "x-vercel-forwarded-for" in request.headers,

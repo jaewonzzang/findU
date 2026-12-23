@@ -162,11 +162,3 @@ export async function setFavoriteUniversity(id: string, favorite: boolean): Prom
   });
   await jsonOrThrow(res);
 }
-
-export async function searchUniversities(payload: {
-  address: string;
-  mode: TransportMode;
-  maxMinutes: number | null;
-}): Promise<CommuteResponse> {
-  return fetchCommute(payload.address, payload.mode, payload.maxMinutes);
-}

@@ -10,7 +10,6 @@ import UniversityListModal from "./components/UniversityListModal";
 import About from "./pages/About";
 import SavedAddresses from "./components/SavedAddresses";
 import ResultsPanel, { TOP_COUNT } from "./components/ResultsPanel";
-import CookieConsent from "./components/CookieConsent";
 import { fetchUniversities, type Coords } from "./api";
 import { useSearch } from "./hooks/useSearch";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
@@ -203,7 +202,6 @@ const Home = () => {
                     homeLocation={homeLocation}
                     universities={universities}
                     commuteResults={results}
-                    visibleUniversityIds={null}
                     selectedUniversityId={selectedUniversityId}
                     onSelectUniversity={handleSelectUniversity}
                     onMapClick={handleClearSelection}
@@ -234,7 +232,6 @@ const AppContent = () => {
     return (
         <FavoritesProvider enabled={!!user}>
             <div className="min-h-screen">
-                <CookieConsent />
                 <ConditionalHeader />
                 <Routes location={backgroundLocation || location}>
                     <Route path="/" element={<Home />} />
