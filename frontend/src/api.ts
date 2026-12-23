@@ -84,6 +84,13 @@ export async function fetchNeighborhoods(universityId: string): Promise<Neighbor
   return jsonOrThrow(res);
 }
 
+// 동네 id → 대략적인 월세(만 원). 계약이 적은 동네는 빠져 있다.
+export async function fetchRents(universityId: string): Promise<Map<string, number>> {
+  const res = await fetch(`${BASE_URL}/api/universities/${encodeURIComponent(universityId)}/rents`);
+  const rents: { id: string; monthly: number }[] = await jsonOrThrow(res);
+  return new Map(rents.map((r) => [r.id, r.monthly]));
+}
+
 // Kakao 주소·장소 검색 프록시. 실패하면 빈 배열로 조용히 — 자동완성이 검색 흐름을 막지 않게.
 export async function fetchAutocomplete(query: string): Promise<AddressSuggestion[]> {
   try {

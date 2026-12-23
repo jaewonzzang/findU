@@ -5,11 +5,12 @@ import os
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.sessions import SessionMiddleware
 
-from models import CommuteRequest, CommuteResponse, Neighborhood, University
+from models import CommuteRequest, CommuteResponse, Neighborhood, NeighborhoodRent, University
 from universities import UNIVERSITIES
 from client_ip import is_allowed_origin_request, proxy_header_state, proxy_secret
 from commute_service import GeocodingUnavailableError, get_commute_results
@@ -18,6 +19,7 @@ from naver_client import AddressNotFoundError
 from rate_limit import autocomplete_rate_limit, commute_rate_limit
 from auth import router as auth_router
 from favorites import router as favorites_router
+from rent import RentUnavailableError, recent_months, rent_around, rent_key
 from session_secret import IS_CONFIGURED as SESSION_SECRET_CONFIGURED, SESSION_SECRET
 from transit.table import commute_table, neighborhoods_near, station_list
 from usage_limit import SearchLimitError, consume_search
@@ -86,6 +88,28 @@ def get_neighborhoods(university_id: str):
     if university_id not in commute_table():
         raise HTTPException(status_code=404, detail="findU에 없는 대학이에요.")
     return neighborhoods_near(university_id)
+
+
+@app.get(
+    "/api/universities/{university_id}/rents",
+    response_model=list[NeighborhoodRent],
+    dependencies=[Depends(autocomplete_rate_limit)],
+)
+async def get_rents(university_id: str):
+    """동네별 대략적인 월세. 처음 받을 때 몇 초 걸릴 수 있어 동네 목록과 따로 준다."""
+    if university_id not in commute_table():
+        raise HTTPException(status_code=404, detail="findU에 없는 대학이에요.")
+    places = await run_in_threadpool(neighborhoods_near, university_id)
+    try:
+        # 다섯 곳이 대개 같은 구라서, 차례로 하면 한 번 받은 자료를 다시 쓴다.
+        rents = [(p["id"], await rent_around(p["lat"], p["lng"])) for p in places]
+    except RentUnavailableError as e:
+        logger.error(f"Rent data unavailable: {e}")
+        raise HTTPException(status_code=503, detail=f"월세 자료를 받지 못했어요. ({e})")
+    except (KakaoKeyMissingError, httpx.HTTPError) as e:
+        logger.error(f"Kakao region lookup failed: {type(e).__name__}")
+        raise HTTPException(status_code=503, detail="역 근처 동을 찾지 못했어요.")
+    return [{"id": id, **rent} for id, rent in rents if rent]
 
 
 @app.get("/api/stations")
@@ -159,6 +183,7 @@ def health(request: Request):
         "naver_keys": bool(os.getenv("NAVER_CLIENT_ID") and os.getenv("NAVER_CLIENT_SECRET")),
         "kakao_key": bool(os.getenv("KAKAO_REST_API_KEY")),
         "favorites_store": bool(os.getenv("SUPABASE_URL") and os.getenv("SUPABASE_SERVICE_ROLE_KEY")),
+        "rent_key": bool(rent_key()),
         "session_secret": SESSION_SECRET_CONFIGURED,
         "direct_access_blocked": bool(proxy_secret()),
         "proxy_header": proxy_header_state(request),
