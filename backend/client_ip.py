@@ -18,16 +18,24 @@ OPEN_PATHS = {"/", "/api/health"}
 
 
 def proxy_secret() -> str:
-    return os.getenv("PROXY_SECRET", "")
+    # 붙여넣다 딸려 온 줄바꿈이나 빈칸 때문에 사이트가 막히지 않게 한다.
+    return os.getenv("PROXY_SECRET", "").strip()
+
+
+def proxy_header_state(request: Request) -> str:
+    """Vercel이 보낸 비밀번호가 'missing' | 'mismatch' | 'ok' 중 무엇인지. 막혔을 때 원인을 찾는 데 쓴다."""
+    given = request.headers.get(PROXY_SECRET_HEADER, "").strip()
+    # 변수가 없으면 "$PROXY_SECRET"이라는 글자가 그대로 올 수 있다.
+    if not given or given.startswith("$"):
+        return "missing"
+    return "ok" if hmac.compare_digest(given.encode(), proxy_secret().encode()) else "mismatch"
 
 
 def is_allowed_origin_request(request: Request) -> bool:
     """PROXY_SECRET이 설정돼 있으면, 같은 값을 가진 요청(=Vercel 경유)만 통과시킨다."""
-    secret = proxy_secret()
-    if not secret or request.method == "OPTIONS" or request.url.path in OPEN_PATHS:
+    if not proxy_secret() or request.method == "OPTIONS" or request.url.path in OPEN_PATHS:
         return True
-    given = request.headers.get(PROXY_SECRET_HEADER, "")
-    return hmac.compare_digest(given.encode(), secret.encode())
+    return proxy_header_state(request) == "ok"
 
 
 def client_ip(request: Request) -> str:

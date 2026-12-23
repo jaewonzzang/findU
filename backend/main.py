@@ -11,7 +11,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from models import CommuteRequest, CommuteResponse, Neighborhood, University
 from universities import UNIVERSITIES
-from client_ip import is_allowed_origin_request, proxy_secret
+from client_ip import is_allowed_origin_request, proxy_header_state, proxy_secret
 from commute_service import GeocodingUnavailableError, get_commute_results
 from kakao_client import KakaoKeyMissingError, suggest
 from naver_client import AddressNotFoundError
@@ -161,6 +161,7 @@ def health(request: Request):
         "favorites_store": bool(os.getenv("SUPABASE_URL") and os.getenv("SUPABASE_SERVICE_ROLE_KEY")),
         "session_secret": SESSION_SECRET_CONFIGURED,
         "direct_access_blocked": bool(proxy_secret()),
+        "proxy_header": proxy_header_state(request),
         # false면 사용자 IP 대신 Vercel 서버 IP로 세고 있다는 뜻이다.
         "sees_client_ip": "x-vercel-forwarded-for" in request.headers,
     }
