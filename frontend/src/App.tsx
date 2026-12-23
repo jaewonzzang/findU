@@ -273,7 +273,13 @@ const Home = () => {
                         results={placeResults ?? []}
                         loading={nearby.loading}
                         title={nearby.loading ? "가까운 동네 찾는 중" : `${schoolLabel}에서 가까운 동네`}
-                        note="지하철역 앞에서 출발한 시간이에요. 버스는 거리로 어림했어요."
+                        rents={nearby.rents}
+                        note={
+                            "지하철역 앞에서 출발한 시간이에요. 버스는 거리로 어림했어요." +
+                            (nearby.rents.size > 0
+                                ? " 월세는 최근 석 달 빌라 계약의 중간값이에요. 40㎡, 보증금 2천만 원 이하만 봤어요."
+                                : "")
+                        }
                         selectedId={selectedUniversityId}
                         onSelect={handleSelectUniversity}
                         saveAction={null}

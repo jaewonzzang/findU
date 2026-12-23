@@ -33,6 +33,12 @@ class Neighborhood(BaseModel):
     route_summary: str
 
 
+class NeighborhoodRent(BaseModel):
+    id: str
+    monthly: int  # 만 원
+    count: int  # 근거가 된 계약 수
+
+
 class CommuteResult(BaseModel):
     university_id: str
     university_name: str

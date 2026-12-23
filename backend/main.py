@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.sessions import SessionMiddleware
 
-from models import CommuteRequest, CommuteResponse, Neighborhood, University
+from models import CommuteRequest, CommuteResponse, Neighborhood, NeighborhoodRent, University
 from universities import UNIVERSITIES
 from client_ip import is_allowed_origin_request, proxy_secret
 from commute_service import GeocodingUnavailableError, get_commute_results
@@ -90,21 +90,26 @@ def get_neighborhoods(university_id: str):
     return neighborhoods_near(university_id)
 
 
-@app.get("/api/universities/{university_id}/rent-check", dependencies=[Depends(autocomplete_rate_limit)])
-async def check_rent(university_id: str):
-    """월세 자료가 쓸 만한지 보는 임시 확인용. 화면에서는 쓰지 않는다."""
+@app.get(
+    "/api/universities/{university_id}/rents",
+    response_model=list[NeighborhoodRent],
+    dependencies=[Depends(autocomplete_rate_limit)],
+)
+async def get_rents(university_id: str):
+    """동네별 대략적인 월세. 처음 받을 때 몇 초 걸릴 수 있어 동네 목록과 따로 준다."""
     if university_id not in commute_table():
         raise HTTPException(status_code=404, detail="findU에 없는 대학이에요.")
     places = await run_in_threadpool(neighborhoods_near, university_id)
     try:
-        rents = [await rent_around(p["lat"], p["lng"]) for p in places]
+        # 다섯 곳이 대개 같은 구라서, 차례로 하면 한 번 받은 자료를 다시 쓴다.
+        rents = [(p["id"], await rent_around(p["lat"], p["lng"])) for p in places]
     except RentUnavailableError as e:
         logger.error(f"Rent data unavailable: {e}")
         raise HTTPException(status_code=503, detail=f"월세 자료를 받지 못했어요. ({e})")
     except (KakaoKeyMissingError, httpx.HTTPError) as e:
         logger.error(f"Kakao region lookup failed: {type(e).__name__}")
         raise HTTPException(status_code=503, detail="역 근처 동을 찾지 못했어요.")
-    return {"months": recent_months(), "places": [{"name": p["name"], **r} for p, r in zip(places, rents)]}
+    return [{"id": id, **rent} for id, rent in rents if rent]
 
 
 @app.get("/api/stations")

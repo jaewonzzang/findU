@@ -1,6 +1,6 @@
 # backend/rent.py
 """
-국토교통부 연립다세대 전월세 실거래가로 역 근처 월세를 요약한다.
+국토교통부 연립다세대 전월세 실거래가로 역 근처 월세 시세를 어림한다.
 
 자료에는 좌표가 없고 법정동까지만 나온다. 그래서 역과 그 주변 네 점이 속한 법정동을 구하고,
 그 동들의 최근 계약을 모은다. 실거래 신고라서 부르는 값이 아니라 실제로 계약한 금액이다.
@@ -27,10 +27,13 @@ RENT_URL = "https://apis.data.go.kr/1613000/RTMSDataSvcRHRent/getRTMSDataSvcRHRe
 PAGE_SIZE = 1000
 MONTHS = 3
 ROOM_MAX_M2 = 40  # 혼자 사는 집으로 볼 크기
+DEPOSIT_MAX = 2000  # 만 원
+MIN_DEALS = 10
 AROUND_M = 400
 
 _KST = timezone(timedelta(hours=9))
 _deals: dict[tuple[str, str], list["Deal"]] = {}  # (시군구, 계약월) → 계약. 지난달까지만 받으므로 다시 받지 않는다.
+_dongs: dict[tuple[float, float], set[tuple[str, str]]] = {}
 _limit = asyncio.Semaphore(5)
 
 
@@ -117,34 +120,34 @@ async def deals_in(district: str, month: str) -> list[Deal]:
 
 async def dongs_around(lat: float, lng: float) -> set[tuple[str, str]]:
     """역 앞과 동서남북으로 조금 떨어진 곳의 (시군구 코드, 법정동 이름)."""
+    if (lat, lng) in _dongs:
+        return _dongs[(lat, lng)]
     dlat = AROUND_M / 111_320
     dlng = dlat / math.cos(math.radians(lat))
     points = [(lat, lng), (lat + dlat, lng), (lat - dlat, lng), (lat, lng + dlng), (lat, lng - dlng)]
-    return {r for found in await asyncio.gather(*(regions_at(*p) for p in points)) for r in found}
+    found = await asyncio.gather(*(regions_at(*p) for p in points))
+    _dongs[(lat, lng)] = {region for regions in found for region in regions}
+    return _dongs[(lat, lng)]
 
 
-def summarize(deals: list[Deal]) -> dict:
-    rooms = [d for d in deals if d.monthly > 0 and 0 < d.area_m2 <= ROOM_MAX_M2]
-    if len(rooms) < 2:
-        return {"count": len(rooms)}
-    quarters = lambda values: [round(q) for q in statistics.quantiles(values, n=4)]
-    return {
-        "count": len(rooms),
-        "monthly": quarters([d.monthly for d in rooms]),
-        "deposit": quarters([d.deposit for d in rooms]),
-        "area_m2": quarters([d.area_m2 for d in rooms]),
-        # 보증금이 크면 월세가 작아 그냥 섞으면 싸 보인다. 보증금이 비슷한 계약끼리 따로 본다.
-        "monthly_when_deposit_up_to_2000": (
-            quarters(low) if len(low := [d.monthly for d in rooms if d.deposit <= 2000]) >= 2 else None
-        ),
-        "count_deposit_up_to_2000": len(low),
-    }
+def typical_rent(deals: list[Deal]) -> dict | None:
+    """동네의 대략적인 월세(만 원). 계약이 적으면 몇 건에 휘둘리므로 알려주지 않는다.
+
+    보증금이 크면 월세가 작아 그냥 섞으면 싸 보인다. 그래서 보증금이 작은 계약만 본다.
+    """
+    rents = [
+        d.monthly for d in deals if d.monthly > 0 and 0 < d.area_m2 <= ROOM_MAX_M2 and d.deposit <= DEPOSIT_MAX
+    ]
+    if len(rents) < MIN_DEALS:
+        return None
+    # 만 원 단위까지 맞는 값처럼 보이지 않게 5만 원 단위로 끊는다.
+    return {"monthly": 5 * round(statistics.median(rents) / 5), "count": len(rents)}
 
 
-async def rent_around(lat: float, lng: float) -> dict:
+async def rent_around(lat: float, lng: float) -> dict | None:
     dongs = await dongs_around(lat, lng)
     districts = sorted({district for district, _ in dongs})
     keys = [(d, m) for d in districts for m in recent_months()]
     fetched = await asyncio.gather(*(deals_in(*k) for k in keys))
     nearby = [deal for (district, _), deals in zip(keys, fetched) for deal in deals if (district, deal.dong) in dongs]
-    return {"dongs": sorted(name for _, name in dongs), "all_deals": len(nearby), **summarize(nearby)}
+    return typical_rent(nearby)

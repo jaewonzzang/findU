@@ -13,6 +13,7 @@ interface ResultsPanelProps {
     loading: boolean;
     title: string;
     slider?: { minutes: number; onChange: (v: number) => void }; // 없으면 시간으로 거르지 않는다
+    rents?: Map<string, number>; // 동네 id → 월세(만 원)
     note: string; // 목록 끝에 붙는 한 줄
     selectedId: string | null;
     onSelect: (id: string) => void;
@@ -26,6 +27,7 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
     loading,
     title,
     slider,
+    rents,
     note,
     selectedId,
     onSelect,
@@ -203,8 +205,13 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                                                 <span className="min-w-0 truncate">
                                                     {fullUniversityName(r.university_id, r.university_name)}
                                                 </span>
-                                                <span className="shrink-0 font-medium tabular-nums">
-                                                    {r.duration_minutes}분
+                                                <span className="flex shrink-0 tabular-nums">
+                                                    {rents?.has(r.university_id) && (
+                                                        <span>월세 {rents.get(r.university_id)}만</span>
+                                                    )}
+                                                    <span className="w-14 text-right font-medium">
+                                                        {r.duration_minutes}분
+                                                    </span>
                                                 </span>
                                             </span>
                                             {selected && <span className="mt-0.5 block text-small">{r.route_summary}</span>}

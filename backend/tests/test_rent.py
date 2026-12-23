@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 import rent
 from main import app
-from rent import Deal, RentUnavailableError, parse_deals, recent_months, summarize
+from rent import Deal, RentUnavailableError, parse_deals, recent_months, typical_rent
 
 client = TestClient(app)
 
@@ -25,9 +25,11 @@ def _xml(items, total=None):
 @pytest.fixture(autouse=True)
 def clean(monkeypatch):
     rent._deals.clear()
+    rent._dongs.clear()
     monkeypatch.setenv("DATA_GO_KR_KEY", "a%2Bb%3D%3D")
     yield
     rent._deals.clear()
+    rent._dongs.clear()
 
 
 def test_parses_amounts_with_commas():
@@ -50,10 +52,14 @@ def test_recent_months_cross_new_year():
     assert recent_months(datetime(2026, 12, 23)) == ["202609", "202610", "202611"]
 
 
-def test_summary_ignores_jeonse_and_big_homes():
-    deals = [Deal("a", 20, 1000, m) for m in (50, 60, 70)] + [Deal("a", 20, 20000, 0), Deal("a", 80, 1000, 200)]
-    assert summarize(deals)["count"] == 3
-    assert summarize(deals)["monthly"][1] == 60
+def test_typical_rent_ignores_jeonse_big_homes_and_big_deposits():
+    rooms = [Deal("a", 20, 1000, m) for m in (50, 55, 58, 60, 62, 62, 63, 65, 70, 90)]
+    others = [Deal("a", 20, 20000, 0), Deal("a", 80, 1000, 200), Deal("a", 20, 9000, 10)]
+    assert typical_rent(rooms + others) == {"monthly": 60, "count": 10}
+
+
+def test_too_few_deals_give_no_rent():
+    assert typical_rent([Deal("a", 20, 1000, 60)] * 9) is None
 
 
 def _fake_http(monkeypatch, handler):
@@ -66,18 +72,18 @@ def test_endpoint_reads_every_page_and_decodes_key(monkeypatch):
     def handler(request):
         seen.append(request.url.params)
         page = int(request.url.params["pageNo"])
-        return httpx.Response(200, text=_xml([("대흥동", 20, "1,000", 50 + page), ("먼동", 20, 100, 1)], total=4))
+        return httpx.Response(200, text=_xml([("대흥동", 20, "1,000", 50 + page)] * 2 + [("먼동", 20, 100, 1)], total=6))
 
     async def regions(lat, lng):
         return [("11440", "대흥동")]
 
     _fake_http(monkeypatch, handler)
     monkeypatch.setattr(rent, "regions_at", regions)
-    body = client.get("/api/universities/sogang/rent-check").json()
+    body = client.get("/api/universities/sogang/rents").json()
     assert seen[0]["serviceKey"] == "a+b=="
     assert len(seen) == 6  # 석 달 × 두 쪽. 역 다섯 곳이 같은 구라 한 번만 받는다
-    assert body["places"][0]["dongs"] == ["대흥동"]
-    assert body["places"][0]["count"] == 6
+    assert len(body) == 5
+    assert body[0]["monthly"] == 50 and body[0]["count"] == 12
 
 
 def test_failure_never_shows_the_key(monkeypatch):
@@ -89,6 +95,6 @@ def test_failure_never_shows_the_key(monkeypatch):
 
     _fake_http(monkeypatch, handler)
     monkeypatch.setattr(rent, "regions_at", regions)
-    res = client.get("/api/universities/sogang/rent-check")
+    res = client.get("/api/universities/sogang/rents")
     assert res.status_code == 503
     assert "a%2Bb" not in res.text and "a+b" not in res.text
