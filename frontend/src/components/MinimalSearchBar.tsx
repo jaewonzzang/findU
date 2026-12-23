@@ -1,6 +1,7 @@
 // src/components/MinimalSearchBar.tsx
 import React, { useEffect, useRef, useState } from "react";
-import { AddressSuggestion, Coords, fetchAutocomplete } from "../api";
+import { AddressSuggestion, Coords, Station, fetchAutocomplete, fetchStations } from "../api";
+import { exactStation, matchStations, mergeSuggestions } from "../utils/stations";
 
 export interface Origin {
     label: string;
@@ -20,9 +21,15 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ origin, onSearch, l
     const [open, setOpen] = useState(false);
     const [activeIndex, setActiveIndex] = useState(-1);
 
+    const stationsRef = useRef<Station[]>([]);
     const debounceRef = useRef<ReturnType<typeof setTimeout>>();
     const seqRef = useRef(0); // 뒤늦게 도착한 응답이 최신 입력을 덮어쓰지 않게 하는 순번
 
+    useEffect(() => {
+        fetchStations()
+            .then((list) => (stationsRef.current = list))
+            .catch(() => {}); // 못 받으면 장소 검색만 쓴다
+    }, []);
     useEffect(() => () => clearTimeout(debounceRef.current), []);
     useEffect(() => setValue(origin?.label ?? ""), [origin]);
 
@@ -42,22 +49,22 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ origin, onSearch, l
         setValue(v);
         clearTimeout(debounceRef.current);
 
-        if (v.trim().length < 2) {
-            seqRef.current++;
-            setSuggestions([]);
-            setOpen(false);
-            setActiveIndex(-1);
-            return;
-        }
-
-        debounceRef.current = setTimeout(async () => {
-            const mySeq = ++seqRef.current;
-            const list = await fetchAutocomplete(v.trim());
-            if (mySeq !== seqRef.current) return; // 더 최신 요청이 이미 나갔으면 버림
+        // 역은 가지고 있는 목록에서 바로 찾아 보여주고, 주소와 장소는 응답이 오면 뒤에 붙인다.
+        const mySeq = ++seqRef.current;
+        const stations = matchStations(stationsRef.current, v);
+        const show = (list: AddressSuggestion[]) => {
             setSuggestions(list);
             setOpen(list.length > 0);
-            setActiveIndex(-1);
-        }, 250);
+        };
+        show(stations);
+        setActiveIndex(-1);
+        if (v.trim().length < 2) return;
+
+        debounceRef.current = setTimeout(async () => {
+            const places = await fetchAutocomplete(v.trim());
+            if (mySeq !== seqRef.current) return; // 그사이 더 쳤거나 검색했으면 버린다
+            show(mergeSuggestions(stations, places));
+        }, 200);
     };
 
     // 역 주소("양화로 지하 55")는 Naver 지오코딩이 안 되므로 자동완성이 준 좌표를 함께 넘긴다.
@@ -71,10 +78,15 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ origin, onSearch, l
         e.preventDefault();
         if (open && activeIndex >= 0 && activeIndex < suggestions.length) {
             select(suggestions[activeIndex]);
-        } else {
-            // 같은 출발지를 다시 검색하면 좌표도 다시 쓴다.
-            runSearch(value, value === origin?.label ? origin.coords : undefined);
+            return;
         }
+        // 같은 출발지를 다시 검색하면 좌표도 다시 쓴다.
+        if (value === origin?.label) return runSearch(value, origin.coords);
+        // 이름을 그대로 쳤으면 위치를 이미 아니까 서버가 다시 찾지 않게 한다.
+        const typed = value.trim();
+        const known = exactStation(stationsRef.current, typed) ?? suggestions.find((s) => s.name === typed);
+        if (known) select(known);
+        else runSearch(value);
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -131,7 +143,7 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ origin, onSearch, l
             {open && suggestions.length > 0 && (
                 <ul
                     role="listbox"
-                    className="absolute inset-x-0 top-11 z-30 mt-1 max-h-80 overflow-y-auto rounded-lg border border-line bg-white py-1 shadow-lg"
+                    className="absolute inset-x-0 top-11 z-30 mt-1 max-h-96 overflow-y-auto rounded-lg border border-line bg-white py-1 shadow-lg"
                 >
                     {suggestions.map((s, i) => (
                         <li
@@ -147,7 +159,7 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ origin, onSearch, l
                             className={`cursor-pointer px-4 py-2 ${i === activeIndex ? "bg-fill" : ""}`}
                         >
                             <span className="block truncate">{s.name}</span>
-                            <span className="block truncate text-small text-sub">{s.address}</span>
+                            {s.address && <span className="block truncate text-small text-sub">{s.address}</span>}
                         </li>
                     ))}
                 </ul>

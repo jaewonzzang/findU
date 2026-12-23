@@ -115,7 +115,7 @@ flowchart TD
 │   ├── usage_limit.py : 하루 검색 횟수 제한 (Supabase)
 │   ├── transit/ : 지하철 데이터 + 역 → 대학 시간표 계산
 │   ├── naver_client.py : Naver Geocoding
-│   ├── kakao_client.py : Kakao 로컬 키워드 검색 (주소 자동완성)
+│   ├── kakao_client.py : Kakao 로컬 주소·장소 검색 (자동완성)
 │   ├── auth.py : Kakao OAuth (세션 쿠키)
 │   ├── favorites.py : 저장 주소·관심 대학 (Supabase PostgREST)
 │   ├── rate_limit.py : IP당 엔드포인트별 레이트 리밋

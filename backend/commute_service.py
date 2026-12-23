@@ -4,6 +4,7 @@ from typing import Awaitable, Callable, Dict, List, Tuple
 
 import httpx
 
+from http_client import http_client
 from kakao_client import KakaoKeyMissingError, search_keyword
 from models import CommuteResult, TransportMode
 from naver_client import AddressNotFoundError, get_geocode
@@ -26,13 +27,12 @@ async def resolve_start(address: str, lat: float | None, lng: float | None) -> T
         return lat, lng
 
     not_found: AddressNotFoundError | None = None
-    async with httpx.AsyncClient(timeout=15.0) as client:
-        try:
-            coords = await get_geocode(client, address)
-            if coords is not None:
-                return coords
-        except AddressNotFoundError as e:
-            not_found = e
+    try:
+        coords = await get_geocode(http_client(), address)
+        if coords is not None:
+            return coords
+    except AddressNotFoundError as e:
+        not_found = e
 
     try:
         places = await search_keyword(address)

@@ -20,6 +20,7 @@ from transit.model import (
     BUS_PENALTY_MIN,
     MISSING_RIDES,
     access_minutes,
+    distance_m,
     first_wait_minutes,
 )
 from universities import UNIVERSITIES
@@ -155,3 +156,24 @@ def commutes_from(lat: float, lng: float) -> dict[str, Commute]:
         transfers = f"환승 {leg.transfers}번" if leg.transfers else "환승 없음"
         result[uni["id"]] = Commute(round(access + leg.minutes), f"{' → '.join(stops)}, {transfers}")
     return result
+
+
+def _line_label(line: str) -> str:
+    return f"{line}호선" if line.isdigit() else line.removeprefix("수도권 경량도시철도 ")
+
+
+@lru_cache(maxsize=1)
+def station_list() -> list[dict]:
+    """환승역을 하나로 묶은 역 목록. 이름만 같고 떨어진 역(5호선 양평과 경의중앙선 양평)은 따로 둔다."""
+    groups: list[dict] = []
+    by_name = defaultdict(list)
+    for s in stations().values():
+        for g in by_name[s.name]:
+            if distance_m(g["lat"], g["lng"], s.lat, s.lng) < 500:
+                g["lines"].append(_line_label(s.line))
+                break
+        else:
+            g = {"name": _station_label(s.name), "lines": [_line_label(s.line)], "lat": s.lat, "lng": s.lng}
+            by_name[s.name].append(g)
+            groups.append(g)
+    return groups
