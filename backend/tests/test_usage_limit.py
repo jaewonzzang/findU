@@ -85,3 +85,12 @@ def test_direct_access_blocked_when_secret_set(monkeypatch):
     assert client.get("/api/universities", headers={"x-findu-proxy": "wrong"}).status_code == 403
     assert client.get("/api/universities", headers={"x-findu-proxy": "s3cret"}).status_code == 200
     assert client.get("/api/health").status_code == 200
+
+
+def test_health_tells_why_the_proxy_is_blocked(monkeypatch):
+    monkeypatch.setenv("PROXY_SECRET", "s3cret\n")
+    state = lambda headers: client.get("/api/health", headers=headers).json()["proxy_header"]
+    assert state({}) == "missing"
+    assert state({"x-findu-proxy": "$PROXY_SECRET"}) == "missing"
+    assert state({"x-findu-proxy": "other"}) == "mismatch"
+    assert state({"x-findu-proxy": "s3cret"}) == "ok"
