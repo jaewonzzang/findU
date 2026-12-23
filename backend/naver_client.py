@@ -45,7 +45,8 @@ async def get_geocode(client: httpx.AsyncClient, address: str) -> Optional[Tuple
         response.raise_for_status()
         data = response.json()
     except Exception as e:
-        logger.error(f"Geocoding error for {address}: {e}")
+        # 오류 문구에도 주소가 들어 있어 종류만 남긴다.
+        logger.error(f"Geocoding error: {type(e).__name__}")
         return None
 
     if data.get("addresses"):

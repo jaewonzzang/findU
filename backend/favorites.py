@@ -25,11 +25,11 @@ _UNIVERSITY_IDS = {u["id"] for u in UNIVERSITIES}
 router = APIRouter(prefix="/api/me")
 
 
-def current_user_id(request: Request) -> int:
+def current_user_id(request: Request) -> str:
     user = request.session.get("user")
     if not user:
         raise HTTPException(status_code=401, detail="로그인이 풀렸어요. 다시 로그인해 주세요.")
-    return user["id"]
+    return str(user["id"])  # 카카오는 숫자, 구글은 "google:숫자"
 
 
 async def _sb(method: str, table: str, params: dict, json: dict | list | None = None) -> list:
@@ -59,7 +59,7 @@ class SavedAddressIn(BaseModel):
 
 
 @router.get("/addresses")
-async def list_addresses(user_id: int = Depends(current_user_id)):
+async def list_addresses(user_id: str = Depends(current_user_id)):
     return await _sb(
         "GET",
         "saved_addresses",
@@ -72,7 +72,7 @@ async def list_addresses(user_id: int = Depends(current_user_id)):
 
 
 @router.post("/addresses")
-async def save_address(body: SavedAddressIn, user_id: int = Depends(current_user_id)):
+async def save_address(body: SavedAddressIn, user_id: str = Depends(current_user_id)):
     address = body.address.strip()
     if not address:
         raise HTTPException(status_code=422, detail="주소가 비어 있어요.")
@@ -86,7 +86,7 @@ async def save_address(body: SavedAddressIn, user_id: int = Depends(current_user
 
 
 @router.delete("/addresses/{address_id}")
-async def delete_address(address_id: int, user_id: int = Depends(current_user_id)):
+async def delete_address(address_id: int, user_id: str = Depends(current_user_id)):
     await _sb(
         "DELETE",
         "saved_addresses",
@@ -96,7 +96,7 @@ async def delete_address(address_id: int, user_id: int = Depends(current_user_id
 
 
 @router.get("/universities")
-async def list_favorite_universities(user_id: int = Depends(current_user_id)):
+async def list_favorite_universities(user_id: str = Depends(current_user_id)):
     rows = await _sb(
         "GET",
         "favorite_universities",
@@ -106,7 +106,7 @@ async def list_favorite_universities(user_id: int = Depends(current_user_id)):
 
 
 @router.put("/universities/{university_id}")
-async def add_favorite_university(university_id: str, user_id: int = Depends(current_user_id)):
+async def add_favorite_university(university_id: str, user_id: str = Depends(current_user_id)):
     if university_id not in _UNIVERSITY_IDS:
         raise HTTPException(status_code=404, detail="없는 대학이에요.")
     await _sb(
@@ -119,7 +119,7 @@ async def add_favorite_university(university_id: str, user_id: int = Depends(cur
 
 
 @router.delete("/universities/{university_id}")
-async def remove_favorite_university(university_id: str, user_id: int = Depends(current_user_id)):
+async def remove_favorite_university(university_id: str, user_id: str = Depends(current_user_id)):
     await _sb(
         "DELETE",
         "favorite_universities",

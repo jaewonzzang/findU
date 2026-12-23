@@ -3,13 +3,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { UNIVERSITIES } from "../data/universities";
-import KakaoLoginButton from "./KakaoLoginButton";
+import { LoginProvider } from "../api";
+import LoginButtons from "./LoginButtons";
 import { useAuth } from "../hooks/useAuth";
 import { useFavorites } from "../hooks/useFavorites";
 import { fullUniversityName } from "../utils/universityName";
 
 // onLogin: 로그인하고 돌아왔을 때 이어갈 일이 있는 화면에서 넘긴다.
-const AuthButton: React.FC<{ onLogin?: () => void }> = ({ onLogin }) => {
+const AuthButton: React.FC<{ onLogin?: (provider: LoginProvider) => void }> = ({ onLogin }) => {
     const { user, loading, login, logout } = useAuth();
     const { addresses, remove, favoriteIds, toggle } = useFavorites();
     const [open, setOpen] = useState(false);
@@ -47,12 +48,12 @@ const AuthButton: React.FC<{ onLogin?: () => void }> = ({ onLogin }) => {
                 >
                     로그인
                 </button>
-                {/* 왜 로그인하는지 먼저 말하고, 카카오 버튼은 그다음에 보여준다. */}
+                {/* 왜 로그인하는지 먼저 말하고, 버튼은 그다음에 보여준다. */}
                 {open && (
                     <div className={menu}>
                         <p className="text-small">로그인하면 집 주소와 관심 대학을 저장할 수 있어요.</p>
                         <div className="mt-3">
-                            <KakaoLoginButton onClick={onLogin ?? login} />
+                            <LoginButtons onLogin={onLogin ?? login} />
                         </div>
                     </div>
                 )}
