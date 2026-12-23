@@ -153,7 +153,6 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                             type="range"
                             min={10}
                             max={120}
-                            step={5}
                             value={slider.minutes}
                             onChange={(e) => slider.onChange(Number(e.target.value))}
                             style={{ "--fill": `${((slider.minutes - 10) / 110) * 100}%` } as React.CSSProperties}
