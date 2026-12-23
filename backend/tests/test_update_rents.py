@@ -6,6 +6,8 @@ import httpx
 import pytest
 
 import update_rents
+from transit.table import neighborhoods_near
+from universities import UNIVERSITIES
 from update_rents import Deal, RentUnavailableError, parse_deals, recent_months, typical_rent
 
 
@@ -23,15 +25,13 @@ def _xml(items, total=None):
 @pytest.fixture(autouse=True)
 def clean(monkeypatch):
     update_rents._deals.clear()
-    update_rents._dongs.clear()
     monkeypatch.setenv("DATA_GO_KR_KEY", "a%2Bb%3D%3D")
     yield
     update_rents._deals.clear()
-    update_rents._dongs.clear()
 
 
 def test_parses_amounts_with_commas():
-    deals, total = parse_deals(_xml([("대흥동", "29.7", " 1,000", "65")]))
+    deals, total = parse_deals(_xml([("대흥동", "29.7", " 1,000", "65")]), "excluUseAr")
     assert deals == [Deal("대흥동", 29.7, 1000, 65)]
     assert total == 1
 
@@ -42,7 +42,7 @@ def test_key_error_is_reported():
         "<returnAuthMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</returnAuthMsg></cmmMsgHeader></OpenAPI_ServiceResponse>"
     )
     with pytest.raises(RentUnavailableError, match="NOT_REGISTERED"):
-        parse_deals(body)
+        parse_deals(body, "excluUseAr")
 
 
 def test_recent_months_cross_new_year():
@@ -64,12 +64,7 @@ def _fake_http(monkeypatch, handler):
     monkeypatch.setattr(update_rents, "http_client", lambda: httpx.AsyncClient(transport=httpx.MockTransport(handler)))
 
 
-def _answer(monkeypatch, handler):
-    async def regions(lat, lng):
-        return [("11440", "대흥동")]
-
-    _fake_http(monkeypatch, handler)
-    monkeypatch.setattr(update_rents, "regions_at", regions)
+DAEHEUNG = {("11440", "대흥동")}
 
 
 def test_reads_every_page_once_and_decodes_key(monkeypatch):
@@ -81,22 +76,22 @@ def test_reads_every_page_once_and_decodes_key(monkeypatch):
         return httpx.Response(200, text=_xml([("대흥동", 20, "1,000", 50 + page)] * 2 + [("먼동", 20, 100, 1)], total=6))
 
     async def twice():
-        await update_rents.rent_around(37.5, 126.9)
-        return await update_rents.rent_around(37.6, 126.9)
+        await update_rents.rent_in(DAEHEUNG)
+        return await update_rents.rent_in(DAEHEUNG)
 
-    _answer(monkeypatch, handler)
-    assert asyncio.run(twice()) == {"monthly": 50, "count": 12}
+    _fake_http(monkeypatch, handler)
+    assert asyncio.run(twice()) == {"monthly": 50, "count": 24}
     assert seen[0]["serviceKey"] == "a+b=="
-    assert len(seen) == 6  # 석 달 × 두 쪽. 같은 구는 다시 받지 않는다
+    assert len(seen) == 18  # 세 자료 × 석 달 × 두 쪽. 같은 구는 다시 받지 않는다
 
 
 def test_failure_never_shows_the_key(monkeypatch):
     def handler(request):
         raise httpx.ConnectError(f"failed {request.url}")
 
-    _answer(monkeypatch, handler)
+    _fake_http(monkeypatch, handler)
     with pytest.raises(RentUnavailableError) as failure:
-        asyncio.run(update_rents.rent_around(37.5, 126.9))
+        asyncio.run(update_rents.rent_in(DAEHEUNG))
     assert str(failure.value) == "ConnectError"
 
 
@@ -109,8 +104,8 @@ def test_slow_answer_is_asked_again(monkeypatch):
             raise httpx.ReadTimeout("slow")
         return httpx.Response(200, text=_xml([("대흥동", 20, 1000, 60)] * 10))
 
-    _answer(monkeypatch, handler)
-    assert asyncio.run(update_rents.rent_around(37.5, 126.9))["monthly"] == 60
+    _fake_http(monkeypatch, handler)
+    assert asyncio.run(update_rents.rent_in(DAEHEUNG))["monthly"] == 60
 
 
 @pytest.mark.parametrize("rent, saved", [({"monthly": 60, "count": 20}, True), (None, False)])
@@ -118,11 +113,11 @@ def test_saves_only_when_most_places_have_rent(monkeypatch, tmp_path, rent, save
     file = tmp_path / "rents.json"
     file.write_text('{"months": [], "monthly": {"a": 1, "b": 2}}')
 
-    async def around(lat, lng):
+    async def fake(dongs):
         return rent
 
     monkeypatch.setattr(update_rents, "RENTS_FILE", file)
-    monkeypatch.setattr(update_rents, "rent_around", around)
+    monkeypatch.setattr(update_rents, "rent_in", fake)
     if saved:
         asyncio.run(update_rents.main())
         assert set(json.loads(file.read_text())["monthly"].values()) == {60}
@@ -130,3 +125,20 @@ def test_saves_only_when_most_places_have_rent(monkeypatch, tmp_path, rent, save
         with pytest.raises(SystemExit):
             asyncio.run(update_rents.main())
         assert json.loads(file.read_text())["monthly"] == {"a": 1, "b": 2}
+
+
+def test_every_neighborhood_has_its_dongs():
+    dongs = json.loads(update_rents.DONGS_FILE.read_text(encoding="utf-8"))
+    for uni in UNIVERSITIES:
+        for n in neighborhoods_near(uni["id"]):
+            assert dongs[n["id"]], n["id"]
+
+
+def test_counts_multi_family_homes_and_villages(monkeypatch):
+    def handler(request):
+        # 단독·다가구는 면적 항목 이름이 다르고, 읍은 리까지 적혀 온다.
+        body = _xml([("초월읍 쌍동리", 20, 500, 40)] * 4).replace("excluUseAr", "totalFloorAr")
+        return httpx.Response(200, text=body if "SHRent" in request.url.path else _xml([]))
+
+    _fake_http(monkeypatch, handler)
+    assert asyncio.run(update_rents.rent_in({("41610", "초월읍")})) == {"monthly": 40, "count": 12}
