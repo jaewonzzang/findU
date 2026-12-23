@@ -10,12 +10,16 @@ import os
 import httpx
 from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+from universities import UNIVERSITIES
 
 load_dotenv()
 
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+
+_UNIVERSITY_IDS = {u["id"] for u in UNIVERSITIES}
 
 router = APIRouter(prefix="/api/me")
 
@@ -23,7 +27,7 @@ router = APIRouter(prefix="/api/me")
 def current_user_id(request: Request) -> int:
     user = request.session.get("user")
     if not user:
-        raise HTTPException(status_code=401, detail="Not logged in")
+        raise HTTPException(status_code=401, detail="로그인이 풀렸어요. 다시 로그인해 주세요.")
     return user["id"]
 
 
@@ -49,9 +53,9 @@ async def _sb(method: str, table: str, params: dict, json: dict | list | None = 
 
 
 class SavedAddressIn(BaseModel):
-    address: str
-    lat: float | None = None
-    lng: float | None = None
+    address: str = Field(max_length=200)
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lng: float | None = Field(default=None, ge=-180, le=180)
 
 
 @router.get("/addresses")
@@ -103,6 +107,8 @@ async def list_favorite_universities(user_id: int = Depends(current_user_id)):
 
 @router.put("/universities/{university_id}")
 async def add_favorite_university(university_id: str, user_id: int = Depends(current_user_id)):
+    if university_id not in _UNIVERSITY_IDS:
+        raise HTTPException(status_code=404, detail="없는 대학이에요.")
     await _sb(
         "POST",
         "favorite_universities",

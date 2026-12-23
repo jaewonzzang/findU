@@ -19,7 +19,7 @@ export function loadNaverMaps(): Promise<void> {
         };
 
         // 인증 실패는 스크립트 로드가 끝난 뒤에 이 전역 콜백으로 따로 통보된다.
-        (window as any).navermaps_authFailure = () =>
+        (window as any).navermap_authFailure = () =>
             fail("Naver Maps 인증 실패 (클라이언트 ID 또는 등록된 도메인 확인 필요)");
 
         const script = document.createElement("script");

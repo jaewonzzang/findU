@@ -86,10 +86,11 @@ export async function fetchMe(): Promise<AuthUser | null> {
 }
 
 export async function logoutRequest(): Promise<void> {
-  await fetch(`${BASE_URL}/api/auth/logout`, {
+  const res = await fetch(`${BASE_URL}/api/auth/logout`, {
     method: "POST",
     credentials: "include"
   });
+  await jsonOrThrow(res);
 }
 
 export interface SavedAddress {

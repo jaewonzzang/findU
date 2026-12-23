@@ -6,8 +6,10 @@ import { UNIVERSITIES } from "../data/universities";
 import KakaoLoginButton from "./KakaoLoginButton";
 import { useAuth } from "../hooks/useAuth";
 import { useFavorites } from "../hooks/useFavorites";
+import { fullUniversityName } from "../utils/universityName";
 
-const AuthButton: React.FC = () => {
+// onLogin: 로그인하고 돌아왔을 때 이어갈 일이 있는 화면에서 넘긴다.
+const AuthButton: React.FC<{ onLogin?: () => void }> = ({ onLogin }) => {
     const { user, loading, login, logout } = useAuth();
     const { addresses, remove, favoriteIds, toggle } = useFavorites();
     const [open, setOpen] = useState(false);
@@ -50,7 +52,7 @@ const AuthButton: React.FC = () => {
                     <div className={menu}>
                         <p className="text-small">로그인하면 집 주소와 관심 대학을 저장할 수 있어요.</p>
                         <div className="mt-3">
-                            <KakaoLoginButton onClick={login} />
+                            <KakaoLoginButton onClick={onLogin ?? login} />
                         </div>
                     </div>
                 )}
@@ -104,7 +106,7 @@ const AuthButton: React.FC = () => {
                         <ul className="mt-1 max-h-40 overflow-y-auto text-small">
                             {favorites.map((u) => (
                                 <li key={u.id} className="flex items-center justify-between gap-2">
-                                    <span className="truncate">{u.name}</span>
+                                    <span className="truncate">{fullUniversityName(u.id, u.name)}</span>
                                     <button
                                         type="button"
                                         aria-label={`${u.name} 관심 대학에서 삭제`}
@@ -130,7 +132,7 @@ const AuthButton: React.FC = () => {
 
                     <button
                         type="button"
-                        onClick={logout}
+                        onClick={() => logout().catch(() => {})}
                         className="mt-4 h-11 w-full rounded-lg border border-line text-small hover:bg-fill"
                     >
                         로그아웃

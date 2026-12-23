@@ -78,6 +78,8 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({ origin, onSearch, l
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        // 한글을 조합하는 중의 키는 두 번 들어와서 후보를 하나씩 건너뛰게 된다.
+        if (e.nativeEvent.isComposing) return;
         if (!open || suggestions.length === 0) return;
         if (e.key === "ArrowDown") {
             e.preventDefault();
