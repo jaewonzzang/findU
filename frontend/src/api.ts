@@ -97,12 +97,19 @@ export async function fetchAutocomplete(query: string): Promise<AddressSuggestio
 }
 
 export interface AuthUser {
-  id: number;
+  id: number | string;
   nickname: string;
   profile_image: string;
 }
 
-export const kakaoLoginUrl = `${BASE_URL}/api/auth/kakao/login`;
+export type LoginProvider = "kakao" | "google";
+
+export const loginUrl = (provider: LoginProvider) => `${BASE_URL}/api/auth/${provider}/login`;
+
+// 서버에 키가 있는 로그인 방법만 돌려준다.
+export async function fetchLoginProviders(): Promise<LoginProvider[]> {
+  return jsonOrThrow(await fetch(`${BASE_URL}/api/auth/providers`));
+}
 
 export async function fetchMe(): Promise<AuthUser | null> {
   const res = await fetch(`${BASE_URL}/api/auth/me`, {

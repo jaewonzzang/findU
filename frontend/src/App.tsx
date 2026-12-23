@@ -4,7 +4,8 @@ import Header from "./components/Header";
 import MinimalSearchBar, { type Origin } from "./components/MinimalSearchBar";
 import MapContainer, { type MapContainerHandle } from "./components/MapContainer";
 import AuthButton from "./components/AuthButton";
-import KakaoLoginButton from "./components/KakaoLoginButton";
+import LoginButtons from "./components/LoginButtons";
+import type { LoginProvider } from "./api";
 import UniversityList from "./pages/UniversityList";
 import UniversityListModal from "./components/UniversityListModal";
 import About from "./pages/About";
@@ -32,7 +33,8 @@ const Home = () => {
     const [universities, setUniversities] = useState<University[]>([]);
     const [maxMinutes, setMaxMinutes] = useState<number>(60);
     const { search, reset, results, homeLocation, loading, error, needsLogin } = useSearch();
-    const { user, loading: authLoading, login } = useAuth();
+    const { user, loading: authLoading, providers, login } = useAuth();
+    const [choosingLogin, setChoosingLogin] = useState(false); // "로그인하고 저장"을 눌러 방법을 고르는 중
     const { addresses, save, favoriteIds } = useFavorites();
     const [origin, setOrigin] = useState<Origin | null>(null);
     const [actionError, setActionError] = useState<string | null>(null);
@@ -161,18 +163,18 @@ const Home = () => {
         ? nearby.loading || nearby.neighborhoods !== null
         : loading || results !== null;
 
-    // 로그인은 주소를 저장하거나 하루 검색 횟수를 다 썼을 때 요구한다. 카카오 로그인은 페이지를 떠났다 돌아오므로
+    // 로그인은 주소를 저장하거나 하루 검색 횟수를 다 썼을 때 요구한다. 로그인은 페이지를 떠났다 돌아오므로
     // 검색하던 주소를 잠시 보관했다가, 돌아오면 같은 결과를 다시 띄워준다.
     const PENDING_KEY = "findu:pendingOrigin";
     const canOfferLoginToSave = !user && !authLoading && hasSavableOrigin;
-    const handleLoginAndReturn = () => {
+    const handleLoginAndReturn = (provider: LoginProvider) => {
         if (!origin) return;
         try {
             sessionStorage.setItem(PENDING_KEY, JSON.stringify({ ...origin, coords: homeLocation ?? origin.coords }));
         } catch {
             /* 저장소를 못 쓰면 복귀 후 다시 검색하면 된다 */
         }
-        login();
+        login(provider);
     };
     useEffect(() => {
         if (authLoading || !user) return;
@@ -203,7 +205,11 @@ const Home = () => {
     const saveAction = canSaveCurrent
         ? { label: "이 주소 저장", onClick: handleSaveCurrent }
         : canOfferLoginToSave
-          ? { label: "로그인하고 저장", onClick: handleLoginAndReturn }
+          ? {
+                label: "로그인하고 저장",
+                onClick: () =>
+                    providers.length > 1 ? setChoosingLogin((open) => !open) : handleLoginAndReturn(providers[0] ?? "kakao"),
+            }
           : null;
 
     return (
@@ -251,14 +257,14 @@ const Home = () => {
                             origin={origin}
                             onSearch={handleSearch}
                             loading={loading}
-                            error={error ?? actionError ?? (loginFailed ? "카카오 로그인에 실패했어요. 다시 시도해 주세요." : null)}
+                            error={error ?? actionError ?? (loginFailed ? "로그인에 실패했어요. 다시 시도해 주세요." : null)}
                             placeholder="집 주소나 가까운 역"
                             label="출발지"
                         />
                     )}
-                    {!isSchoolMode && needsLogin && !user && (
+                    {!isSchoolMode && (needsLogin || (choosingLogin && canOfferLoginToSave)) && !user && (
                         <div className="mt-3">
-                            <KakaoLoginButton onClick={handleLoginAndReturn} />
+                            <LoginButtons onLogin={handleLoginAndReturn} />
                         </div>
                     )}
                     {!isSchoolMode && <SavedAddresses addresses={addresses} onSelect={handleSearch} />}

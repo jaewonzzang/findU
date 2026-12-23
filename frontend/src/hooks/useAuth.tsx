@@ -1,12 +1,13 @@
 // frontend/src/hooks/useAuth.tsx
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { AuthUser, fetchMe, kakaoLoginUrl, logoutRequest } from "../api";
+import { AuthUser, LoginProvider, fetchLoginProviders, fetchMe, loginUrl, logoutRequest } from "../api";
 
 interface AuthValue {
   user: AuthUser | null;
   loading: boolean;
-  login: () => void;
+  providers: LoginProvider[];
+  login: (provider: LoginProvider) => void;
   logout: () => Promise<void>;
 }
 
@@ -17,16 +18,21 @@ const AuthContext = createContext<AuthValue | null>(null);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
+  // 목록을 못 받아도 카카오로는 로그인할 수 있게 둔다.
+  const [providers, setProviders] = useState<LoginProvider[]>(["kakao"]);
 
   useEffect(() => {
     fetchMe()
       .then(setUser)
       .catch(() => setUser(null))
       .finally(() => setLoading(false));
+    fetchLoginProviders()
+      .then(setProviders)
+      .catch(() => {});
   }, []);
 
-  const login = useCallback(() => {
-    window.location.href = kakaoLoginUrl;
+  const login = useCallback((provider: LoginProvider) => {
+    window.location.href = loginUrl(provider);
   }, []);
 
   const logout = useCallback(async () => {
@@ -35,7 +41,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, providers, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

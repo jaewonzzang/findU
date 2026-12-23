@@ -2,11 +2,15 @@
 import logging
 import os
 import secrets
+from collections.abc import Callable
+from dataclasses import dataclass
 
 import httpx
 from dotenv import load_dotenv
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse
+
+from http_client import http_client
 
 load_dotenv()
 
@@ -21,86 +25,153 @@ KAKAO_REDIRECT_URI = os.getenv(
 )
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 
-KAKAO_AUTHORIZE_URL = "https://kauth.kakao.com/oauth/authorize"
-KAKAO_TOKEN_URL = "https://kauth.kakao.com/oauth/token"
-KAKAO_USERINFO_URL = "https://kapi.kakao.com/v2/user/me"
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
+# /api는 프론트 주소로도 열리므로(Vercel, 로컬은 Vite) 따로 정하지 않으면 그 주소를 쓴다.
+GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI") or f"{FRONTEND_URL.rstrip('/')}/api/auth/google/callback"
+
+
+@dataclass(frozen=True)
+class Provider:
+    name: str
+    client_id: str | None
+    client_secret: str | None
+    redirect_uri: str
+    authorize_url: str
+    token_url: str
+    userinfo_url: str
+    scope: str | None
+    read_user: Callable[[dict], dict]
+
+
+def _kakao_user(profile: dict) -> dict:
+    kakao_profile = (profile.get("kakao_account") or {}).get("profile") or {}
+    return {
+        "id": profile["id"],
+        "nickname": kakao_profile.get("nickname", ""),
+        "profile_image": (kakao_profile.get("profile_image_url") or "").replace("http://", "https://", 1),
+    }
+
+
+def _google_user(profile: dict) -> dict:
+    # 카카오 회원 번호와 섞이지 않게 앞에 google:을 붙인다.
+    return {
+        "id": f"google:{profile['sub']}",
+        "nickname": profile.get("name", ""),
+        "profile_image": profile.get("picture", ""),
+    }
+
+
+KAKAO = Provider(
+    name="kakao",
+    client_id=KAKAO_REST_API_KEY,
+    client_secret=KAKAO_CLIENT_SECRET,
+    redirect_uri=KAKAO_REDIRECT_URI,
+    authorize_url="https://kauth.kakao.com/oauth/authorize",
+    token_url="https://kauth.kakao.com/oauth/token",
+    userinfo_url="https://kapi.kakao.com/v2/user/me",
+    scope=None,  # 카카오 콘솔의 동의항목을 따른다
+    read_user=_kakao_user,
+)
+GOOGLE = Provider(
+    name="google",
+    client_id=GOOGLE_CLIENT_ID,
+    client_secret=GOOGLE_CLIENT_SECRET,
+    redirect_uri=GOOGLE_REDIRECT_URI,
+    authorize_url="https://accounts.google.com/o/oauth2/v2/auth",
+    token_url="https://oauth2.googleapis.com/token",
+    userinfo_url="https://openidconnect.googleapis.com/v1/userinfo",
+    scope="openid profile",  # 이름과 사진만. 이메일은 받지 않는다
+    read_user=_google_user,
+)
+
+
+def _start(request: Request, provider: Provider) -> RedirectResponse:
+    """로그인 시작: 동의 화면으로 보낸다."""
+    if not provider.client_id:
+        raise HTTPException(status_code=503, detail="아직 쓸 수 없는 로그인 방법이에요.")
+
+    state = secrets.token_urlsafe(16)
+    request.session["oauth_state"] = f"{provider.name}:{state}"
+    params = {
+        "client_id": provider.client_id,
+        "redirect_uri": provider.redirect_uri,
+        "response_type": "code",
+        "state": state,
+    }
+    if provider.scope:
+        params["scope"] = provider.scope
+    return RedirectResponse(f"{provider.authorize_url}?{httpx.QueryParams(params)}")
+
+
+async def _finish(
+    request: Request, provider: Provider, code: str | None, state: str | None, error: str | None
+) -> RedirectResponse:
+    """돌아온 코드를 토큰으로 바꾸고, 사용자 정보를 세션에 담아 프론트로 보낸다."""
+    failed = RedirectResponse(f"{FRONTEND_URL}?login=failed")
+    if error or not code:
+        logger.error(f"{provider.name} OAuth error: {error}")
+        return failed
+
+    saved_state = request.session.pop("oauth_state", None)
+    if not state or saved_state != f"{provider.name}:{state}":
+        logger.error(f"{provider.name} OAuth state mismatch")
+        return failed
+
+    token_data = {
+        "grant_type": "authorization_code",
+        "client_id": provider.client_id,
+        "redirect_uri": provider.redirect_uri,
+        "code": code,
+    }
+    if provider.client_secret:
+        token_data["client_secret"] = provider.client_secret
+
+    try:
+        token_res = await http_client().post(provider.token_url, data=token_data)
+        token_res.raise_for_status()
+        access_token = token_res.json()["access_token"]
+        user_res = await http_client().get(
+            provider.userinfo_url, headers={"Authorization": f"Bearer {access_token}"}
+        )
+        user_res.raise_for_status()
+        user = provider.read_user(user_res.json())
+    except (httpx.HTTPError, KeyError, ValueError) as e:
+        logger.error(f"{provider.name} token/userinfo failed: {e}")
+        return failed
+
+    request.session["user"] = user
+    return RedirectResponse(FRONTEND_URL)
+
+
+@router.get("/providers")
+def providers() -> list[str]:
+    """지금 쓸 수 있는 로그인 방법. 키가 없는 곳의 버튼은 화면에 나오지 않는다."""
+    return [p.name for p in (KAKAO, GOOGLE) if p.client_id and (p is KAKAO or p.client_secret)]
 
 
 @router.get("/kakao/login")
 def kakao_login(request: Request):
-    """카카오 로그인 시작: 인가 코드 요청 페이지로 리다이렉트."""
-    if not KAKAO_REST_API_KEY:
-        raise HTTPException(status_code=500, detail="KAKAO_REST_API_KEY not configured")
-
-    state = secrets.token_urlsafe(16)
-    request.session["oauth_state"] = state
-
-    params = httpx.QueryParams(
-        {
-            "client_id": KAKAO_REST_API_KEY,
-            "redirect_uri": KAKAO_REDIRECT_URI,
-            "response_type": "code",
-            "state": state,
-        }
-    )
-    return RedirectResponse(f"{KAKAO_AUTHORIZE_URL}?{params}")
+    return _start(request, KAKAO)
 
 
 @router.get("/kakao/callback")
 async def kakao_callback(
-    request: Request,
-    code: str | None = None,
-    state: str | None = None,
-    error: str | None = None,
+    request: Request, code: str | None = None, state: str | None = None, error: str | None = None
 ):
-    """
-    카카오 인가 코드 콜백.
-    코드를 액세스 토큰으로 교환하고 사용자 정보를 세션에 저장한 뒤
-    프론트엔드로 리다이렉트.
-    """
-    if error or not code:
-        logger.error(f"Kakao OAuth error: {error}")
-        return RedirectResponse(f"{FRONTEND_URL}?login=failed")
+    return await _finish(request, KAKAO, code, state, error)
 
-    saved_state = request.session.pop("oauth_state", None)
-    if not saved_state or saved_state != state:
-        logger.error("Kakao OAuth state mismatch")
-        return RedirectResponse(f"{FRONTEND_URL}?login=failed")
 
-    token_data = {
-        "grant_type": "authorization_code",
-        "client_id": KAKAO_REST_API_KEY,
-        "redirect_uri": KAKAO_REDIRECT_URI,
-        "code": code,
-    }
-    if KAKAO_CLIENT_SECRET:
-        token_data["client_secret"] = KAKAO_CLIENT_SECRET
+@router.get("/google/login")
+def google_login(request: Request):
+    return _start(request, GOOGLE)
 
-    try:
-        async with httpx.AsyncClient(timeout=5.0) as client:
-            token_res = await client.post(KAKAO_TOKEN_URL, data=token_data)
-            token_res.raise_for_status()
-            access_token = token_res.json()["access_token"]
 
-            user_res = await client.get(
-                KAKAO_USERINFO_URL,
-                headers={"Authorization": f"Bearer {access_token}"},
-            )
-            user_res.raise_for_status()
-            profile = user_res.json()
-            user_id = profile["id"]
-    except (httpx.HTTPStatusError, httpx.RequestError, KeyError, ValueError) as e:
-        logger.error(f"Kakao token/userinfo failed: {e}")
-        return RedirectResponse(f"{FRONTEND_URL}?login=failed")
-
-    account = profile.get("kakao_account") or {}
-    kakao_profile = account.get("profile") or {}
-    request.session["user"] = {
-        "id": user_id,
-        "nickname": kakao_profile.get("nickname", ""),
-        "profile_image": (kakao_profile.get("profile_image_url") or "").replace("http://", "https://", 1),
-    }
-    return RedirectResponse(FRONTEND_URL)
+@router.get("/google/callback")
+async def google_callback(
+    request: Request, code: str | None = None, state: str | None = None, error: str | None = None
+):
+    return await _finish(request, GOOGLE, code, state, error)
 
 
 @router.get("/me")
