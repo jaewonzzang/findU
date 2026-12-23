@@ -54,9 +54,10 @@ Base URL (로컬): `http://localhost:8000`
 
 ### `GET /api/universities/{university_id}/neighborhoods`
 대학에 다니기 가까운 역 5곳. 시간순이고 검색 횟수에 넣지 않는다. 없는 대학이면 404.
+`monthly_rent`는 만 원 단위의 대략적인 월세로 `backend/rents.json`에서 읽는다. 계약이 적은 동네는 `null`이다.
 
 ```json
-[{"id": "대흥역-6호선", "name": "대흥역", "lat": 37.5477, "lng": 126.9421, "duration_minutes": 9, "route_summary": "걸어서"}]
+[{"id": "대흥역-6호선", "name": "대흥역", "lat": 37.5477, "lng": 126.9421, "duration_minutes": 9, "route_summary": "걸어서", "monthly_rent": 70}]
 ```
 
 ### `GET /api/stations`

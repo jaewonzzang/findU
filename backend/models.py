@@ -31,12 +31,7 @@ class Neighborhood(BaseModel):
     lng: float
     duration_minutes: int
     route_summary: str
-
-
-class NeighborhoodRent(BaseModel):
-    id: str
-    monthly: int  # 만 원
-    count: int  # 근거가 된 계약 수
+    monthly_rent: int | None  # 만 원. 계약이 적은 동네는 없다
 
 
 class CommuteResult(BaseModel):

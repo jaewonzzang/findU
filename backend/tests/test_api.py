@@ -131,5 +131,6 @@ def test_commute_rejects_out_of_range_coords():
 def test_neighborhoods_of_a_university():
     res = client.get("/api/universities/sogang/neighborhoods")
     assert res.status_code == 200
-    assert "대흥역" in [n["name"] for n in res.json()]
+    rents = {n["name"]: n["monthly_rent"] for n in res.json()}
+    assert 30 <= rents["대흥역"] <= 150
     assert client.get("/api/universities/nowhere/neighborhoods").status_code == 404
