@@ -1,3 +1,4 @@
+import asyncio
 from datetime import datetime
 
 import httpx
@@ -98,3 +99,45 @@ def test_failure_never_shows_the_key(monkeypatch):
     res = client.get("/api/universities/sogang/rents")
     assert res.status_code == 503
     assert "a%2Bb" not in res.text and "a+b" not in res.text
+
+
+def test_slow_answer_is_asked_again(monkeypatch):
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        if len(calls) == 1:
+            raise httpx.ReadTimeout("slow")
+        return httpx.Response(200, text=_xml([("대흥동", 20, 1000, 60)] * 10))
+
+    async def regions(lat, lng):
+        return [("11440", "대흥동")]
+
+    _fake_http(monkeypatch, handler)
+    monkeypatch.setattr(rent, "regions_at", regions)
+    assert client.get("/api/universities/sogang/rents").json()[0]["monthly"] == 60
+
+
+def test_one_failed_place_does_not_hide_the_others(monkeypatch):
+    async def around(lat, lng):
+        if lng == 1:
+            raise RentUnavailableError("ReadTimeout")
+        return {"monthly": 60, "count": 20}
+
+    monkeypatch.setattr(rent, "rent_around", around)
+    places = [{"id": "a", "lat": 0, "lng": 1}, {"id": "b", "lat": 0, "lng": 2}]
+    assert asyncio.run(rent.rents_of(places)) == {"b": {"monthly": 60, "count": 20}}
+    with pytest.raises(RentUnavailableError):
+        asyncio.run(rent.rents_of(places[:1]))
+
+
+def test_server_start_fetches_rents_ahead(monkeypatch):
+    asked = []
+
+    async def fake(places_of_schools):
+        asked.extend(places_of_schools())
+
+    monkeypatch.setattr("main.keep_rents_ready", fake)
+    with TestClient(app) as started:
+        started.get("/api/health")
+    assert len(asked) == 38

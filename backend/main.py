@@ -1,7 +1,9 @@
 # backend/main.py
 
+import asyncio
 import logging
 import os
+from contextlib import asynccontextmanager
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
@@ -19,14 +21,25 @@ from naver_client import AddressNotFoundError
 from rate_limit import autocomplete_rate_limit, commute_rate_limit
 from auth import router as auth_router
 from favorites import router as favorites_router
-from rent import RentUnavailableError, recent_months, rent_around, rent_key
+from rent import RentUnavailableError, keep_rents_ready, rent_key, rents_of
 from session_secret import IS_CONFIGURED as SESSION_SECRET_CONFIGURED, SESSION_SECRET
 from transit.table import commute_table, neighborhoods_near, station_list
 from usage_limit import SearchLimitError, consume_search
 
 logger = logging.getLogger("uvicorn.error")
 
-app = FastAPI(title="findU Prototype API")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    warm_up = None
+    if rent_key():
+        warm_up = asyncio.create_task(keep_rents_ready(lambda: [neighborhoods_near(u["id"]) for u in UNIVERSITIES]))
+    yield
+    if warm_up:
+        warm_up.cancel()
+
+
+app = FastAPI(title="findU Prototype API", lifespan=lifespan)
 commute_table()  # 첫 검색이 느리지 않게, 데이터가 깨졌으면 배포가 바로 실패하게
 
 allowed_origins = [
@@ -101,15 +114,14 @@ async def get_rents(university_id: str):
         raise HTTPException(status_code=404, detail="findU에 없는 대학이에요.")
     places = await run_in_threadpool(neighborhoods_near, university_id)
     try:
-        # 다섯 곳이 대개 같은 구라서, 차례로 하면 한 번 받은 자료를 다시 쓴다.
-        rents = [(p["id"], await rent_around(p["lat"], p["lng"])) for p in places]
+        rents = await rents_of(places)
     except RentUnavailableError as e:
         logger.error(f"Rent data unavailable: {e}")
         raise HTTPException(status_code=503, detail=f"월세 자료를 받지 못했어요. ({e})")
     except (KakaoKeyMissingError, httpx.HTTPError) as e:
         logger.error(f"Kakao region lookup failed: {type(e).__name__}")
         raise HTTPException(status_code=503, detail="역 근처 동을 찾지 못했어요.")
-    return [{"id": id, **rent} for id, rent in rents if rent]
+    return [{"id": id, **rent} for id, rent in rents.items()]
 
 
 @app.get("/api/stations")
