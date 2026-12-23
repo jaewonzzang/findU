@@ -5,6 +5,7 @@ import os
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.sessions import SessionMiddleware
@@ -18,6 +19,7 @@ from naver_client import AddressNotFoundError
 from rate_limit import autocomplete_rate_limit, commute_rate_limit
 from auth import router as auth_router
 from favorites import router as favorites_router
+from rent import RentUnavailableError, recent_months, rent_around, rent_key
 from session_secret import IS_CONFIGURED as SESSION_SECRET_CONFIGURED, SESSION_SECRET
 from transit.table import commute_table, neighborhoods_near, station_list
 from usage_limit import SearchLimitError, consume_search
@@ -86,6 +88,23 @@ def get_neighborhoods(university_id: str):
     if university_id not in commute_table():
         raise HTTPException(status_code=404, detail="findU에 없는 대학이에요.")
     return neighborhoods_near(university_id)
+
+
+@app.get("/api/universities/{university_id}/rent-check", dependencies=[Depends(autocomplete_rate_limit)])
+async def check_rent(university_id: str):
+    """월세 자료가 쓸 만한지 보는 임시 확인용. 화면에서는 쓰지 않는다."""
+    if university_id not in commute_table():
+        raise HTTPException(status_code=404, detail="findU에 없는 대학이에요.")
+    places = await run_in_threadpool(neighborhoods_near, university_id)
+    try:
+        rents = [await rent_around(p["lat"], p["lng"]) for p in places]
+    except RentUnavailableError as e:
+        logger.error(f"Rent data unavailable: {e}")
+        raise HTTPException(status_code=503, detail=f"월세 자료를 받지 못했어요. ({e})")
+    except (KakaoKeyMissingError, httpx.HTTPError) as e:
+        logger.error(f"Kakao region lookup failed: {type(e).__name__}")
+        raise HTTPException(status_code=503, detail="역 근처 동을 찾지 못했어요.")
+    return {"months": recent_months(), "places": [{"name": p["name"], **r} for p, r in zip(places, rents)]}
 
 
 @app.get("/api/stations")
@@ -159,6 +178,7 @@ def health(request: Request):
         "naver_keys": bool(os.getenv("NAVER_CLIENT_ID") and os.getenv("NAVER_CLIENT_SECRET")),
         "kakao_key": bool(os.getenv("KAKAO_REST_API_KEY")),
         "favorites_store": bool(os.getenv("SUPABASE_URL") and os.getenv("SUPABASE_SERVICE_ROLE_KEY")),
+        "rent_key": bool(rent_key()),
         "session_secret": SESSION_SECRET_CONFIGURED,
         "direct_access_blocked": bool(proxy_secret()),
         # false면 사용자 IP 대신 Vercel 서버 IP로 세고 있다는 뜻이다.
