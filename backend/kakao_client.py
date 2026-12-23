@@ -17,7 +17,6 @@ KAKAO_REST_API_KEY = os.getenv("KAKAO_REST_API_KEY")
 
 KAKAO_KEYWORD_URL = "https://dapi.kakao.com/v2/local/search/keyword.json"
 KAKAO_ADDRESS_URL = "https://dapi.kakao.com/v2/local/search/address.json"
-KAKAO_REGION_URL = "https://dapi.kakao.com/v2/local/geo/coord2regioncode.json"
 
 
 class KakaoKeyMissingError(RuntimeError):
@@ -25,10 +24,6 @@ class KakaoKeyMissingError(RuntimeError):
 
 
 async def _search(url: str, query: str, size: int) -> List[Dict]:
-    return await _get(url, {"query": query, "size": size})
-
-
-async def _get(url: str, params: Dict) -> List[Dict]:
     """
     Raises:
         KakaoKeyMissingError: API 키 미설정.
@@ -42,7 +37,7 @@ async def _get(url: str, params: Dict) -> List[Dict]:
     response = await http_client().get(
         url,
         headers={"Authorization": f"KakaoAK {KAKAO_REST_API_KEY}"},
-        params=params,
+        params={"query": query, "size": size},
         timeout=3.0,
     )
     if response.status_code != 200:
@@ -78,15 +73,6 @@ async def search_address(query: str) -> List[Dict]:
             "category": "주소",
         }
         for doc in await _search(KAKAO_ADDRESS_URL, query, 3)
-    ]
-
-
-async def regions_at(lat: float, lng: float) -> List[tuple]:
-    """좌표가 속한 법정동의 (시군구 코드 5자리, 이름). 읍면은 "초월읍 쌍동리"처럼 리까지 적는다."""
-    return [
-        (doc["code"][:5], f"{doc['region_3depth_name']} {doc.get('region_4depth_name') or ''}".strip())
-        for doc in await _get(KAKAO_REGION_URL, {"x": lng, "y": lat})
-        if doc.get("region_type") == "B"
     ]
 
 

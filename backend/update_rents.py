@@ -1,16 +1,18 @@
 # backend/update_rents.py
 """
-국토교통부 연립다세대 전월세 실거래가로 역 근처 월세 시세를 어림한다.
+국토교통부 전월세 실거래가로 역 근처 원룸 월세 시세를 어림한다. 연립다세대(빌라), 단독·다가구, 오피스텔을 함께 본다.
 
-자료에는 좌표가 없고 법정동까지만 나온다. 그래서 역과 그 주변 네 점이 속한 법정동을 구하고,
-그 동들의 최근 계약을 모은다. 실거래 신고라서 부르는 값이 아니라 실제로 계약한 금액이다.
+자료에는 좌표가 없고 법정동까지만 나온다. 그래서 역과 동서남북 400m 네 점이 속한 법정동(station_dongs.json)의
+최근 계약을 모은다. 실거래 신고라서 부르는 값이 아니라 실제로 계약한 금액이다.
+
+station_dongs.json은 국가공간정보포털 법정동 경계(2023-07-29, github.com/KnellBalm/kr-admin-geojson)로 만들었다.
+2026년 7월에 바뀐 인천 중구(28110)는 제물포구(28125)로 고쳤다. 시군구가 또 바뀌면 이 파일도 고쳐야 한다.
 
 한 달에 한 번 GitHub Actions가 실행해 rents.json을 고친다. 서버는 그 파일만 읽는다.
 """
 
 import asyncio
 import json
-import math
 import os
 import statistics
 import xml.etree.ElementTree as ET
@@ -22,23 +24,27 @@ from urllib.parse import unquote
 import httpx
 
 from http_client import http_client
-from kakao_client import regions_at
 from transit.table import neighborhoods_near
 from universities import UNIVERSITIES
 
 RENTS_FILE = Path(__file__).with_name("rents.json")
+DONGS_FILE = Path(__file__).with_name("station_dongs.json")
 
-RENT_URL = "https://apis.data.go.kr/1613000/RTMSDataSvcRHRent/getRTMSDataSvcRHRent"
+BASE_URL = "https://apis.data.go.kr/1613000"
+# 이름 → (주소, 면적 항목). 단독·다가구는 전용면적이 없고 계약면적만 있다.
+SOURCES = {
+    "빌라": (f"{BASE_URL}/RTMSDataSvcRHRent/getRTMSDataSvcRHRent", "excluUseAr"),
+    "다가구": (f"{BASE_URL}/RTMSDataSvcSHRent/getRTMSDataSvcSHRent", "totalFloorAr"),
+    "오피스텔": (f"{BASE_URL}/RTMSDataSvcOffiRent/getRTMSDataSvcOffiRent", "excluUseAr"),
+}
 PAGE_SIZE = 1000
 MONTHS = 3
 ROOM_MAX_M2 = 40  # 혼자 사는 집으로 볼 크기
 DEPOSIT_MAX = 2000  # 만 원
 MIN_DEALS = 10
-AROUND_M = 400
 
 _KST = timezone(timedelta(hours=9))
-_deals: dict[tuple[str, str], list["Deal"]] = {}  # (시군구, 계약월) → 계약. 역마다 같은 구를 다시 받지 않게 둔다.
-_dongs: dict[tuple[float, float], set[tuple[str, str]]] = {}
+_deals: dict[tuple[str, str, str], list["Deal"]] = {}  # (종류, 시군구, 계약월) → 계약. 역마다 같은 구를 다시 받지 않게 둔다.
 _limit = asyncio.Semaphore(5)
 
 
@@ -70,7 +76,7 @@ def _number(text: str | None) -> float:
     return float((text or "0").replace(",", "").strip() or 0)
 
 
-def parse_deals(body: str) -> tuple[list[Deal], int]:
+def parse_deals(body: str, area_field: str) -> tuple[list[Deal], int]:
     try:
         root = ET.fromstring(body)
     except ET.ParseError:
@@ -82,7 +88,7 @@ def parse_deals(body: str) -> tuple[list[Deal], int]:
     deals = [
         Deal(
             dong=(item.findtext("umdNm") or "").strip(),
-            area_m2=_number(item.findtext("excluUseAr")),
+            area_m2=_number(item.findtext(area_field)),
             deposit=int(_number(item.findtext("deposit"))),
             monthly=int(_number(item.findtext("monthlyRent"))),
         )
@@ -91,21 +97,23 @@ def parse_deals(body: str) -> tuple[list[Deal], int]:
     return deals, int(root.findtext(".//totalCount") or 0)
 
 
-async def _get(params: dict) -> httpx.Response:
+async def _get(url: str, params: dict) -> httpx.Response:
     # 가끔 20초 넘게 답이 없는데, 다시 물으면 바로 오는 때가 많다.
     for last in (False, True):
         try:
             async with _limit:
-                return await http_client().get(RENT_URL, params=params, timeout=20.0)
+                return await http_client().get(url, params=params, timeout=20.0)
         except httpx.HTTPError as e:
             if last or not isinstance(e, httpx.TransportError):
                 # httpx 오류 문구에는 인증키가 든 주소가 들어갈 수 있어 종류만 남긴다.
                 raise RentUnavailableError(type(e).__name__) from None
 
 
-async def deals_in(district: str, month: str) -> list[Deal]:
-    if (district, month) in _deals:
-        return _deals[(district, month)]
+async def deals_in(source: str, district: str, month: str) -> list[Deal]:
+    key = (source, district, month)
+    if key in _deals:
+        return _deals[key]
+    url, area_field = SOURCES[source]
     if not rent_key():
         raise RentUnavailableError("DATA_GO_KR_KEY가 없음")
     found: list[Deal] = []
@@ -118,29 +126,17 @@ async def deals_in(district: str, month: str) -> list[Deal]:
             "numOfRows": PAGE_SIZE,
             "pageNo": page,
         }
-        res = await _get(params)
+        res = await _get(url, params)
         if res.status_code != 200:
-            raise RentUnavailableError(f"HTTP {res.status_code}")
-        deals, total = parse_deals(res.text)
+            raise RentUnavailableError(f"{source} HTTP {res.status_code}")
+        deals, total = parse_deals(res.text, area_field)
         found += deals
         if not deals or len(found) >= total:
             break
         page += 1
     # 시세에 쓰는 계약만 들고 있는다.
-    _deals[(district, month)] = [d for d in found if is_room(d)]
-    return _deals[(district, month)]
-
-
-async def dongs_around(lat: float, lng: float) -> set[tuple[str, str]]:
-    """역 앞과 동서남북으로 조금 떨어진 곳의 (시군구 코드, 법정동 이름)."""
-    if (lat, lng) in _dongs:
-        return _dongs[(lat, lng)]
-    dlat = AROUND_M / 111_320
-    dlng = dlat / math.cos(math.radians(lat))
-    points = [(lat, lng), (lat + dlat, lng), (lat - dlat, lng), (lat, lng + dlng), (lat, lng - dlng)]
-    found = await asyncio.gather(*(regions_at(*p) for p in points))
-    _dongs[(lat, lng)] = {region for regions in found for region in regions}
-    return _dongs[(lat, lng)]
+    _deals[key] = [d for d in found if is_room(d)]
+    return _deals[key]
 
 
 def is_room(deal: Deal) -> bool:
@@ -159,29 +155,38 @@ def typical_rent(deals: list[Deal]) -> dict | None:
     return {"monthly": 5 * round(statistics.median(rents) / 5), "count": len(rents)}
 
 
-async def rent_around(lat: float, lng: float) -> dict | None:
-    dongs = await dongs_around(lat, lng)
+async def rent_in(dongs: set[tuple[str, str]]) -> dict | None:
     districts = sorted({district for district, _ in dongs})
-    keys = [(d, m) for d in districts for m in recent_months()]
+    keys = [(s, d, m) for s in SOURCES for d in districts for m in recent_months()]
     fetched = await asyncio.gather(*(deals_in(*k) for k in keys))
-    nearby = [deal for (district, _), deals in zip(keys, fetched) for deal in deals if (district, deal.dong) in dongs]
+    # 읍·면은 자료에 "초월읍 쌍동리"처럼 리까지 적혀 있어 앞부분만 견준다.
+    nearby = [
+        deal for (_, district, _), deals in zip(keys, fetched) for deal in deals
+        if (district, deal.dong.split(" ")[0]) in dongs
+    ]
     return typical_rent(nearby)
 
 
 async def main() -> None:
-    places = {n["id"]: n for u in UNIVERSITIES for n in neighborhoods_near(u["id"])}
-    monthly = {}
-    for id, place in sorted(places.items()):
-        rent = await rent_around(place["lat"], place["lng"])
+    station_dongs = json.loads(DONGS_FILE.read_text(encoding="utf-8"))
+    ids = sorted({n["id"] for u in UNIVERSITIES for n in neighborhoods_near(u["id"])})
+    found = {}
+    for id in ids:
+        rent = await rent_in({(district, dong) for district, dong in station_dongs[id]})
         if rent:
-            monthly[id] = rent["monthly"]
+            found[id] = rent
     before = json.loads(RENTS_FILE.read_text(encoding="utf-8"))["monthly"]
     # 자료가 덜 왔을 때 멀쩡한 월세를 지우지 않는다.
-    if len(monthly) < len(before) * 0.8:
-        raise SystemExit(f"월세가 있는 동네가 {len(before)}곳에서 {len(monthly)}곳으로 줄어 저장하지 않음")
-    data = {"months": recent_months(), "monthly": monthly}
+    if len(found) < len(before) * 0.8:
+        raise SystemExit(f"월세가 있는 동네가 {len(before)}곳에서 {len(found)}곳으로 줄어 저장하지 않음")
+    data = {
+        "months": recent_months(),
+        "rooms": {s: sum(len(v) for k, v in _deals.items() if k[0] == s) for s in SOURCES},
+        "monthly": {id: rent["monthly"] for id, rent in found.items()},
+        "count": {id: rent["count"] for id, rent in found.items()},
+    }
     RENTS_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"{len(places)}곳 중 {len(monthly)}곳 저장")
+    print(f"{len(ids)}곳 중 {len(found)}곳 저장, 본 계약 {data['rooms']}")
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ const About: React.FC = () => {
                 </p>
                 <h2 className="pt-4 text-title font-semibold">월세는 이렇게 구해요</h2>
                 <p>
-                    국토교통부에 신고된 최근 석 달 빌라 계약 가운데 40㎡, 보증금 2천만 원 이하인 월세의 중간값이에요. 계약이 적은
+                    국토교통부에 신고된 최근 석 달 빌라, 다가구, 오피스텔 계약 가운데 40㎡, 보증금 2천만 원 이하인 월세의 중간값이에요. 계약이 적은
                     동네는 비워 둬요.
                 </p>
                 <h2 className="pt-4 text-title font-semibold">자료 출처</h2>
