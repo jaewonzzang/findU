@@ -4,7 +4,7 @@ import logging
 import os
 
 import httpx
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.sessions import SessionMiddleware
@@ -13,12 +13,12 @@ from models import CommuteRequest, CommuteResponse, University
 from universities import UNIVERSITIES
 from client_ip import is_allowed_origin_request, proxy_secret
 from commute_service import GeocodingUnavailableError, get_commute_results
-from kakao_client import search_keyword, KakaoKeyMissingError
+from kakao_client import KakaoKeyMissingError, suggest
 from naver_client import AddressNotFoundError
 from rate_limit import autocomplete_rate_limit, commute_rate_limit
 from auth import router as auth_router
 from favorites import router as favorites_router
-from transit.table import commute_table
+from transit.table import commute_table, station_list
 from usage_limit import SearchLimitError, consume_search
 
 logger = logging.getLogger("uvicorn.error")
@@ -79,6 +79,16 @@ def get_universities():
     return UNIVERSITIES
 
 
+@app.get("/api/stations")
+def get_stations(response: Response):
+    """자동완성용 역 목록. 거의 바뀌지 않으므로 브라우저에 하루 저장해 둔다.
+
+    로그인한 사람의 응답에는 세션 쿠키가 붙으므로 Vercel 같은 공용 캐시에는 두지 않는다.
+    """
+    response.headers["Cache-Control"] = "private, max-age=86400"
+    return station_list()
+
+
 @app.post(
     "/api/commute",
     response_model=CommuteResponse,
@@ -114,7 +124,7 @@ async def calculate_commute(request: CommuteRequest, http_request: Request):
 @app.get("/api/autocomplete", dependencies=[Depends(autocomplete_rate_limit)])
 async def autocomplete(query: str = ""):
     """
-    Kakao 로컬 키워드 검색 프록시.
+    Kakao 로컬 검색 프록시. 주소와 장소를 함께 찾는다. 역 이름은 /api/stations로 프론트가 직접 찾는다.
     검색어가 2글자 미만이면 Kakao를 호출하지 않고 빈 리스트 반환(쿼터 절약).
     각 후보: {name, address, lat, lng} (lat=Kakao y, lng=Kakao x).
     """
@@ -122,7 +132,7 @@ async def autocomplete(query: str = ""):
         return []
 
     try:
-        return await search_keyword(query.strip())
+        return await suggest(query.strip())
     except KakaoKeyMissingError:
         raise HTTPException(status_code=500, detail="KAKAO_REST_API_KEY not configured")
     except (httpx.HTTPStatusError, httpx.RequestError) as e:

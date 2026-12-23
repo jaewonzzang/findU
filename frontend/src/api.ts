@@ -58,7 +58,19 @@ export interface AddressSuggestion {
   category: string;
 }
 
-// Kakao 키워드 검색 프록시. 실패하면 빈 배열로 조용히 — 자동완성이 검색 흐름을 막지 않게.
+export interface Station {
+  name: string;
+  lines: string[];
+  lat: number;
+  lng: number;
+}
+
+export async function fetchStations(): Promise<Station[]> {
+  const res = await fetch(`${BASE_URL}/api/stations`);
+  return res.ok ? res.json() : [];
+}
+
+// Kakao 주소·장소 검색 프록시. 실패하면 빈 배열로 조용히 — 자동완성이 검색 흐름을 막지 않게.
 export async function fetchAutocomplete(query: string): Promise<AddressSuggestion[]> {
   try {
     const res = await fetch(`${BASE_URL}/api/autocomplete?query=${encodeURIComponent(query)}`);

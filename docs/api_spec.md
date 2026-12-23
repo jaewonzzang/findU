@@ -52,8 +52,11 @@ Base URL (로컬): `http://localhost:8000`
 - 주소 매칭 0건(입력 오류) → `404` + `{ "detail": "..." }`.
 - 하루 한도 초과 → `429` + `{ "detail": "...", "code": "login_required" | "daily_user" | "daily_total" }`
 
+### `GET /api/stations`
+자동완성용 역 목록 `[{ "name": "잠실역", "lines": ["2호선", "8호선"], "lat": 37.51, "lng": 127.10 }]`. 하루 캐시한다.
+
 ### `GET /api/autocomplete?query=`
-Kakao 로컬 키워드 검색 프록시. 2글자 미만이면 빈 배열. IP당 분당 60회.
+Kakao 로컬 주소·장소 검색 프록시. 주소를 앞에 둔다. 2글자 미만이면 빈 배열. IP당 분당 60회.
 
 ## 인증 (Kakao OAuth)
 

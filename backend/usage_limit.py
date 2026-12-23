@@ -22,6 +22,7 @@ from fastapi import Request
 
 import favorites
 from client_ip import client_ip
+from http_client import http_client
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -72,18 +73,18 @@ async def _consume(subject: str, limit: int) -> str:
     if not url or not key:
         return _consume_in_memory(subject, limit)
     try:
-        async with httpx.AsyncClient(timeout=3.0) as client:
-            res = await client.post(
-                f"{url}/rest/v1/rpc/consume_search",
-                headers={"apikey": key, "Authorization": f"Bearer {key}"},
-                json={
-                    "p_subject": subject,
-                    "p_subject_limit": limit,
-                    "p_global_limit": global_daily_limit(),
-                },
-            )
-            res.raise_for_status()
-            result = res.json()
+        res = await http_client().post(
+            f"{url}/rest/v1/rpc/consume_search",
+            headers={"apikey": key, "Authorization": f"Bearer {key}"},
+            json={
+                "p_subject": subject,
+                "p_subject_limit": limit,
+                "p_global_limit": global_daily_limit(),
+            },
+            timeout=3.0,
+        )
+        res.raise_for_status()
+        result = res.json()
         if result in ("ok", "subject", "global"):
             return result
         logger.error(f"Unexpected consume_search result: {result!r}")

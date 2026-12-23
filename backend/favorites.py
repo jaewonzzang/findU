@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from http_client import http_client
 from universities import UNIVERSITIES
 
 load_dotenv()
@@ -42,12 +43,11 @@ async def _sb(method: str, table: str, params: dict, json: dict | list | None = 
         "Prefer": "return=representation,resolution=merge-duplicates",
     }
     try:
-        async with httpx.AsyncClient(timeout=5.0) as client:
-            res = await client.request(
-                method, f"{SUPABASE_URL}/rest/v1/{table}", params=params, json=json, headers=headers
-            )
-            res.raise_for_status()
-            return res.json() if res.content else []
+        res = await http_client().request(
+            method, f"{SUPABASE_URL}/rest/v1/{table}", params=params, json=json, headers=headers
+        )
+        res.raise_for_status()
+        return res.json() if res.content else []
     except (httpx.HTTPStatusError, httpx.RequestError) as e:
         raise HTTPException(status_code=502, detail="즐겨찾기 저장소 요청에 실패했어요.") from e
 

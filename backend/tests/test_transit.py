@@ -2,7 +2,7 @@
 import pytest
 
 from transit.model import access_minutes, crosses_river
-from transit.table import commute_table, commutes_from, stations
+from transit.table import commute_table, commutes_from, station_list, stations
 from universities import UNIVERSITIES
 
 GANGNAM = (37.4979, 127.0276)
@@ -63,3 +63,12 @@ def test_eungam_loop_runs_one_way():
     legs = commute_table()["korea"]
     # 연신내에서 고려대 쪽으로 가려면 구산, 응암을 지나간다. 역촌은 한 바퀴를 더 돈다.
     assert legs[by_name["구산"]].minutes < legs[by_name["연신내"]].minutes
+
+
+def test_station_list_merges_transfers_but_not_namesakes():
+    names = {}
+    for s in station_list():
+        names.setdefault(s["name"], []).append(s["lines"])
+    assert names["잠실역"] == [["2호선", "8호선"]]
+    assert len(names["양평역"]) == 2  # 서울 5호선과 양평군 경의중앙선
+    assert "서울역" in names and "서울역역" not in names
