@@ -20,7 +20,6 @@ interface MapContainerProps {
     homeLocation: { lat: number; lng: number } | null;
     universities: University[];
     commuteResults: CommuteResult[] | null;
-    visibleUniversityIds: Set<string> | null;
     selectedUniversityId: string | null;
     onSelectUniversity?: (id: string) => void;
     onMapClick?: () => void;
@@ -70,7 +69,6 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
     homeLocation,
     universities,
     commuteResults,
-    visibleUniversityIds,
     selectedUniversityId,
     onSelectUniversity,
     onMapClick,
@@ -231,7 +229,6 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
         });
 
         universities.forEach((uni) => {
-            if (visibleUniversityIds && !visibleUniversityIds.has(uni.id)) return;
 
             const result = resultById.get(uni.id);
             const isFavorite = favoriteUniversityIds?.has(uni.id) ?? false;
@@ -326,7 +323,7 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
             }
         });
         requestAnimationFrame(() => mapElement.current && arrangeLabels(mapElement.current));
-    }, [mapReady, homeLocation, universities, commuteResults, visibleUniversityIds, selectedUniversityId, onSelectUniversity, maxMinutes, labelCount, savedAddresses, favoriteUniversityIds]);
+    }, [mapReady, homeLocation, universities, commuteResults, selectedUniversityId, onSelectUniversity, maxMinutes, labelCount, savedAddresses, favoriteUniversityIds]);
 
     // 학교를 고르면 출발지와 그 학교가 함께 보이게 맞춘다. 먼 곳을 봤다가 가까운 곳을 고르면 다시 확대된다.
     // 핀을 그리는 effect와 나눠야 슬라이더를 움직이거나 저장할 때 지도가 따라 움직이지 않는다.

@@ -23,10 +23,11 @@ from fastapi import Request
 import favorites
 from client_ip import client_ip
 from http_client import http_client
+from session_secret import SESSION_SECRET
 
 logger = logging.getLogger("uvicorn.error")
 
-ANON_DAILY_LIMIT = int(os.getenv("ANON_DAILY_LIMIT", "3"))
+ANON_DAILY_LIMIT = int(os.getenv("ANON_DAILY_LIMIT", "10"))
 USER_DAILY_LIMIT = int(os.getenv("USER_DAILY_LIMIT", "20"))
 
 # 하루 전체 한도. 평소에는 닿지 않을 만큼 넉넉하게 둔다.
@@ -50,7 +51,7 @@ def global_daily_limit() -> int:
 
 def _subject(kind: str, value: str) -> str:
     """IP와 회원 번호를 그대로 저장하지 않는다."""
-    key = os.getenv("SESSION_SECRET", "dev-insecure-change-me").encode()
+    key = SESSION_SECRET.encode()
     return f"{kind}:{hmac.new(key, value.encode(), hashlib.sha256).hexdigest()[:32]}"
 
 

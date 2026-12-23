@@ -1,7 +1,8 @@
 import React from "react";
 
 const KakaoLoginButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
-    <button
+    <>
+        <button
         type="button"
         onClick={onClick}
         className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-kakao text-small font-medium text-ink"
@@ -12,6 +13,8 @@ const KakaoLoginButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
         </svg>
         카카오 로그인
     </button>
+    <p className="mt-2 text-small">로그인 상태를 기억하려고 쿠키를 2주 동안 써요.</p>
+    </>
 );
 
 export default KakaoLoginButton;

@@ -72,3 +72,13 @@ def test_station_list_merges_transfers_but_not_namesakes():
     assert names["잠실역"] == [["2호선", "8호선"]]
     assert len(names["양평역"]) == 2  # 서울 5호선과 양평군 경의중앙선
     assert "서울역" in names and "서울역역" not in names
+
+
+def test_line_9_express_is_used_when_faster():
+    by_name = {s.name: s for s in stations().values()}
+    # 김포공항에서 중앙대로 가는 길은 급행으로 노량진이나 동작까지 간다
+    cau = commutes_from(by_name["김포공항"].lat, by_name["김포공항"].lng)["chungang_seoul"]
+    assert cau.summary.endswith("9호선 급행")
+    # 급행이 서지 않는 역 사이에서는 완행을 탄다
+    heukseok = commutes_from(by_name["신반포"].lat, by_name["신반포"].lng)["chungang_seoul"]
+    assert "급행" not in heukseok.summary

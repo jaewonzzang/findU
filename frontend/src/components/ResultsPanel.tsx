@@ -223,7 +223,7 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                         )}
                         {hiddenCount === 0 && (
                             <div className="px-5 pb-6 pt-3 md:px-6">
-                                <p className="text-small">급행과 버스 시간표가 빠진 어림값이에요.</p>
+                                <p className="text-small">버스 시간표와 일부 급행이 빠진 어림값이에요.</p>
                                 {saveAction && (
                                     <button
                                         type="button"
