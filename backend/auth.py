@@ -30,6 +30,11 @@ GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
 # /api는 프론트 주소로도 열리므로(Vercel, 로컬은 Vite) 따로 정하지 않으면 그 주소를 쓴다.
 GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI") or f"{FRONTEND_URL.rstrip('/')}/api/auth/google/callback"
 
+# 지도용 NAVER_CLIENT_ID(네이버클라우드)와는 다른 키다. 네이버 개발자센터에서 받는다.
+NAVER_LOGIN_CLIENT_ID = os.getenv("NAVER_LOGIN_CLIENT_ID")
+NAVER_LOGIN_CLIENT_SECRET = os.getenv("NAVER_LOGIN_CLIENT_SECRET")
+NAVER_LOGIN_REDIRECT_URI = os.getenv("NAVER_LOGIN_REDIRECT_URI") or f"{FRONTEND_URL.rstrip('/')}/api/auth/naver/callback"
+
 
 @dataclass(frozen=True)
 class Provider:
@@ -42,6 +47,7 @@ class Provider:
     userinfo_url: str
     scope: str | None
     read_user: Callable[[dict], dict]
+    state_in_token: bool = False  # 토큰을 받을 때도 state를 보내야 하는 곳
 
 
 def _kakao_user(profile: dict) -> dict:
@@ -59,6 +65,15 @@ def _google_user(profile: dict) -> dict:
         "id": f"google:{profile['sub']}",
         "nickname": profile.get("name", ""),
         "profile_image": profile.get("picture", ""),
+    }
+
+
+def _naver_user(profile: dict) -> dict:
+    user = profile["response"]
+    return {
+        "id": f"naver:{user['id']}",
+        "nickname": user.get("nickname", ""),
+        "profile_image": user.get("profile_image", ""),
     }
 
 
@@ -83,6 +98,18 @@ GOOGLE = Provider(
     userinfo_url="https://openidconnect.googleapis.com/v1/userinfo",
     scope="openid profile",  # 이름과 사진만. 이메일은 받지 않는다
     read_user=_google_user,
+)
+NAVER = Provider(
+    name="naver",
+    client_id=NAVER_LOGIN_CLIENT_ID,
+    client_secret=NAVER_LOGIN_CLIENT_SECRET,
+    redirect_uri=NAVER_LOGIN_REDIRECT_URI,
+    authorize_url="https://nid.naver.com/oauth2.0/authorize",
+    token_url="https://nid.naver.com/oauth2.0/token",
+    userinfo_url="https://openapi.naver.com/v1/nid/me",
+    scope=None,  # 네이버 개발자센터에서 고른 제공 정보를 따른다
+    read_user=_naver_user,
+    state_in_token=True,
 )
 
 
@@ -126,6 +153,8 @@ async def _finish(
     }
     if provider.client_secret:
         token_data["client_secret"] = provider.client_secret
+    if provider.state_in_token:
+        token_data["state"] = state
 
     try:
         token_res = await http_client().post(provider.token_url, data=token_data)
@@ -147,7 +176,7 @@ async def _finish(
 @router.get("/providers")
 def providers() -> list[str]:
     """지금 쓸 수 있는 로그인 방법. 키가 없는 곳의 버튼은 화면에 나오지 않는다."""
-    return [p.name for p in (KAKAO, GOOGLE) if p.client_id and (p is KAKAO or p.client_secret)]
+    return [p.name for p in (KAKAO, NAVER, GOOGLE) if p.client_id and (p is KAKAO or p.client_secret)]
 
 
 @router.get("/kakao/login")
@@ -172,6 +201,18 @@ async def google_callback(
     request: Request, code: str | None = None, state: str | None = None, error: str | None = None
 ):
     return await _finish(request, GOOGLE, code, state, error)
+
+
+@router.get("/naver/login")
+def naver_login(request: Request):
+    return _start(request, NAVER)
+
+
+@router.get("/naver/callback")
+async def naver_callback(
+    request: Request, code: str | None = None, state: str | None = None, error: str | None = None
+):
+    return await _finish(request, NAVER, code, state, error)
 
 
 @router.get("/me")
