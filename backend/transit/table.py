@@ -9,6 +9,7 @@
 
 import csv
 import heapq
+import json
 from collections import defaultdict
 from dataclasses import dataclass, replace
 from functools import lru_cache
@@ -235,6 +236,12 @@ def station_list() -> list[dict]:
     return groups
 
 
+@lru_cache(maxsize=1)
+def _rents() -> dict[str, int]:
+    """역 id → 대략적인 월세(만 원). update_rents.py가 한 달에 한 번 고친다."""
+    return json.loads(Path(__file__).parent.with_name("rents.json").read_text(encoding="utf-8"))["monthly"]
+
+
 NEIGHBORHOOD_COUNT = 5
 _CANDIDATES = 20
 
@@ -265,6 +272,7 @@ def neighborhoods_near(university_id: str) -> list[dict]:
             "lng": s["lng"],
             "duration_minutes": commute.minutes,
             "route_summary": commute.summary,
+            "monthly_rent": _rents().get(f"{s['name']}-{s['lines'][0]}"),
         }
         for commute, s in found
     ]

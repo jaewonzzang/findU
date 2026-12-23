@@ -1,27 +1,32 @@
-# backend/rent.py
+# backend/update_rents.py
 """
 국토교통부 연립다세대 전월세 실거래가로 역 근처 월세 시세를 어림한다.
 
 자료에는 좌표가 없고 법정동까지만 나온다. 그래서 역과 그 주변 네 점이 속한 법정동을 구하고,
 그 동들의 최근 계약을 모은다. 실거래 신고라서 부르는 값이 아니라 실제로 계약한 금액이다.
+
+한 달에 한 번 GitHub Actions가 실행해 rents.json을 고친다. 서버는 그 파일만 읽는다.
 """
 
 import asyncio
-import logging
+import json
 import math
 import os
 import statistics
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from urllib.parse import unquote
 
 import httpx
 
 from http_client import http_client
-from kakao_client import KakaoKeyMissingError, regions_at
+from kakao_client import regions_at
+from transit.table import neighborhoods_near
+from universities import UNIVERSITIES
 
-logger = logging.getLogger("uvicorn.error")
+RENTS_FILE = Path(__file__).with_name("rents.json")
 
 RENT_URL = "https://apis.data.go.kr/1613000/RTMSDataSvcRHRent/getRTMSDataSvcRHRent"
 PAGE_SIZE = 1000
@@ -32,7 +37,7 @@ MIN_DEALS = 10
 AROUND_M = 400
 
 _KST = timezone(timedelta(hours=9))
-_deals: dict[tuple[str, str], list["Deal"]] = {}  # (시군구, 계약월) → 계약. 지난달까지만 받으므로 다시 받지 않는다.
+_deals: dict[tuple[str, str], list["Deal"]] = {}  # (시군구, 계약월) → 계약. 역마다 같은 구를 다시 받지 않게 둔다.
 _dongs: dict[tuple[float, float], set[tuple[str, str]]] = {}
 _limit = asyncio.Semaphore(5)
 
@@ -163,37 +168,21 @@ async def rent_around(lat: float, lng: float) -> dict | None:
     return typical_rent(nearby)
 
 
-async def rents_of(places: list[dict]) -> dict[str, dict]:
-    """동네 id → 월세. 일부를 못 받아도 받은 동네는 돌려주고, 하나도 못 받았을 때만 실패로 본다."""
-    found: dict[str, dict] = {}
-    failure: Exception | None = None
-    # 다섯 곳이 대개 같은 구라서, 차례로 하면 한 번 받은 자료를 다시 쓴다.
-    for place in places:
-        try:
-            rent = await rent_around(place["lat"], place["lng"])
-        except (RentUnavailableError, KakaoKeyMissingError, httpx.HTTPError) as e:
-            failure = e
-            continue
+async def main() -> None:
+    places = {n["id"]: n for u in UNIVERSITIES for n in neighborhoods_near(u["id"])}
+    monthly = {}
+    for id, place in sorted(places.items()):
+        rent = await rent_around(place["lat"], place["lng"])
         if rent:
-            found[place["id"]] = rent
-    if failure and not found:
-        raise failure
-    return found
+            monthly[id] = rent["monthly"]
+    before = json.loads(RENTS_FILE.read_text(encoding="utf-8"))["monthly"]
+    # 자료가 덜 왔을 때 멀쩡한 월세를 지우지 않는다.
+    if len(monthly) < len(before) * 0.8:
+        raise SystemExit(f"월세가 있는 동네가 {len(before)}곳에서 {len(monthly)}곳으로 줄어 저장하지 않음")
+    data = {"months": recent_months(), "monthly": monthly}
+    RENTS_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"{len(places)}곳 중 {len(monthly)}곳 저장")
 
 
-async def keep_rents_ready(places_of_schools) -> None:
-    """서버가 뜨면 뒤에서 미리 받아 둔다. 처음 보는 사람이 몇 초씩 기다리지 않게 한다."""
-    while True:
-        missed = 0
-        for places in await asyncio.to_thread(places_of_schools):
-            try:
-                await rents_of(places)
-            except Exception as e:  # 한 학교가 실패해도 나머지는 받는다
-                missed += 1
-                logger.warning(f"Rent warm-up failed: {type(e).__name__}")
-            await asyncio.sleep(0.2)
-        months = recent_months()
-        for key in [k for k in _deals if k[1] not in months]:
-            del _deals[key]
-        logger.info(f"Rent data ready: {len(_deals)} district-months, {missed} schools missed")
-        await asyncio.sleep(600 if missed else 6 * 3600)
+if __name__ == "__main__":
+    asyncio.run(main())

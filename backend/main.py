@@ -1,18 +1,15 @@
 # backend/main.py
 
-import asyncio
 import logging
 import os
-from contextlib import asynccontextmanager
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.sessions import SessionMiddleware
 
-from models import CommuteRequest, CommuteResponse, Neighborhood, NeighborhoodRent, University
+from models import CommuteRequest, CommuteResponse, Neighborhood, University
 from universities import UNIVERSITIES
 from client_ip import is_allowed_origin_request, proxy_header_state, proxy_secret
 from commute_service import GeocodingUnavailableError, get_commute_results
@@ -21,25 +18,13 @@ from naver_client import AddressNotFoundError
 from rate_limit import autocomplete_rate_limit, commute_rate_limit
 from auth import router as auth_router
 from favorites import router as favorites_router
-from rent import RentUnavailableError, keep_rents_ready, rent_key, rents_of
 from session_secret import IS_CONFIGURED as SESSION_SECRET_CONFIGURED, SESSION_SECRET
 from transit.table import commute_table, neighborhoods_near, station_list
 from usage_limit import SearchLimitError, consume_search
 
 logger = logging.getLogger("uvicorn.error")
 
-
-@asynccontextmanager
-async def lifespan(_: FastAPI):
-    warm_up = None
-    if rent_key():
-        warm_up = asyncio.create_task(keep_rents_ready(lambda: [neighborhoods_near(u["id"]) for u in UNIVERSITIES]))
-    yield
-    if warm_up:
-        warm_up.cancel()
-
-
-app = FastAPI(title="findU Prototype API", lifespan=lifespan)
+app = FastAPI(title="findU Prototype API")
 commute_table()  # 첫 검색이 느리지 않게, 데이터가 깨졌으면 배포가 바로 실패하게
 
 allowed_origins = [
@@ -101,27 +86,6 @@ def get_neighborhoods(university_id: str):
     if university_id not in commute_table():
         raise HTTPException(status_code=404, detail="findU에 없는 대학이에요.")
     return neighborhoods_near(university_id)
-
-
-@app.get(
-    "/api/universities/{university_id}/rents",
-    response_model=list[NeighborhoodRent],
-    dependencies=[Depends(autocomplete_rate_limit)],
-)
-async def get_rents(university_id: str):
-    """동네별 대략적인 월세. 처음 받을 때 몇 초 걸릴 수 있어 동네 목록과 따로 준다."""
-    if university_id not in commute_table():
-        raise HTTPException(status_code=404, detail="findU에 없는 대학이에요.")
-    places = await run_in_threadpool(neighborhoods_near, university_id)
-    try:
-        rents = await rents_of(places)
-    except RentUnavailableError as e:
-        logger.error(f"Rent data unavailable: {e}")
-        raise HTTPException(status_code=503, detail=f"월세 자료를 받지 못했어요. ({e})")
-    except (KakaoKeyMissingError, httpx.HTTPError) as e:
-        logger.error(f"Kakao region lookup failed: {type(e).__name__}")
-        raise HTTPException(status_code=503, detail="역 근처 동을 찾지 못했어요.")
-    return [{"id": id, **rent} for id, rent in rents.items()]
 
 
 @app.get("/api/stations")
@@ -195,7 +159,6 @@ def health(request: Request):
         "naver_keys": bool(os.getenv("NAVER_CLIENT_ID") and os.getenv("NAVER_CLIENT_SECRET")),
         "kakao_key": bool(os.getenv("KAKAO_REST_API_KEY")),
         "favorites_store": bool(os.getenv("SUPABASE_URL") and os.getenv("SUPABASE_SERVICE_ROLE_KEY")),
-        "rent_key": bool(rent_key()),
         "session_secret": SESSION_SECRET_CONFIGURED,
         "direct_access_blocked": bool(proxy_secret()),
         "proxy_header": proxy_header_state(request),

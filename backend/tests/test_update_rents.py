@@ -1,15 +1,12 @@
 import asyncio
+import json
 from datetime import datetime
 
 import httpx
 import pytest
-from fastapi.testclient import TestClient
 
-import rent
-from main import app
-from rent import Deal, RentUnavailableError, parse_deals, recent_months, typical_rent
-
-client = TestClient(app)
+import update_rents
+from update_rents import Deal, RentUnavailableError, parse_deals, recent_months, typical_rent
 
 
 def _xml(items, total=None):
@@ -25,12 +22,12 @@ def _xml(items, total=None):
 
 @pytest.fixture(autouse=True)
 def clean(monkeypatch):
-    rent._deals.clear()
-    rent._dongs.clear()
+    update_rents._deals.clear()
+    update_rents._dongs.clear()
     monkeypatch.setenv("DATA_GO_KR_KEY", "a%2Bb%3D%3D")
     yield
-    rent._deals.clear()
-    rent._dongs.clear()
+    update_rents._deals.clear()
+    update_rents._dongs.clear()
 
 
 def test_parses_amounts_with_commas():
@@ -64,10 +61,18 @@ def test_too_few_deals_give_no_rent():
 
 
 def _fake_http(monkeypatch, handler):
-    monkeypatch.setattr(rent, "http_client", lambda: httpx.AsyncClient(transport=httpx.MockTransport(handler)))
+    monkeypatch.setattr(update_rents, "http_client", lambda: httpx.AsyncClient(transport=httpx.MockTransport(handler)))
 
 
-def test_endpoint_reads_every_page_and_decodes_key(monkeypatch):
+def _answer(monkeypatch, handler):
+    async def regions(lat, lng):
+        return [("11440", "대흥동")]
+
+    _fake_http(monkeypatch, handler)
+    monkeypatch.setattr(update_rents, "regions_at", regions)
+
+
+def test_reads_every_page_once_and_decodes_key(monkeypatch):
     seen = []
 
     def handler(request):
@@ -75,30 +80,24 @@ def test_endpoint_reads_every_page_and_decodes_key(monkeypatch):
         page = int(request.url.params["pageNo"])
         return httpx.Response(200, text=_xml([("대흥동", 20, "1,000", 50 + page)] * 2 + [("먼동", 20, 100, 1)], total=6))
 
-    async def regions(lat, lng):
-        return [("11440", "대흥동")]
+    async def twice():
+        await update_rents.rent_around(37.5, 126.9)
+        return await update_rents.rent_around(37.6, 126.9)
 
-    _fake_http(monkeypatch, handler)
-    monkeypatch.setattr(rent, "regions_at", regions)
-    body = client.get("/api/universities/sogang/rents").json()
+    _answer(monkeypatch, handler)
+    assert asyncio.run(twice()) == {"monthly": 50, "count": 12}
     assert seen[0]["serviceKey"] == "a+b=="
-    assert len(seen) == 6  # 석 달 × 두 쪽. 역 다섯 곳이 같은 구라 한 번만 받는다
-    assert len(body) == 5
-    assert body[0]["monthly"] == 50 and body[0]["count"] == 12
+    assert len(seen) == 6  # 석 달 × 두 쪽. 같은 구는 다시 받지 않는다
 
 
 def test_failure_never_shows_the_key(monkeypatch):
     def handler(request):
         raise httpx.ConnectError(f"failed {request.url}")
 
-    async def regions(lat, lng):
-        return [("11440", "대흥동")]
-
-    _fake_http(monkeypatch, handler)
-    monkeypatch.setattr(rent, "regions_at", regions)
-    res = client.get("/api/universities/sogang/rents")
-    assert res.status_code == 503
-    assert "a%2Bb" not in res.text and "a+b" not in res.text
+    _answer(monkeypatch, handler)
+    with pytest.raises(RentUnavailableError) as failure:
+        asyncio.run(update_rents.rent_around(37.5, 126.9))
+    assert str(failure.value) == "ConnectError"
 
 
 def test_slow_answer_is_asked_again(monkeypatch):
@@ -110,34 +109,24 @@ def test_slow_answer_is_asked_again(monkeypatch):
             raise httpx.ReadTimeout("slow")
         return httpx.Response(200, text=_xml([("대흥동", 20, 1000, 60)] * 10))
 
-    async def regions(lat, lng):
-        return [("11440", "대흥동")]
-
-    _fake_http(monkeypatch, handler)
-    monkeypatch.setattr(rent, "regions_at", regions)
-    assert client.get("/api/universities/sogang/rents").json()[0]["monthly"] == 60
+    _answer(monkeypatch, handler)
+    assert asyncio.run(update_rents.rent_around(37.5, 126.9))["monthly"] == 60
 
 
-def test_one_failed_place_does_not_hide_the_others(monkeypatch):
+@pytest.mark.parametrize("rent, saved", [({"monthly": 60, "count": 20}, True), (None, False)])
+def test_saves_only_when_most_places_have_rent(monkeypatch, tmp_path, rent, saved):
+    file = tmp_path / "rents.json"
+    file.write_text('{"months": [], "monthly": {"a": 1, "b": 2}}')
+
     async def around(lat, lng):
-        if lng == 1:
-            raise RentUnavailableError("ReadTimeout")
-        return {"monthly": 60, "count": 20}
+        return rent
 
-    monkeypatch.setattr(rent, "rent_around", around)
-    places = [{"id": "a", "lat": 0, "lng": 1}, {"id": "b", "lat": 0, "lng": 2}]
-    assert asyncio.run(rent.rents_of(places)) == {"b": {"monthly": 60, "count": 20}}
-    with pytest.raises(RentUnavailableError):
-        asyncio.run(rent.rents_of(places[:1]))
-
-
-def test_server_start_fetches_rents_ahead(monkeypatch):
-    asked = []
-
-    async def fake(places_of_schools):
-        asked.extend(places_of_schools())
-
-    monkeypatch.setattr("main.keep_rents_ready", fake)
-    with TestClient(app) as started:
-        started.get("/api/health")
-    assert len(asked) == 38
+    monkeypatch.setattr(update_rents, "RENTS_FILE", file)
+    monkeypatch.setattr(update_rents, "rent_around", around)
+    if saved:
+        asyncio.run(update_rents.main())
+        assert set(json.loads(file.read_text())["monthly"].values()) == {60}
+    else:
+        with pytest.raises(SystemExit):
+            asyncio.run(update_rents.main())
+        assert json.loads(file.read_text())["monthly"] == {"a": 1, "b": 2}
