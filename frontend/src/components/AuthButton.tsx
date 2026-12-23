@@ -74,7 +74,7 @@ const AuthButton: React.FC<{ onLogin?: (provider: LoginProvider) => void }> = ({
                 {user.profile_image && (
                     <img src={user.profile_image} alt="" className="h-7 w-7 rounded-full object-cover" />
                 )}
-                <span className="font-medium">{user.nickname}</span>
+                <span className="font-medium">{user.nickname || "내 정보"}</span>
             </button>
 
             {open && (

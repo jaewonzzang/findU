@@ -102,7 +102,7 @@ export interface AuthUser {
   profile_image: string;
 }
 
-export type LoginProvider = "kakao" | "google";
+export type LoginProvider = "kakao" | "naver" | "google";
 
 export const loginUrl = (provider: LoginProvider) => `${BASE_URL}/api/auth/${provider}/login`;
 

@@ -47,8 +47,8 @@
 - **왜** — Kakao 장소 검색만 쓰면 "잠실"에 잠실역이 안 나왔고, Naver Geocoding은 "강남역" 같은 장소명을 못 잡는다.
 - **어떻게** — 역은 서버가 준 목록을 브라우저가 자모 단위로 바로 찾고, 주소와 장소는 Kakao 로컬 검색을 백엔드로 프록시해 뒤에 붙인다. 후보에 좌표가 있어 고른 뒤에는 지오코딩을 건너뛴다.
 
-### 로그인 · 즐겨찾기 (Kakao · Google OAuth)
-- **무엇** — 카카오나 구글로 로그인한 뒤 집 주소를 저장하고 관심 대학을 찜한다. 지도에서는 별 핀(저장 주소)과 학사모 마커(관심 대학)로 구분된다.
+### 로그인 · 즐겨찾기 (Kakao · Naver · Google OAuth)
+- **무엇** — 카카오, 네이버, 구글로 로그인한 뒤 집 주소를 저장하고 관심 대학을 찜한다. 지도에서는 별 핀(저장 주소)과 학사모 마커(관심 대학)로 구분된다.
 - **왜** — 매번 주소를 다시 입력하는 번거로움을 없애고, 관심 대학을 모아 본다.
 - **어떻게** — 세션 쿠키 기반 로그인에 `state` 파라미터로 CSRF를 막는다. 저장 데이터는 Supabase에 둔다.
 
@@ -187,7 +187,7 @@ $ pip install -r requirements.txt
 $ uvicorn main:app --reload
 # → http://localhost:8000/api/health · http://localhost:8000/docs (Swagger)
 ```
-환경 변수는 `backend/.env.example` 참고. Naver·Kakao 키가 없으면 주소 검색은 503이고, 좌표를 함께 보낸 요청은 그대로 계산된다. 로그인 설정은 [카카오](./docs/kakao-oauth-setup.md), [구글](./docs/google-oauth-setup.md) 문서 참고.
+환경 변수는 `backend/.env.example` 참고. Naver·Kakao 키가 없으면 주소 검색은 503이고, 좌표를 함께 보낸 요청은 그대로 계산된다. 로그인 설정은 [카카오](./docs/kakao-oauth-setup.md), [네이버](./docs/naver-oauth-setup.md), [구글](./docs/google-oauth-setup.md) 문서 참고.
 
 테스트:
 ```bash

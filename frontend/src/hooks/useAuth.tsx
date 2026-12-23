@@ -7,8 +7,34 @@ interface AuthValue {
   user: AuthUser | null;
   loading: boolean;
   providers: LoginProvider[];
+  lastProvider: LoginProvider | null;
   login: (provider: LoginProvider) => void;
   logout: () => Promise<void>;
+}
+
+const LAST_PROVIDER_KEY = "findu:last-login";
+
+// 카카오 회원 번호는 숫자이고, 나머지는 "google:", "naver:"로 시작한다.
+function providerOf(user: AuthUser): LoginProvider {
+  const [prefix, rest] = String(user.id).split(":");
+  return rest ? (prefix as LoginProvider) : "kakao";
+}
+
+// 저장소를 막아 둔 브라우저에서는 표시만 빠지고 로그인은 그대로 된다.
+function readLastProvider(): LoginProvider | null {
+  try {
+    return localStorage.getItem(LAST_PROVIDER_KEY) as LoginProvider | null;
+  } catch {
+    return null;
+  }
+}
+
+function saveLastProvider(provider: LoginProvider) {
+  try {
+    localStorage.setItem(LAST_PROVIDER_KEY, provider);
+  } catch {
+    // 무시
+  }
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -21,9 +47,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // 목록을 못 받아도 카카오로는 로그인할 수 있게 둔다.
   const [providers, setProviders] = useState<LoginProvider[]>(["kakao"]);
 
+  const [lastProvider, setLastProvider] = useState(readLastProvider);
+
   useEffect(() => {
     fetchMe()
-      .then(setUser)
+      .then((me) => {
+        setUser(me);
+        // 버튼을 누른 때가 아니라 로그인이 끝난 뒤에 적는다. 중간에 취소하면 바뀌지 않는다.
+        if (me) {
+          saveLastProvider(providerOf(me));
+          setLastProvider(providerOf(me));
+        }
+      })
       .catch(() => setUser(null))
       .finally(() => setLoading(false));
     fetchLoginProviders()
@@ -41,7 +76,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, providers, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, providers, lastProvider, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

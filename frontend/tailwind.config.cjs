@@ -14,6 +14,7 @@ module.exports = {
             accent: "#00804A", // 통학 시간 선과 역 표시, 주요 버튼
             error: "#B42318",
             kakao: "#FEE500", // 카카오 로그인 버튼에만
+            naver: "#03C75A", // 네이버 로그인 버튼에만
         },
         fontSize: {
             small: ["13px", "1.5"],
