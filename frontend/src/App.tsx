@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BrowserRouter as Router, Link, Routes, Route, useLocation, useNavigate, useSearchParams, type Location } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate, useSearchParams, type Location } from "react-router-dom";
 import Header from "./components/Header";
 import MinimalSearchBar, { type Origin } from "./components/MinimalSearchBar";
 import MapContainer, { type MapContainerHandle } from "./components/MapContainer";
@@ -147,6 +147,8 @@ const Home = () => {
     const { school } = nearby;
     const schoolOrigin = useMemo<Origin | null>(() => (school ? { label: school.name } : null), [school]);
     const schoolLabel = school ? shortUniversityName(school.id, school.name) : "";
+    // 캠퍼스가 붙은 이름은 "경희대학교 국제캠퍼스에서"로 읽히게 한다.
+    const schoolTitle = school?.name.includes(" ") ? `${school.name}캠퍼스` : school?.name;
 
     const handlePickSchool = (name: string) => {
         setSelectedUniversityId(null);
@@ -276,11 +278,6 @@ const Home = () => {
                                 : `서울·수도권 대학 ${universities.length || 38}곳을 통학 시간순으로 보여줘요.`}
                         </p>
                     )}
-                    {!showResultsPanel && (
-                        <Link to="/privacy" className="mt-3 inline-block text-small text-sub hover:text-ink">
-                            개인정보처리방침
-                        </Link>
-                    )}
                 </div>
 
                 {showResultsPanel && isSchoolMode && (
@@ -288,14 +285,8 @@ const Home = () => {
                         key="school"
                         results={placeResults ?? []}
                         loading={nearby.loading}
-                        title={nearby.loading ? "가까운 동네 찾는 중" : `${schoolLabel}에서 가까운 동네`}
+                        title={nearby.loading ? "가까운 동네 찾는 중" : `${schoolTitle}에서 가까운 동네`}
                         rents={rents}
-                        note={
-                            "지하철역 앞에서 출발한 시간이에요. 버스는 거리로 어림했어요." +
-                            (rents.size > 0
-                                ? " 월세는 최근 빌라 계약의 중간값이에요. 40㎡, 보증금 2천만 원 이하만 봤어요."
-                                : "")
-                        }
                         selectedId={selectedUniversityId}
                         onSelect={handleSelectUniversity}
                         saveAction={null}
@@ -310,7 +301,6 @@ const Home = () => {
                         loading={loading}
                         title={loading ? "통학 시간 계산 중" : `${maxMinutes}분 안에 ${rankedResults.length}곳`}
                         slider={{ minutes: maxMinutes, onChange: setMaxMinutes }}
-                        note="버스 시간표와 일부 급행이 빠진 어림값이에요."
                         selectedId={selectedUniversityId}
                         onSelect={handleSelectUniversity}
                         saveAction={saveAction}

@@ -138,6 +138,13 @@ const AuthButton: React.FC<{ onLogin?: (provider: LoginProvider) => void }> = ({
                     >
                         로그아웃
                     </button>
+                    <Link
+                        to="/privacy"
+                        onClick={() => setOpen(false)}
+                        className="mt-3 inline-block text-small text-sub hover:text-ink"
+                    >
+                        개인정보처리방침
+                    </Link>
                 </div>
             )}
         </div>

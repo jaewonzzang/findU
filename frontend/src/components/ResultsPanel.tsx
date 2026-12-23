@@ -14,7 +14,6 @@ interface ResultsPanelProps {
     title: string;
     slider?: { minutes: number; onChange: (v: number) => void }; // 없으면 시간으로 거르지 않는다
     rents?: Map<string, number>; // 동네 id → 월세(만 원)
-    note: string; // 목록 끝에 붙는 한 줄
     selectedId: string | null;
     onSelect: (id: string) => void;
     saveAction: { label: string; onClick: () => void } | null;
@@ -28,7 +27,6 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
     title,
     slider,
     rents,
-    note,
     selectedId,
     onSelect,
     saveAction,
@@ -228,19 +226,14 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                                 {hiddenCount}곳 더 보기
                             </button>
                         )}
-                        {hiddenCount === 0 && (
-                            <div className="px-5 pb-6 pt-3 md:px-6">
-                                <p className="text-small">{note}</p>
-                                {saveAction && (
-                                    <button
-                                        type="button"
-                                        onClick={saveAction.onClick}
-                                        className="h-11 font-medium text-accent hover:underline"
-                                    >
-                                        {saveAction.label}
-                                    </button>
-                                )}
-                            </div>
+                        {hiddenCount === 0 && saveAction && (
+                            <button
+                                type="button"
+                                onClick={saveAction.onClick}
+                                className="mx-5 mb-4 h-11 font-medium text-accent hover:underline md:mx-6"
+                            >
+                                {saveAction.label}
+                            </button>
                         )}
                     </>
                 )}
