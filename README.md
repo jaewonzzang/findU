@@ -13,7 +13,7 @@
 |  |  |
 |---|---|
 | 🏫 수도권 대학 **38개** 지원 | ⚡ 지하철 시간표를 미리 계산해 외부 길찾기 호출 없이 응답 |
-| 🔐 Kakao OAuth 로그인 | 🚀 Vercel + Railway 배포 |
+| 🔐 Kakao OAuth 로그인 | 🚀 Vercel 배포 |
 | 🧪 GitHub Actions CI + pytest | 👤 1인 기획 · 개발 · 배포 |
 
 **Tech.** FastAPI · React 18 · TypeScript · Supabase · Naver/Kakao API
@@ -26,7 +26,7 @@
 
 **해결.** 집 주소를 한 번 입력하면, 수도권 대학 38곳(분캠 포함)까지의 통학 시간을 계산해 가까운 순으로 정렬한다. 입력한 주소를 Naver Geocoding으로 좌표로 바꾸고, 미리 계산해 둔 "역 → 대학" 시간표에 "집 → 역" 시간을 더해 가장 빠른 역을 고른 뒤, 최대 통학 시간으로 걸러 지도에 마커로 뿌린다.
 
-**결과.** "어느 대학이 통학권인가"를 검색 한 번으로 판단할 수 있고, 로그인하면 집 주소와 관심 대학을 저장해 다음에 클릭 한 번으로 다시 본다. Vercel·Railway에 배포돼 실제로 돌아간다.
+**결과.** "어느 대학이 통학권인가"를 검색 한 번으로 판단할 수 있고, 로그인하면 집 주소와 관심 대학을 저장해 다음에 클릭 한 번으로 다시 본다. Vercel에 배포돼 실제로 돌아간다.
 
 ---
 
@@ -84,7 +84,6 @@
 
 ### Deploy
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=Vercel&logoColor=white)
-![Railway](https://img.shields.io/badge/Railway-0B0D0E?style=for-the-badge&logo=Railway&logoColor=white)
 
 ---
 

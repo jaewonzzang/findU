@@ -7,7 +7,7 @@
    - 서비스 URL: `https://findu.page`
    - Callback URL: `https://findu.page/api/auth/naver/callback`
    - 로컬 Callback URL: `http://localhost:5173/api/auth/naver/callback`
-3. 받은 Client ID와 Client Secret을 Railway 변수 `NAVER_LOGIN_CLIENT_ID`, `NAVER_LOGIN_CLIENT_SECRET`에 넣고 배포한다.
+3. 받은 Client ID와 Client Secret을 Vercel 환경 변수 `NAVER_LOGIN_CLIENT_ID`, `NAVER_LOGIN_CLIENT_SECRET`에 넣고 배포한다.
 4. **검수 요청**을 한다. 승인 전에는 앱을 등록한 계정과 멤버관리에 넣은 테스터만 로그인할 수 있다.
 
 주소는 `FRONTEND_URL`로 만들며, 다르게 써야 하면 `NAVER_LOGIN_REDIRECT_URI`로 정한다. 도메인을 바꾸면 2번 주소도 고친다.

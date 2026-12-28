@@ -7,7 +7,7 @@
 3. **클라이언트 → 클라이언트 만들기 → 웹 애플리케이션**에서 승인된 리디렉션 URI를 넣는다.
    - 배포: `https://findu.page/api/auth/google/callback`
    - 로컬: `http://localhost:5173/api/auth/google/callback`
-4. 받은 ID와 보안 비밀번호를 Railway 변수 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`에 넣고 배포한다.
+4. 받은 ID와 보안 비밀번호를 Vercel 환경 변수 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`에 넣고 배포한다.
 5. **대상 → 앱 게시**를 눌러 프로덕션으로 바꾼다. 브랜딩에 홈페이지 `https://findu.page`과 개인정보처리방침 `https://findu.page/privacy`가 있어야 게시된다.
 
 이름과 사진만 요청한다(`openid profile`). 주소는 `FRONTEND_URL`로 만들며, 다르게 써야 하면 `GOOGLE_REDIRECT_URI`로 정한다. 도메인을 바꾸면 3번 주소도 추가한다.
