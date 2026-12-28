@@ -1,14 +1,28 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { type Place, findSchoolPage, monthsLabel, nearbySchools } from "../utils/pages";
+import {
+    type SchoolPageData,
+    findSchoolPage,
+    monthsLabel,
+    nearbySchools,
+    regionAverage,
+    rentRange,
+} from "../utils/pages";
 
-function rentSummary(places: Place[]): string {
-    const known = places.filter((p) => p.rent);
-    const rents = known.map((p) => p.rent!);
-    const low = Math.min(...rents);
-    if (low === Math.max(...rents)) return `가까운 역 근처 월세는 모두 ${low}만 원 정도예요.`;
-    const cheapest = known.filter((p) => p.rent === low).map((p) => p.name);
-    return `월세가 가장 낮은 곳은 ${cheapest.join(", ")} 근처로, ${low}만 원 정도예요.`;
+function rentSummary(school: SchoolPageData): string {
+    const { places, low, high } = school;
+    if (low === high) return `가까운 동네 월세는 모두 ${low}만 원 정도예요.`;
+    const cheapest = places.filter((p) => p.rent === low).map((p) => p.name);
+    return `가까운 동네 월세는 ${rentRange(school)} 정도이고, 가장 낮은 곳은 ${cheapest.join(", ")} 근처예요.`;
+}
+
+function regionSummary({ average, inSeoul }: SchoolPageData): string {
+    const usual = regionAverage(inSeoul);
+    const gap = average - usual;
+    const compared = Math.abs(gap) < 3 ? "비슷해요" : gap > 0 ? `${gap}만 원 높아요` : `${-gap}만 원 낮아요`;
+    return `평균은 ${average}만 원으로, ${inSeoul ? "서울" : "경기·인천"} 대학가 평균 ${usual}만 원${
+        compared === "비슷해요" ? "과" : "보다"
+    } ${compared}.`;
 }
 
 const SchoolPage: React.FC = () => {
@@ -23,12 +37,16 @@ const SchoolPage: React.FC = () => {
             </div>
         );
     }
-    const { id, name, places } = school;
+    const { id, name, short, places } = school;
+    const walkable = places.filter((p) => p.route === "걸어서").map((p) => p.name);
 
     return (
         <div className="mx-auto max-w-3xl px-5 py-8">
-            <h1 className="text-display font-semibold">{name} 근처 동네별 월세</h1>
-            <p className="mt-3">{rentSummary(places)}</p>
+            <h1 className="text-display font-semibold">{short} 근처 자취방 월세</h1>
+            <p className="mt-3 max-w-xl">
+                {name}에서 {rentSummary(school)} {regionSummary(school)}{" "}
+                {walkable.length > 0 && `학교까지 걸어갈 만한 곳은 ${walkable.join(", ")} 근처예요.`}
+            </p>
 
             <table className="mt-6 w-full border-t border-line text-left">
                 <thead>
@@ -67,12 +85,16 @@ const SchoolPage: React.FC = () => {
                 시세로 봐 주세요.
             </p>
 
-            <h2 className="mt-10 text-title font-semibold">가까운 다른 학교</h2>
+            <Link to="/rents" className="mt-2 inline-flex h-11 items-center text-accent hover:underline">
+                대학가 월세 순위 보기
+            </Link>
+
+            <h2 className="mt-8 text-title font-semibold">가까운 다른 학교</h2>
             <ul className="mt-1">
                 {nearbySchools(id, 4).map((s) => (
                     <li key={s.id}>
                         <Link to={s.path} className="inline-flex h-11 items-center text-accent hover:underline">
-                            {s.name}
+                            {s.short} 자취방 월세
                         </Link>
                     </li>
                 ))}

@@ -11,6 +11,7 @@ import UniversityList from "./pages/UniversityList";
 import UniversityListModal from "./components/UniversityListModal";
 import About from "./pages/About";
 import Privacy from "./pages/Privacy";
+import Rents from "./pages/Rents";
 import SchoolPage from "./pages/SchoolPage";
 import SavedAddresses from "./components/SavedAddresses";
 import ResultsPanel, { TOP_COUNT } from "./components/ResultsPanel";
@@ -374,6 +375,7 @@ const AppContent = () => {
                     <Route path="/" element={<Home />} />
                     <Route path="/universities" element={<UniversityList />} />
                     <Route path="/schools/:school" element={<SchoolPage />} />
+                    <Route path="/rents" element={<Rents />} />
                     <Route path="/about" element={<About />} />
                     <Route path="/privacy" element={<Privacy />} />
                 </Routes>

@@ -42,6 +42,9 @@ const NavMenu: React.FC = () => {
                     <Link to="/universities" state={{ backgroundLocation: location }} onClick={close} className={ITEM}>
                         대학 목록
                     </Link>
+                    <Link to="/rents" onClick={close} className={ITEM}>
+                        대학가 월세 순위
+                    </Link>
                     <Link to="/about" onClick={close} className={ITEM}>
                         findU 소개
                     </Link>
