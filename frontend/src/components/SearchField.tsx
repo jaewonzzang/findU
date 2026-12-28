@@ -175,6 +175,7 @@ const SearchField: React.FC<SearchFieldProps> = ({
 
     return (
         <div
+            data-no-drag={active || floating || undefined}
             className={[
                 "md:relative md:mb-3",
                 active

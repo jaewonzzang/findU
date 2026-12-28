@@ -239,6 +239,8 @@ const Home = () => {
     // 휴대폰에서 학교를 고르면 목록 대신 그 학교를 보여준다. PC는 자리가 넓어 목록에서 강조만 한다.
     const detailId = mobile && !isSchoolMode ? selectedUniversityId : null;
     const showList = showResultsPanel && !detailId;
+    const [expandedId, setExpandedId] = useState<string | null>(null);
+    const detailExpanded = detailId !== null && expandedId === detailId;
     const listed = isSchoolMode ? (placeResults ?? []) : rankedResults;
     const rowCount = loading || nearby.loading ? TOP_COUNT : isSchoolMode || showAll ? listed.length : Math.min(listed.length, TOP_COUNT) + 1;
     const loginChoices = !isSchoolMode && choosingLogin && canOfferLoginToSave;
@@ -268,7 +270,18 @@ const Home = () => {
             <Sheet
                 mode={showList ? "list" : "fit"}
                 listHeight={listHeight}
-                openKey={`${mode}-${isSchoolMode ? school?.id : origin?.label}-${loading || nearby.loading}`}
+                openKey={`${mode}-${isSchoolMode ? school?.id : origin?.label}-${loading || nearby.loading}-${detailId}`}
+                expanded={detailExpanded}
+                onExpand={
+                    detailId
+                        ? detailExpanded
+                            ? undefined
+                            : () => setExpandedId(detailId)
+                        : showList && !isSchoolMode && !loading && !showAll && rankedResults.length > TOP_COUNT
+                          ? () => setShowAll(true)
+                          : undefined
+                }
+                onRest={() => setExpandedId(null)}
                 onDismiss={detailId ? handleClearSelection : undefined}
             >
                 <h1 className="sr-only">집에서 가까운 대학, 대학에서 가까운 동네 찾기</h1>
@@ -380,6 +393,7 @@ const Home = () => {
                         key={detailId}
                         id={detailId}
                         result={results?.find((r) => r.university_id === detailId) ?? null}
+                        expanded={detailExpanded}
                         onClose={handleClearSelection}
                         onShowPlaces={() => {
                             const picked = SCHOOLS.find((s) => s.id === detailId);

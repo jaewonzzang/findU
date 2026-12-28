@@ -51,7 +51,7 @@ const ResultsList: React.FC<ResultsListProps> = ({
     return (
         <section aria-label="통학시간 순위" className="flex min-h-0 flex-1 flex-col md:mt-3">
             <div className="shrink-0 px-5 md:px-6">
-                <h2 data-drag aria-live="polite" className="-mx-5 flex h-11 touch-none items-center px-5 text-large font-bold tracking-[-0.02em] md:mx-0 md:px-0">
+                <h2 aria-live="polite" className="flex h-11 items-center text-large font-bold tracking-[-0.02em]">
                     {title}
                 </h2>
                 {slider && (
@@ -69,7 +69,7 @@ const ResultsList: React.FC<ResultsListProps> = ({
                 )}
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5 md:px-3 md:pb-3">
+            <div data-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5 md:px-3 md:pb-3">
                 {loading ? (
                     <ul aria-hidden className="md:px-3">
                         {[112, 96, 128, 104, 120].map((w) => (

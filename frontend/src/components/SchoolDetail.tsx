@@ -11,13 +11,14 @@ import RoundButton from "./RoundButton";
 interface SchoolDetailProps {
     id: string;
     result: CommuteResult | null;
+    expanded: boolean; // 시트를 위로 끌어 올렸다
     onClose: () => void;
     onShowPlaces: () => void;
     onLogin: (provider: LoginProvider) => void;
 }
 
 // 휴대폰에서 학교를 골랐을 때 시트에 나온다.
-const SchoolDetail: React.FC<SchoolDetailProps> = ({ id, result, onClose, onShowPlaces, onLogin }) => {
+const SchoolDetail: React.FC<SchoolDetailProps> = ({ id, result, expanded, onClose, onShowPlaces, onLogin }) => {
     const { user } = useAuth();
     const { favoriteIds, toggle } = useFavorites();
     const [askLogin, setAskLogin] = useState(false);
@@ -25,13 +26,13 @@ const SchoolDetail: React.FC<SchoolDetailProps> = ({ id, result, onClose, onShow
     if (!school) return null;
 
     const walkable = school.places.filter((p) => p.route === "걸어서");
-    const onFoot = walkable.length > 1;
-    const places = (onFoot ? walkable : school.places).slice(0, 3);
+    const onFoot = walkable.length > 1 && !expanded;
+    const places = expanded ? school.places : (onFoot ? walkable : school.places).slice(0, 3);
     const saved = favoriteIds.has(id);
 
     return (
         <section aria-label="고른 학교" className="enter px-5 pb-6">
-            <div data-drag className="-mx-5 flex touch-none items-center pl-5 pr-3.5">
+            <div className="-mx-5 flex items-center pl-5 pr-3.5">
                 <h2 className="min-w-0 flex-1 text-place font-bold tracking-[-0.02em]">{fullUniversityName(id, school.name)}</h2>
                 <RoundButton
                     icon="heart"
@@ -57,14 +58,14 @@ const SchoolDetail: React.FC<SchoolDetailProps> = ({ id, result, onClose, onShow
             <h3 className="mb-1 mt-6 text-[20px] font-bold tracking-[-0.01em]">{onFoot ? "걸어 다닐 동네 월세" : "가까운 동네 월세"}</h3>
             <ul>
                 {places.map((p) => (
-                    <li key={p.name} className="flex h-14 items-center justify-between gap-3 border-b border-line text-title">
+                    <li key={p.name} className="fade flex h-14 items-center justify-between gap-3 border-b border-line text-title">
                         <span className="min-w-0 truncate">{p.name}</span>
                         <span className="shrink-0 font-semibold tabular-nums">{p.rent ? `${formatRent(p.rent)}만 원` : "계약 적음"}</span>
                     </li>
                 ))}
             </ul>
             <button type="button" onClick={onShowPlaces} className="h-[52px] text-title font-semibold transition-opacity active:opacity-50">
-                더 많은 동네 보기
+                {expanded ? "지도에서 보기" : "더 많은 동네 보기"}
             </button>
         </section>
     );

@@ -41,7 +41,8 @@ const SAME_POINT_EPSILON = 0.0002; // 약 22m
 // 지도는 화면 전체에 깔려 있고 그 위에 시트나 카드가 떠 있다. 가려지지 않는 안쪽만 쓴다.
 function visiblePadding() {
     if (!isMobile()) return { top: 50, right: 60, bottom: 60, left: 360 + 50 };
-    const sheet = Number(document.getElementById("sheet")?.dataset.height ?? 0);
+    // 시트를 다 펼치면 지도가 거의 안 보이니, 반쯤 펼친 때와 같은 자리에 맞춘다.
+    const sheet = Math.min(Number(document.getElementById("sheet")?.dataset.height ?? 0), window.innerHeight * 0.6);
     return { top: 100, right: 36, bottom: sheet + 44, left: 36 };
 }
 

@@ -180,9 +180,3 @@
         scroll-behavior: auto !important;
     }
 }
-
-/* 시트를 끄는 동안 글자가 선택되지 않게 한다 */
-[data-drag] {
-    -webkit-user-select: none;
-    user-select: none;
-}
