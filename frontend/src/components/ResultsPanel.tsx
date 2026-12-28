@@ -204,7 +204,7 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
                                                 </span>
                                                 <span className="flex shrink-0 tabular-nums">
                                                     {rents?.has(r.university_id) && (
-                                                        <span>월세 {rents.get(r.university_id)}만</span>
+                                                        <span>월세 {rents.get(r.university_id)!.toFixed(1)}만</span>
                                                     )}
                                                     <span className="w-14 text-right font-medium">
                                                         {r.duration_minutes}분

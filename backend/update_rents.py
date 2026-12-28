@@ -147,12 +147,13 @@ def typical_rent(deals: list[Deal]) -> dict | None:
     """동네의 대략적인 월세(만 원). 계약이 적으면 몇 건에 휘둘리므로 알려주지 않는다.
 
     보증금이 크면 월세가 작아 그냥 섞으면 싸 보인다. 그래서 보증금이 작은 계약만 본다.
+    유난히 싸거나 비싼 방에 끌려가지 않게 양쪽 4분의 1씩 빼고 평균을 낸다.
     """
-    rents = [d.monthly for d in deals if is_room(d)]
+    rents = sorted(d.monthly for d in deals if is_room(d))
     if len(rents) < MIN_DEALS:
         return None
-    # 만 원 단위까지 맞는 값처럼 보이지 않게 5만 원 단위로 끊는다.
-    return {"monthly": 5 * round(statistics.median(rents) / 5), "count": len(rents)}
+    cut = len(rents) // 4
+    return {"monthly": round(statistics.fmean(rents[cut : len(rents) - cut]), 1), "count": len(rents)}
 
 
 async def rent_in(dongs: set[tuple[str, str]]) -> dict | None:

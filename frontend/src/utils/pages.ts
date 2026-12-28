@@ -39,7 +39,10 @@ const NICKNAMES: Record<string, string> = { konkuk: "건대", ewha: "이대", ho
 
 const PLACES = data.schools as Record<string, Place[]>;
 
-const mean = (values: number[]) => Math.round(values.reduce((a, b) => a + b, 0) / values.length);
+const mean = (values: number[]) => Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 10) / 10;
+
+// 53.7, 60.0처럼 늘 소수점 첫째 자리까지 적는다.
+export const formatRent = (rent: number) => rent.toFixed(1);
 
 export const schoolPath = (id: string) => `/schools/${id.replace(/_/g, "-")}`;
 
@@ -69,7 +72,7 @@ export const rankSchools = (inSeoul: boolean) =>
 export const regionAverage = (inSeoul: boolean) => mean(rankSchools(inSeoul).map((s) => s.average));
 
 export const rentRange = ({ low, high }: SchoolPageData) =>
-    low === high ? `${low}만 원` : `${low}~${high}만 원`;
+    low === high ? `${formatRent(low)}만 원` : `${formatRent(low)}~${formatRent(high)}만 원`;
 
 // ["202609", "202610", "202611"] → "2026년 9월부터 11월까지"
 export function monthsLabel(): string {
@@ -105,11 +108,11 @@ const HOME: PageMeta = {
 function schoolMeta(school: SchoolPageData): PageMeta {
     const { id, path, name, short, places } = school;
     const nickname = NICKNAMES[id] ? `(${NICKNAMES[id]})` : "";
-    const rents = places.filter((p) => p.rent).slice(0, 3);
+    const rents = places.flatMap((p) => (p.rent ? [`${p.name} ${formatRent(p.rent)}만 원`] : [])).slice(0, 3);
     return {
         path,
         title: `${short}${nickname} 자취방 월세 시세, 근처 동네 비교 | findU`,
-        description: `${name} 근처 원룸·오피스텔 월세는 ${rents.map((p) => `${p.name} ${p.rent}만 원`).join(", ")} 정도예요. 실거래가로 본 동네별 월세와 학교까지 걸리는 시간을 비교해 보세요.`,
+        description: `${name} 근처 원룸·오피스텔 월세는 ${rents.join(", ")} 정도예요. 실거래가로 본 동네별 월세와 학교까지 걸리는 시간을 비교해 보세요.`,
     };
 }
 
@@ -119,7 +122,7 @@ export const PAGE_METAS: PageMeta[] = [
     {
         path: "/rents",
         title: "서울 대학가 월세 순위와 평균, 대학 38곳 비교 | findU",
-        description: `서울 대학가 자취방 월세는 평균 ${regionAverage(true)}만 원 정도예요. 가장 비싼 곳은 ${rankSchools(true)[0].short} 근처예요. 실거래가로 본 대학별 월세를 비교해 보세요.`,
+        description: `서울 대학가 자취방 월세는 평균 ${formatRent(regionAverage(true))}만 원 정도예요. 가장 비싼 곳은 ${rankSchools(true)[0].short} 근처예요. 실거래가로 본 대학별 월세를 비교해 보세요.`,
     },
     {
         path: "/universities",

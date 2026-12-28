@@ -237,7 +237,7 @@ def station_list() -> list[dict]:
 
 
 @lru_cache(maxsize=1)
-def _rents() -> dict[str, int]:
+def _rents() -> dict[str, float]:
     """역 id → 대략적인 월세(만 원). update_rents.py가 한 달에 한 번 고친다."""
     return json.loads(Path(__file__).parent.with_name("rents.json").read_text(encoding="utf-8"))["monthly"]
 
