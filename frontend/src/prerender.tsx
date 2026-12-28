@@ -7,6 +7,7 @@ import { AuthProvider } from "./hooks/useAuth";
 import { FavoritesProvider } from "./hooks/useFavorites";
 import About from "./pages/About";
 import Privacy from "./pages/Privacy";
+import Rents from "./pages/Rents";
 import SchoolPage from "./pages/SchoolPage";
 import UniversityList from "./pages/UniversityList";
 import { PAGE_METAS, SCHOOL_PAGES, SITE } from "./utils/pages";
@@ -14,6 +15,7 @@ import { PAGE_METAS, SCHOOL_PAGES, SITE } from "./utils/pages";
 export { PAGE_METAS, SITE };
 
 const PAGES: Record<string, ReactNode> = {
+    "/rents": <Rents />,
     "/universities": <UniversityList />,
     "/about": <About />,
     "/privacy": <Privacy />,
@@ -25,10 +27,11 @@ export function render(path: string): string {
         return renderToStaticMarkup(
             <noscript>
                 <h1>집에서 가까운 대학, 대학에서 가까운 동네 찾기</h1>
+                <a href="/rents">서울 대학가 월세 순위</a>
                 <ul>
                     {SCHOOL_PAGES.map((s) => (
                         <li key={s.id}>
-                            <a href={s.path}>{s.name} 근처 동네별 월세</a>
+                            <a href={s.path}>{s.short} 자취방 월세</a>
                         </li>
                     ))}
                 </ul>

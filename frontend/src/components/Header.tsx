@@ -14,9 +14,12 @@ const Header: React.FC = () => {
                 <Link to="/" className="text-title font-semibold">
                     findU
                 </Link>
-                <nav className="relative flex items-center gap-5 text-small">
+                <nav className="relative flex items-center gap-3 whitespace-nowrap text-small sm:gap-5">
                     <Link to="/universities" className={linkClass("/universities")}>
                         대학 목록
+                    </Link>
+                    <Link to="/rents" className={linkClass("/rents")}>
+                        월세 순위
                     </Link>
                     <Link to="/about" className={linkClass("/about")}>
                         소개
