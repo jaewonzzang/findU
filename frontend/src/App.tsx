@@ -15,7 +15,7 @@ import Rents from "./pages/Rents";
 import SchoolPage from "./pages/SchoolPage";
 import SavedAddresses from "./components/SavedAddresses";
 import ResultsPanel, { TOP_COUNT } from "./components/ResultsPanel";
-import { fetchUniversities, type Coords } from "./api";
+import type { Coords } from "./api";
 import { useSearch } from "./hooks/useSearch";
 import { useNeighborhoods } from "./hooks/useNeighborhoods";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
@@ -35,7 +35,6 @@ const MODES: [Mode, string][] = [
 const Home = () => {
     const [mode, setMode] = useState<Mode>("home");
     const nearby = useNeighborhoods();
-    const [universities, setUniversities] = useState<University[]>([]);
     const [maxMinutes, setMaxMinutes] = useState<number>(60);
     const { search, reset, results, homeLocation, loading, error, needsLogin } = useSearch();
     const { user, loading: authLoading, providers, login } = useAuth();
@@ -71,10 +70,6 @@ const Home = () => {
         setMode("school");
         nearby.pick(picked.name);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
-    useEffect(() => {
-        fetchUniversities().then(setUniversities).catch(() => {});
     }, []);
 
     const handleReset = () => {
@@ -293,7 +288,7 @@ const Home = () => {
                         <p className="mt-4 hidden text-sub md:block">
                             {isSchoolMode
                                 ? "학교 다니기 가까운 역 5곳을 보여줘요."
-                                : `서울·수도권 대학 ${universities.length || 38}곳을 통학 시간순으로 보여줘요.`}
+                                : `서울·수도권 대학 ${SCHOOLS.length}곳을 통학 시간순으로 보여줘요.`}
                         </p>
                     )}
                 </div>
@@ -334,7 +329,7 @@ const Home = () => {
                     ref={mapRef}
                     homeLocation={isSchoolMode ? school : homeLocation}
                     homeLabel={isSchoolMode ? schoolLabel : undefined}
-                    universities={isSchoolMode && placeResults ? places : universities}
+                    universities={isSchoolMode && placeResults ? places : SCHOOLS}
                     commuteResults={isSchoolMode ? placeResults : results}
                     selectedUniversityId={selectedUniversityId}
                     onSelectUniversity={isSchoolMode && !placeResults ? handlePickPin : handleSelectUniversity}

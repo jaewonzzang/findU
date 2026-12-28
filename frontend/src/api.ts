@@ -1,17 +1,9 @@
 // frontend/src/api.ts
 
-import { CommuteResponse, University, TransportMode } from "./types/university";
+import { CommuteResponse, TransportMode } from "./types/university";
 
 // 미설정 시 상대 경로 → 같은 도메인(Vercel rewrite 프록시)으로 요청
 const BASE_URL = import.meta.env.VITE_API_URL ?? "";
-
-export async function fetchUniversities(): Promise<University[]> {
-  const res = await fetch(`${BASE_URL}/api/universities`);
-  if (!res.ok) {
-    throw new Error("Failed to load universities");
-  }
-  return res.json();
-}
 
 // 비로그인 하루 검색 횟수를 다 썼을 때
 export class LoginRequiredError extends Error {}
