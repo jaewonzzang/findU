@@ -1,7 +1,9 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { UNIVERSITIES } from "../data/universities";
 import { useAuth } from "../hooks/useAuth";
 import { useFavorites } from "../hooks/useFavorites";
+import { schoolPath } from "../utils/pages";
 
 const UniversityList: React.FC = () => {
     const { user } = useAuth();
@@ -18,7 +20,9 @@ const UniversityList: React.FC = () => {
                         <li key={uni.id} className="flex items-center justify-between gap-4 border-b border-line py-3">
                             <div className="min-w-0">
                                 <h2>
-                                    <span className="font-medium">{uni.name}</span>
+                                    <Link to={schoolPath(uni.id)} className="font-medium hover:underline">
+                                        {uni.name}
+                                    </Link>
                                     {uni.campus !== "본교" && (
                                         <span className="ml-1.5 text-small text-sub">
                                             {uni.campus.replace("캠퍼스", "")}

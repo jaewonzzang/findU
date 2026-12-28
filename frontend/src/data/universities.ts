@@ -31,10 +31,10 @@ export const UNIVERSITIES = [
     { id: "inha", name: "인하대학교", campus: "본교", address: "인천광역시 미추홀구 인하로 100", latitude: 37.4494, longitude: 126.6534 },
     { id: "chungang_seoul", name: "중앙대학교", campus: "서울캠퍼스", address: "서울특별시 동작구 흑석로 84", latitude: 37.5051, longitude: 126.9571 },
     { id: "chungang_davinci", name: "중앙대학교", campus: "다빈치캠퍼스", address: "경기도 안성시 대덕면 서동대로 4726", latitude: 37.0004, longitude: 127.2287 },
-    { id: "hufs_seoul", name: "한국외국어대학교", campus: "서울캠퍼스", address: "서울특별시 동대문구 이문로 107", latitude: 37.5648, longitude: 126.9394 },
+    { id: "hufs_seoul", name: "한국외국어대학교", campus: "서울캠퍼스", address: "서울특별시 동대문구 이문로 107", latitude: 37.5973, longitude: 127.0583 },
     { id: "hufs_global", name: "한국외국어대학교", campus: "글로벌캠퍼스", address: "경기도 용인시 처인구 모현읍 외대로 81", latitude: 37.3363, longitude: 127.2656 },
     { id: "hansung", name: "한성대학교", campus: "서울캠퍼스", address: "서울특별시 성북구 삼선교로16길 116", latitude: 37.5824, longitude: 127.0104 },
-    { id: "hanyang_seoul", name: "한양대학교", campus: "서울캠퍼스", address: "서울특별시 성동구 왕십리로 222", latitude: 37.5538, longitude: 127.0400 },
+    { id: "hanyang_seoul", name: "한양대학교", campus: "서울캠퍼스", address: "서울특별시 성동구 왕십리로 222", latitude: 37.5576, longitude: 127.0467 },
     { id: "hanyang_erica", name: "한양대학교", campus: "ERICA캠퍼스", address: "경기도 안산시 상록구 한양대학로 55", latitude: 37.2954, longitude: 126.8353 },
     { id: "hongik", name: "홍익대학교", campus: "서울캠퍼스", address: "서울특별시 마포구 와우산로 94", latitude: 37.5515, longitude: 126.9250 },
 ];

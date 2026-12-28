@@ -11,6 +11,7 @@ import UniversityList from "./pages/UniversityList";
 import UniversityListModal from "./components/UniversityListModal";
 import About from "./pages/About";
 import Privacy from "./pages/Privacy";
+import SchoolPage from "./pages/SchoolPage";
 import SavedAddresses from "./components/SavedAddresses";
 import ResultsPanel, { TOP_COUNT } from "./components/ResultsPanel";
 import { fetchUniversities, type Coords } from "./api";
@@ -18,6 +19,7 @@ import { useSearch } from "./hooks/useSearch";
 import { useNeighborhoods } from "./hooks/useNeighborhoods";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { FavoritesProvider, useFavorites } from "./hooks/useFavorites";
+import { pageTitle } from "./utils/pages";
 import { SCHOOLS, matchSchools } from "./utils/schools";
 import { shortUniversityName } from "./utils/universityName";
 import type { CommuteResult, University } from "./types/university";
@@ -56,6 +58,17 @@ const Home = () => {
         setSearchParams(searchParams, { replace: true });
         const timer = setTimeout(() => setLoginFailed(false), 4000);
         return () => clearTimeout(timer);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    // 학교 페이지의 "지도에서 보기"로 왔으면 그 학교를 바로 보여준다.
+    useEffect(() => {
+        const picked = SCHOOLS.find((s) => s.id === searchParams.get("school"));
+        if (!picked) return;
+        searchParams.delete("school");
+        setSearchParams(searchParams, { replace: true });
+        setMode("school");
+        nearby.pick(picked.name);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -349,6 +362,10 @@ const AppContent = () => {
     const backgroundLocation = state?.backgroundLocation;
     const { user } = useAuth();
 
+    useEffect(() => {
+        document.title = pageTitle(location.pathname);
+    }, [location.pathname]);
+
     return (
         <FavoritesProvider enabled={!!user}>
             <div className="min-h-screen">
@@ -356,6 +373,7 @@ const AppContent = () => {
                 <Routes location={backgroundLocation || location}>
                     <Route path="/" element={<Home />} />
                     <Route path="/universities" element={<UniversityList />} />
+                    <Route path="/schools/:school" element={<SchoolPage />} />
                     <Route path="/about" element={<About />} />
                     <Route path="/privacy" element={<Privacy />} />
                 </Routes>

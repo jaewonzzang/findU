@@ -21,11 +21,11 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements*.txt
       - run: pip install -r backend/requirements.txt
-      - run: python update_rents.py
+      - run: python update_rents.py && python school_pages.py
         working-directory: backend
       - run: |
-          git diff --quiet backend/rents.json && exit 0
+          git diff --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: 월세 갱신" backend/rents.json
+          git commit -am "chore: 월세 갱신"
           git push
