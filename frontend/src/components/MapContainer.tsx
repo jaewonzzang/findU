@@ -398,13 +398,25 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
 
     if (loadError) {
         return (
-            <div className="flex h-full w-full items-center justify-center bg-fill px-6 text-center text-small text-sub">
-                지도를 불러오지 못했습니다. ({loadError})
+            <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-fill px-6 text-center">
+                <p>지도를 불러오지 못했어요. ({loadError})</p>
+                <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="h-11 rounded-lg border border-line bg-white px-4 font-semibold"
+                >
+                    다시 시도
+                </button>
             </div>
         );
     }
 
-    return <div ref={mapElement} className="w-full h-full" />;
+    return (
+        <div className="relative h-full w-full bg-fill">
+            {!mapReady && <p className="absolute inset-0 flex items-center justify-center">지도 불러오는 중</p>}
+            <div ref={mapElement} className="h-full w-full" />
+        </div>
+    );
 });
 
 export default MapContainer;
