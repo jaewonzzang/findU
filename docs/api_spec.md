@@ -66,13 +66,13 @@ Base URL (로컬): `http://localhost:8000`
 ### `GET /api/autocomplete?query=`
 Kakao 로컬 주소·장소 검색 프록시. 주소를 앞에 둔다. 2글자 미만이면 빈 배열. IP당 분당 60회.
 
-## 인증 (Kakao · Google OAuth)
+## 인증 (Kakao · Naver · Google OAuth)
 
 | 메서드 | 경로 | 설명 |
 |---|---|---|
-| GET | `/api/auth/providers` | 쓸 수 있는 로그인 방법. `["kakao", "google"]` |
-| GET | `/api/auth/{kakao,google}/login` | 동의 페이지로 리다이렉트 (`state`로 CSRF 방어) |
-| GET | `/api/auth/{kakao,google}/callback` | 콜백. 성공 시 세션 쿠키 발급, 실패 시 `/?login=failed` |
+| GET | `/api/auth/providers` | 쓸 수 있는 로그인 방법. `["kakao", "naver", "google"]` |
+| GET | `/api/auth/{kakao,naver,google}/login` | 동의 페이지로 리다이렉트 (`state`로 CSRF 방어) |
+| GET | `/api/auth/{kakao,naver,google}/callback` | 콜백. 성공 시 세션 쿠키 발급, 실패 시 `/?login=failed` |
 | GET | `/api/auth/me` | 현재 사용자. 로그아웃 상태면 `401` |
 | POST | `/api/auth/logout` | 세션 쿠키 삭제 |
 

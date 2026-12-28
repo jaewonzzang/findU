@@ -5,6 +5,7 @@ import MinimalSearchBar, { type Origin } from "./components/MinimalSearchBar";
 import MapContainer, { type MapContainerHandle } from "./components/MapContainer";
 import AuthButton from "./components/AuthButton";
 import LoginButtons from "./components/LoginButtons";
+import NavMenu from "./components/NavMenu";
 import type { LoginProvider } from "./api";
 import UniversityList from "./pages/UniversityList";
 import UniversityListModal from "./components/UniversityListModal";
@@ -223,7 +224,10 @@ const Home = () => {
                         <button type="button" onClick={handleReset} className="text-title font-semibold" aria-label="findU 처음으로">
                             findU
                         </button>
-                        <AuthButton onLogin={origin ? handleLoginAndReturn : undefined} />
+                        <div className="relative flex items-center gap-4">
+                            <AuthButton onLogin={origin ? handleLoginAndReturn : undefined} />
+                            <NavMenu />
+                        </div>
                     </div>
                     <h1 className="sr-only">집에서 가까운 대학, 대학에서 가까운 동네 찾기</h1>
                     <div role="group" aria-label="찾는 방법" className="mb-3 flex gap-5 md:mb-4">

@@ -29,7 +29,7 @@ def current_user_id(request: Request) -> str:
     user = request.session.get("user")
     if not user:
         raise HTTPException(status_code=401, detail="로그인이 풀렸어요. 다시 로그인해 주세요.")
-    return str(user["id"])  # 카카오는 숫자, 구글은 "google:숫자"
+    return str(user["id"])  # 카카오는 숫자, 구글과 네이버는 "google:", "naver:"로 시작
 
 
 async def _sb(method: str, table: str, params: dict, json: dict | list | None = None) -> list:

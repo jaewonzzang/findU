@@ -1,11 +1,12 @@
 // frontend/src/components/AuthButton.tsx
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { UNIVERSITIES } from "../data/universities";
 import { LoginProvider } from "../api";
 import LoginButtons from "./LoginButtons";
 import { useAuth } from "../hooks/useAuth";
+import { useDismiss } from "../hooks/useDismiss";
 import { useFavorites } from "../hooks/useFavorites";
 import { fullUniversityName } from "../utils/universityName";
 
@@ -17,29 +18,17 @@ const AuthButton: React.FC<{ onLogin?: (provider: LoginProvider) => void }> = ({
     const containerRef = useRef<HTMLDivElement>(null);
     const location = useLocation();
 
-    useEffect(() => {
-        if (!open) return;
-        const onPointerDown = (e: MouseEvent) => {
-            if (!containerRef.current?.contains(e.target as Node)) setOpen(false);
-        };
-        const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") setOpen(false);
-        };
-        document.addEventListener("mousedown", onPointerDown);
-        document.addEventListener("keydown", onKeyDown);
-        return () => {
-            document.removeEventListener("mousedown", onPointerDown);
-            document.removeEventListener("keydown", onKeyDown);
-        };
-    }, [open]);
+    const close = useCallback(() => setOpen(false), []);
+    useDismiss(open, containerRef, close);
 
     if (loading) return null;
 
+    // 부모(relative)의 오른쪽 끝에 맞춘다. 옆에 메뉴 버튼이 있어도 좁은 화면에서 잘리지 않게.
     const menu = "absolute right-0 top-full z-40 mt-1 w-72 rounded-lg border border-line bg-white p-4 shadow-lg";
 
     if (!user) {
         return (
-            <div ref={containerRef} className="relative">
+            <div ref={containerRef}>
                 <button
                     type="button"
                     onClick={() => setOpen((o) => !o)}
@@ -64,7 +53,7 @@ const AuthButton: React.FC<{ onLogin?: (provider: LoginProvider) => void }> = ({
     const favorites = UNIVERSITIES.filter((u) => favoriteIds.has(u.id));
 
     return (
-        <div ref={containerRef} className="relative">
+        <div ref={containerRef}>
             <button
                 type="button"
                 onClick={() => setOpen((o) => !o)}
@@ -74,7 +63,7 @@ const AuthButton: React.FC<{ onLogin?: (provider: LoginProvider) => void }> = ({
                 {user.profile_image && (
                     <img src={user.profile_image} alt="" className="h-7 w-7 rounded-full object-cover" />
                 )}
-                <span className="font-medium">{user.nickname}</span>
+                <span className="font-medium">{user.nickname || "내 정보"}</span>
             </button>
 
             {open && (
@@ -138,13 +127,6 @@ const AuthButton: React.FC<{ onLogin?: (provider: LoginProvider) => void }> = ({
                     >
                         로그아웃
                     </button>
-                    <Link
-                        to="/privacy"
-                        onClick={() => setOpen(false)}
-                        className="mt-3 inline-block text-small text-sub hover:text-ink"
-                    >
-                        개인정보처리방침
-                    </Link>
                 </div>
             )}
         </div>
