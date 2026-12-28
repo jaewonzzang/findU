@@ -8,7 +8,7 @@
 
 ![주요 화면](docs/demo.gif)
 
-**▶ Live Demo — https://find-u-iota.vercel.app/** (로그인 없이 바로 검색 가능)
+**▶ Live Demo — https://findu.page/** (로그인 없이 바로 검색 가능)
 
 |  |  |
 |---|---|
