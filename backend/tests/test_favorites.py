@@ -102,3 +102,15 @@ def test_address_rejects_bad_input(logged_in, sb_recorder):
     assert client.post("/api/me/addresses", json={"address": "가" * 201}).status_code == 422
     assert client.post("/api/me/addresses", json={"address": "집", "lat": 999, "lng": 127}).status_code == 422
     assert calls == []
+
+
+def test_delete_all_addresses_only_touches_own(logged_in, sb_recorder):
+    calls, _ = sb_recorder
+    assert client.delete("/api/me/addresses").status_code == 200
+    assert calls == [
+        {"method": "DELETE", "table": "saved_addresses", "params": {"kakao_user_id": f"eq.{USER_ID}"}, "json": None}
+    ]
+
+
+def test_delete_all_addresses_requires_login():
+    assert client.delete("/api/me/addresses").status_code == 401

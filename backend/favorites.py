@@ -85,6 +85,12 @@ async def save_address(body: SavedAddressIn, user_id: str = Depends(current_user
     return rows[0] if rows else {}
 
 
+@router.delete("/addresses")
+async def delete_all_addresses(user_id: str = Depends(current_user_id)):
+    await _sb("DELETE", "saved_addresses", {"kakao_user_id": f"eq.{user_id}"})
+    return {"ok": True}
+
+
 @router.delete("/addresses/{address_id}")
 async def delete_address(address_id: int, user_id: str = Depends(current_user_id)):
     await _sb(

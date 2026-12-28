@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import {
     SavedAddress,
+    deleteAllSavedAddresses,
     deleteSavedAddress,
     fetchFavoriteUniversityIds,
     fetchSavedAddresses,
@@ -32,7 +33,13 @@ function useSavedAddresses(enabled: boolean) {
         await deleteSavedAddress(id).catch(() => setAddresses(before));
     };
 
-    return { addresses, save, remove };
+    const removeAll = async () => {
+        const before = addresses;
+        setAddresses([]);
+        await deleteAllSavedAddresses().catch(() => setAddresses(before));
+    };
+
+    return { addresses, save, remove, removeAll };
 }
 
 function useFavoriteUniversities(enabled: boolean) {

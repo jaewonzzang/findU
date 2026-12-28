@@ -164,6 +164,11 @@ export async function deleteSavedAddress(id: number): Promise<void> {
   await jsonOrThrow(res);
 }
 
+export async function deleteAllSavedAddresses(): Promise<void> {
+  const res = await fetch(`${BASE_URL}/api/me/addresses`, { method: "DELETE", credentials: "include" });
+  await jsonOrThrow(res);
+}
+
 export async function fetchFavoriteUniversityIds(): Promise<string[]> {
   const res = await fetch(`${BASE_URL}/api/me/universities`, { credentials: "include" });
   return jsonOrThrow(res);

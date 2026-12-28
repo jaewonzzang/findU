@@ -39,7 +39,7 @@ const Home = () => {
     const { search, reset, results, homeLocation, loading, error, needsLogin } = useSearch();
     const { user, loading: authLoading, providers, login } = useAuth();
     const [choosingLogin, setChoosingLogin] = useState(false); // "로그인하고 저장"을 눌러 방법을 고르는 중
-    const { addresses, save, favoriteIds } = useFavorites();
+    const { addresses, save, remove, removeAll, favoriteIds } = useFavorites();
     const [origin, setOrigin] = useState<Origin | null>(null);
     const [actionError, setActionError] = useState<string | null>(null);
     // 리스트와 지도가 공유하는 선택 대학. 한쪽에서 고르면 다른 쪽도 강조된다.
@@ -283,7 +283,9 @@ const Home = () => {
                             <LoginButtons onLogin={handleLoginAndReturn} />
                         </div>
                     )}
-                    {!isSchoolMode && <SavedAddresses addresses={addresses} onSelect={handleSearch} />}
+                    {!isSchoolMode && (
+                        <SavedAddresses addresses={addresses} onSelect={handleSearch} onRemove={remove} onRemoveAll={removeAll} />
+                    )}
                     {!showResultsPanel && (
                         <p className="mt-4 hidden text-sub md:block">
                             {isSchoolMode
