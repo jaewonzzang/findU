@@ -51,12 +51,9 @@ const LoginButtons: React.FC<{ onLogin: (provider: LoginProvider) => void }> = (
                     </button>
                 );
             })}
-            <p className="text-small">
-                로그인 상태를 기억하려고 쿠키를 2주 동안 써요.{" "}
-                <Link to="/privacy" className="underline">
-                    개인정보처리방침
-                </Link>
-            </p>
+            <Link to="/privacy" className="inline-block text-small underline">
+                개인정보처리방침
+            </Link>
         </div>
     );
 };
