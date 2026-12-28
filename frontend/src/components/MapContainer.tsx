@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { SavedAddress } from "../api";
 import { CommuteResult, University } from "../types/university";
-import { loadNaverMaps } from "../utils/naverMaps";
+import { isMapImageBlocked, loadNaverMaps } from "../utils/naverMaps";
 import { CameraView, flyTo, viewOfPoints } from "../utils/mapCamera";
 import { fullUniversityName, shortUniversityName } from "../utils/universityName";
 
@@ -89,6 +89,7 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
     const pinnedIdRef = useRef<string | null>(null);
     const listenersRef = useRef<any[]>([]);
     const [mapReady, setMapReady] = useState(false);
+    const [imageBlocked, setImageBlocked] = useState(false);
     // 지도 init effect는 한 번만 돌기 때문에 최신 콜백을 ref로 넘겨준다.
     const onMapClickRef = useRef(onMapClick);
     onMapClickRef.current = onMapClick;
@@ -150,6 +151,9 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
                     onMapClickRef.current?.();
                 });
                 setMapReady(true);
+                isMapImageBlocked().then((blocked) => {
+                    if (!cancelled) setImageBlocked(blocked);
+                });
             })
             .catch((err: Error) => {
                 if (!cancelled) setLoadError(err.message);
@@ -415,6 +419,12 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
         <div className="relative h-full w-full bg-fill">
             {!mapReady && <p className="absolute inset-0 flex items-center justify-center">지도 불러오는 중</p>}
             <div ref={mapElement} className="h-full w-full" />
+            {imageBlocked && (
+                <p role="status" className="absolute inset-x-4 top-4 z-10 rounded-lg border border-line bg-white px-4 py-3">
+                    브라우저가 배경 지도를 막고 있어요.
+                    <br />이 사이트만 추적 방지를 끄고 새로고침해 주세요.
+                </p>
+            )}
         </div>
     );
 });

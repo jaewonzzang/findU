@@ -45,3 +45,14 @@ export function loadNaverMaps(): Promise<void> {
 
     return loadPromise;
 }
+
+// 네이버 지도의 배경 그림은 pstatic.net에서 온다. 이 주소가 광고 차단 목록(Disconnect)에 있어서
+// 파이어폭스 같은 브라우저는 지도 틀과 점만 남기고 배경을 막는다. 작은 그림 하나를 받아 보고 알아낸다.
+export function isMapImageBlocked(): Promise<boolean> {
+    return new Promise((resolve) => {
+        const image = new Image();
+        image.onload = () => resolve(false);
+        image.onerror = () => resolve(true);
+        image.src = "https://ssl.pstatic.net/static/maps/mantle/1x/new-naver-logo-normal.png";
+    });
+}
