@@ -43,7 +43,7 @@ const LoginButtons: React.FC<{ onLogin: (provider: LoginProvider) => void }> = (
                         key={provider}
                         type="button"
                         onClick={() => onLogin(provider)}
-                        className={`flex h-11 w-full items-center gap-2 rounded-lg border px-4 text-small font-medium ${style}`}
+                        className={`flex h-11 w-full items-center gap-2 rounded-xl border px-4 text-small font-medium ${style}`}
                     >
                         <span className="flex w-[18px] justify-center">{logo}</span>
                         {label}

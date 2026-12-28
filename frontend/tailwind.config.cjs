@@ -11,7 +11,7 @@ module.exports = {
             sub: "#565B63", // 보조 글씨. 이보다 연한 글씨는 없다 (흰 배경 대비 6.9:1)
             line: "#DFE2E6", // 구분선, 테두리
             fill: "#F3F4F5", // 눌림, 선택 배경
-            accent: "#00804A", // 통학 시간 선과 역 표시, 주요 버튼
+            accent: "#00804A", // 지금 고른 학교에만 쓴다
             error: "#B42318",
             kakao: "#FEE500", // 카카오 로그인 버튼에만
             naver: "#03C75A", // 네이버 로그인 버튼에만
@@ -21,6 +21,8 @@ module.exports = {
             body: ["15px", "1.5"],
             title: ["17px", "1.4"],
             display: ["22px", "1.3"],
+            large: ["24px", "1.3"], // 시트 제목
+            place: ["28px", "1.25"], // 시트에 뜬 학교 이름
         },
         extend: {
             fontFamily: {

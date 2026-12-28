@@ -1,8 +1,9 @@
 import React, { useCallback, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useDismiss } from "../hooks/useDismiss";
+import RoundButton from "./RoundButton";
 
-const ITEM = "block px-4 py-[11px] hover:bg-fill";
+const ITEM = "block rounded-xl px-3.5 py-[11px] hover:bg-fill active:bg-fill";
 
 const NavMenu: React.FC = () => {
     const [open, setOpen] = useState(false);
@@ -13,30 +14,11 @@ const NavMenu: React.FC = () => {
 
     return (
         <div ref={containerRef} className="relative">
-            <button
-                type="button"
-                onClick={() => setOpen((o) => !o)}
-                aria-expanded={open}
-                aria-label="메뉴"
-                className="-mr-3 flex h-11 w-11 items-center justify-center"
-            >
-                <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    aria-hidden
-                >
-                    <path d="M3 6h14M3 10h14M3 14h14" />
-                </svg>
-            </button>
+            <RoundButton icon="menu" label="메뉴" onClick={() => setOpen((o) => !o)} aria-expanded={open} />
             {open && (
                 <nav
                     aria-label="메뉴"
-                    className="absolute right-0 top-full z-40 mt-1 w-44 rounded-lg border border-line bg-white py-1.5 shadow-lg"
+                    className="menu-in absolute bottom-full right-0 z-40 mb-2 w-48 origin-bottom-right rounded-2xl bg-white p-1.5 shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_12px_32px_rgba(0,0,0,0.16)] md:bottom-auto md:top-full md:mb-0 md:mt-1 md:origin-top-right"
                 >
                     {/* 목록은 검색 결과를 그대로 둔 채 위에 띄운다 */}
                     <Link to="/universities" state={{ backgroundLocation: location }} onClick={close} className={ITEM}>

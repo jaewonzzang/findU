@@ -38,7 +38,7 @@ const UniversityList: React.FC = () => {
                                     aria-pressed={isFavorite}
                                     onClick={() => toggle(uni.id)}
                                     className={`flex h-11 w-11 shrink-0 items-center justify-center text-title ${
-                                        isFavorite ? "text-accent" : "text-sub hover:text-ink"
+                                        isFavorite ? "text-ink" : "text-sub hover:text-ink"
                                     }`}
                                 >
                                     {isFavorite ? "♥" : "♡"}

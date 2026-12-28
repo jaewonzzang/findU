@@ -32,7 +32,7 @@ const SchoolPage: React.FC = () => {
         return (
             <div className="mx-auto max-w-3xl px-5 py-8">
                 <h1 className="mb-4 text-display font-semibold">findU에 없는 학교예요</h1>
-                <Link to="/universities" className="text-accent underline">
+                <Link to="/universities" className="underline">
                     대학 목록에서 고르기
                 </Link>
             </div>
@@ -73,7 +73,7 @@ const SchoolPage: React.FC = () => {
 
             <Link
                 to={`/?school=${id}`}
-                className="mt-6 flex h-11 items-center justify-center rounded-lg bg-accent font-medium text-white md:inline-flex md:px-5"
+                className="mt-6 flex h-11 items-center justify-center rounded-xl bg-ink font-medium text-white md:inline-flex md:px-5"
             >
                 지도에서 보기
             </Link>
@@ -86,7 +86,7 @@ const SchoolPage: React.FC = () => {
                 시세로 봐 주세요.
             </p>
 
-            <Link to="/rents" className="mt-2 inline-flex h-11 items-center text-accent hover:underline">
+            <Link to="/rents" className="mt-2 inline-flex h-11 items-center font-medium underline-offset-4 hover:underline">
                 대학가 월세 순위 보기
             </Link>
 
@@ -94,7 +94,7 @@ const SchoolPage: React.FC = () => {
             <ul className="mt-1">
                 {nearbySchools(id, 4).map((s) => (
                     <li key={s.id}>
-                        <Link to={s.path} className="inline-flex h-11 items-center text-accent hover:underline">
+                        <Link to={s.path} className="inline-flex h-11 items-center font-medium underline-offset-4 hover:underline">
                             {s.short} 자취방 월세
                         </Link>
                     </li>

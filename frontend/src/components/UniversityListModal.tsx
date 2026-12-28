@@ -16,11 +16,11 @@ const UniversityListModal: React.FC = () => {
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
             <div
-                className="absolute inset-0 bg-ink/40"
+                className="fade absolute inset-0 bg-ink/40"
                 onClick={() => navigate(-1)}
             />
             <div
-                className="relative bg-white m-4 max-h-[80vh] w-full max-w-3xl overflow-y-auto rounded-lg"
+                className="enter relative m-4 max-h-[80vh] w-full max-w-3xl overflow-y-auto rounded-[22px] bg-white"
                 onClick={(e) => e.stopPropagation()}
             >
                 <button

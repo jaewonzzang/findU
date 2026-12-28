@@ -1,33 +1,40 @@
-// src/components/MinimalSearchBar.tsx
 import React, { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { AddressSuggestion, Coords, Station, fetchAutocomplete, fetchStations } from "../api";
 import { exactStation, matchStations, mergeSuggestions } from "../utils/stations";
+import Icon from "./Icon";
 
 export interface Origin {
     label: string;
     coords?: Coords;
 }
 
-interface MinimalSearchBarProps {
+interface SearchFieldProps {
     origin: Origin | null; // 지금 결과의 출발지. 저장 주소로 검색해도 입력창이 따라온다.
     onSearch: (label: string, coords?: Coords) => void;
     loading?: boolean;
     error?: string | null;
     placeholder: string;
     label: string;
+    floating: boolean; // 휴대폰에서 결과를 보는 동안에는 지도 위에 뜬다
+    onClear: () => void; // 결과를 지우고 처음으로
     // 정해진 목록에서만 고를 때 쓴다. 빈 입력에는 목록 전체를 돌려준다.
     matchOptions?: (query: string) => AddressSuggestion[];
 }
 
-const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({
+const SearchField: React.FC<SearchFieldProps> = ({
     origin,
     onSearch,
     loading,
     error,
     placeholder,
     label,
+    floating,
+    onClear,
     matchOptions,
 }) => {
+    // 휴대폰에서 검색하는 동안에는 화면 전체를 쓴다. 시트 안에서 입력하면 키보드가 가린다.
+    const [active, setActive] = useState(false);
     const [value, setValue] = useState(origin?.label ?? "");
     const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
     const [open, setOpen] = useState(false);
@@ -55,6 +62,7 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({
         setOpen(false);
         setSuggestions([]);
         setActiveIndex(-1);
+        setActive(false);
         // 휴대폰에서는 키보드가 결과를 가리지 않게 내린다.
         if (window.matchMedia("(pointer: coarse)").matches) inputRef.current?.blur();
         onSearch(label, coords);
@@ -134,15 +142,75 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({
         } else if (e.key === "Escape") {
             setOpen(false);
             setActiveIndex(-1);
+            close();
         }
     };
 
+    // 화면을 먼저 바꾼 다음 입력창에 들어가야 아이폰이 화면을 밀어 올리지 않는다.
+    const activate = (text = value) => {
+        flushSync(() => {
+            setActive(true);
+            setValue(text);
+        });
+        inputRef.current?.focus();
+    };
+    const close = () => {
+        setActive(false);
+        setValue(origin?.label ?? "");
+        setSuggestions([]);
+        inputRef.current?.blur();
+    };
+    const clearText = () => {
+        clearTimeout(debounceRef.current);
+        seqRef.current++;
+        setValue("");
+        const list = matchOptions ? matchOptions("") : [];
+        setSuggestions(list);
+        setOpen(list.length > 0);
+        inputRef.current?.focus();
+    };
+
+    const listed = suggestions.length > 0 && (open || active);
+    const iconButton = "h-11 w-11 shrink-0 items-center justify-center";
+
     return (
-        <form onSubmit={handleSubmit} className="relative" autoComplete="off">
-            <div className="flex h-11 items-center rounded-lg border border-line bg-white focus-within:border-ink focus-within:ring-1 focus-within:ring-ink">
+        <div
+            className={[
+                "md:relative md:mb-3",
+                active
+                    ? "max-md:fixed max-md:inset-0 max-md:z-50 max-md:flex max-md:flex-col max-md:bg-white max-md:px-4 max-md:pt-4"
+                    : floating
+                      ? "max-md:fixed max-md:inset-x-4 max-md:top-4"
+                      : "relative mb-3.5",
+            ].join(" ")}
+        >
+            <form
+                onSubmit={handleSubmit}
+                role="search"
+                autoComplete="off"
+                className={`relative flex h-[52px] shrink-0 items-center md:h-12 md:rounded-[14px] md:bg-fill md:shadow-none ${
+                    floating && !active
+                        ? "enter rounded-2xl bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12),0_6px_20px_rgba(0,0,0,0.1)] md:animate-none"
+                        : `rounded-[14px] bg-fill ${active ? "max-md:enter" : ""}`
+                }`}
+            >
+                {active || floating ? (
+                    <button
+                        type="button"
+                        onClick={active ? close : onClear}
+                        aria-label={active ? "검색 닫기" : "처음으로"}
+                        className={`relative z-10 ml-1 flex md:hidden ${iconButton}`}
+                    >
+                        <Icon name="back" size={22} />
+                    </button>
+                ) : null}
+                <span className={`ml-4 mr-2.5 text-sub md:ml-3.5 ${active || floating ? "hidden md:block" : ""}`}>
+                    <Icon name="search" />
+                </span>
                 <input
                     ref={inputRef}
                     type="text"
+                    enterKeyHint="search"
                     value={value}
                     onChange={handleChange}
                     onKeyDown={handleKeyDown}
@@ -153,30 +221,44 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({
                     aria-invalid={!!error}
                     aria-describedby={error ? "search-error" : undefined}
                     role="combobox"
-                    aria-expanded={open}
+                    aria-expanded={listed}
                     aria-autocomplete="list"
-                    className="h-full min-w-0 flex-1 rounded-lg bg-transparent px-3.5 text-[16px] text-ink md:text-body placeholder-sub outline-none"
+                    className={`h-full min-w-0 flex-1 bg-transparent text-title text-ink outline-none placeholder:text-sub md:text-[16px] ${
+                        floating && !active ? "font-semibold md:font-medium" : ""
+                    }`}
                     readOnly={loading}
                 />
-                <button
-                    type="submit"
-                    disabled={loading || !value.trim()}
-                    className="h-full shrink-0 rounded-lg px-4 font-medium text-accent disabled:text-sub"
-                >
-                    검색
-                </button>
-            </div>
+                {/* 휴대폰에서는 입력창 대신 이 버튼이 눌리고, 화면을 바꾼 뒤 입력창으로 들어간다. */}
+                {!active && (
+                    <button type="button" onClick={() => activate()} aria-label={`${label} 검색`} className="absolute inset-0 rounded-[14px] md:hidden" />
+                )}
+                {(value || floating) && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            if (floating && !active && window.matchMedia("(max-width: 767px)").matches) activate("");
+                            clearText();
+                        }}
+                        aria-label="지우기"
+                        className={`fade relative z-10 mr-1 text-sub hover:text-ink md:flex ${active || floating ? "flex" : "hidden"} ${iconButton}`}
+                    >
+                        <Icon name="close" />
+                    </button>
+                )}
+            </form>
 
             {error && (
-                <p id="search-error" role="alert" className="mt-2 text-small text-error">
+                <p id="search-error" role="alert" className={`enter mt-2.5 text-body text-error ${
+                        floating && !active ? "max-md:rounded-2xl max-md:bg-white max-md:px-4 max-md:py-3 max-md:shadow-lg" : ""
+                    }`}>
                     {error}
                 </p>
             )}
 
-            {open && suggestions.length > 0 && (
+            {listed && (
                 <ul
                     role="listbox"
-                    className="absolute inset-x-0 top-11 z-30 mt-1 max-h-80 overflow-y-auto overscroll-contain rounded-lg border border-line bg-white py-1 shadow-lg"
+                    className="overflow-y-auto overscroll-contain max-md:-mx-4 max-md:mt-2 max-md:min-h-0 max-md:flex-1 max-md:px-4 md:menu-in md:absolute md:inset-x-0 md:top-12 md:z-30 md:mt-1.5 md:max-h-80 md:origin-top md:rounded-2xl md:bg-white md:p-1.5 md:shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_12px_32px_rgba(0,0,0,0.16)]"
                 >
                     {suggestions.map((s, i) => (
                         <li
@@ -184,22 +266,22 @@ const MinimalSearchBar: React.FC<MinimalSearchBarProps> = ({
                             role="option"
                             aria-selected={i === activeIndex}
                             ref={i === activeIndex ? (el) => el?.scrollIntoView({ block: "nearest" }) : undefined}
-                            // onMouseDown: input blur보다 먼저 실행돼 드롭다운이 닫히기 전에 선택된다.
+                            // onMouseDown: input blur보다 먼저 실행돼 목록이 닫히기 전에 선택된다.
                             onMouseDown={(e) => {
                                 e.preventDefault();
                                 select(s);
                             }}
                             onMouseEnter={() => setActiveIndex(i)}
-                            className={`cursor-pointer px-4 py-2 ${i === activeIndex ? "bg-fill" : ""}`}
+                            className={`cursor-pointer rounded-xl px-3 py-2.5 md:py-2 ${i === activeIndex ? "md:bg-fill" : ""}`}
                         >
-                            <span className="block truncate">{s.name}</span>
-                            {s.address && <span className="block truncate text-small text-sub">{s.address}</span>}
+                            <span className="block truncate text-title md:text-body">{s.name}</span>
+                            {s.address && <span className="block truncate text-body text-sub md:text-small">{s.address}</span>}
                         </li>
                     ))}
                 </ul>
             )}
-        </form>
+        </div>
     );
 };
 
-export default MinimalSearchBar;
+export default SearchField;

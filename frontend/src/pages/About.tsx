@@ -27,7 +27,7 @@ const About: React.FC = () => {
                         href="https://github.com/minseok852/subway-etl"
                         target="_blank"
                         rel="noreferrer"
-                        className="text-accent underline"
+                        className="underline"
                     >
                         subway-etl
                     </a>
