@@ -2,42 +2,187 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+    /* 처음에 빠르고 끝에서 천천히 멈춘다. 시트와 화면 전환이 모두 같은 움직임을 쓴다. */
+    --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
 @layer base {
     body {
         @apply bg-white font-sans text-body text-ink antialiased;
         word-break: keep-all;
+        -webkit-tap-highlight-color: transparent;
     }
 
     :focus-visible {
-        outline: 2px solid theme("colors.accent");
+        outline: 2px solid theme("colors.ink");
         outline-offset: 2px;
     }
 }
 
-/* 브라우저 기본 슬라이더는 굵고 둥글어서 얇은 선과 작은 손잡이로 바꾼다. */
+/* 시트는 높이로 움직인다. transform을 쓰면 안에 있는 검색창이 화면에 고정되지 않는다. */
+.sheet {
+    transition: height 0.45s var(--ease);
+}
+.sheet[data-dragging] {
+    transition: none;
+}
+
+@layer utilities {
+    .enter {
+        animation: enter 0.36s var(--ease);
+    }
+    .fade {
+        animation: fade 0.2s ease-out;
+    }
+    .menu-in {
+        animation: menu-in 0.2s var(--ease);
+    }
+}
+@keyframes enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+@keyframes fade {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes menu-in {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+}
+
+/* 지도 핀. 네이버 지도 안에 HTML로 들어가서 Tailwind 대신 여기 적는다. */
+.pin {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 28px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+/* 작은 점도 손가락으로 누를 수 있게 넓힌다 */
+.pin::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+}
+.pin span {
+    display: block;
+    height: 100%;
+    border-radius: 9999px;
+    background: theme("colors.ink");
+    color: theme("colors.white");
+    box-shadow: 0 0 0 2px theme("colors.white"), 0 2px 6px rgb(0 0 0 / 0.25);
+    transition: transform 0.3s var(--ease), color 0.15s;
+}
+.pin[data-small] span {
+    transform: scale(0.36);
+    color: transparent;
+    box-shadow: 0 0 0 4px theme("colors.white"), 0 4px 12px rgb(0 0 0 / 0.3);
+}
+.pin[data-selected] {
+    width: 40px;
+    height: 40px;
+    font-size: 17px;
+    line-height: 40px;
+}
+.pin[data-selected] span {
+    background: theme("colors.accent");
+    box-shadow: 0 0 0 3px theme("colors.white"), 0 4px 12px rgb(0 0 0 / 0.3);
+}
+.pin svg {
+    display: block;
+    margin: auto;
+    height: 100%;
+}
+.pin-in span {
+    animation: pin-in 0.4s var(--ease) backwards;
+}
+.pin-pop span {
+    animation: pin-pop 0.35s var(--ease);
+}
+@keyframes pin-in {
+    from {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+}
+@keyframes pin-pop {
+    from {
+        transform: scale(0.6);
+    }
+}
+.pin-name {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-top: 8px;
+    transform: translateX(-50%);
+    padding: 3px 9px;
+    border-radius: 8px;
+    background: theme("colors.ink");
+    color: theme("colors.white");
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+.pin-home {
+    position: relative;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 5px solid theme("colors.ink");
+    border-radius: 9999px;
+    background: theme("colors.white");
+    box-shadow: 0 0 0 2px theme("colors.white"), 0 2px 6px rgb(0 0 0 / 0.25);
+}
+
+/* 브라우저 기본 슬라이더 대신 얇은 선과 흰 손잡이를 쓴다. */
 .range {
     appearance: none;
-    background: linear-gradient(theme("colors.ink"), theme("colors.ink")) left / var(--fill) 2px no-repeat,
-        linear-gradient(theme("colors.line"), theme("colors.line")) left / 100% 2px no-repeat;
+    background: linear-gradient(theme("colors.ink"), theme("colors.ink")) left / var(--fill) 4px no-repeat,
+        linear-gradient(theme("colors.line"), theme("colors.line")) left / 100% 4px no-repeat;
 }
 .range::-webkit-slider-thumb {
     appearance: none;
-    width: 14px;
-    height: 14px;
+    width: 28px;
+    height: 28px;
     border-radius: 9999px;
-    background: theme("colors.ink");
+    background: theme("colors.white");
+    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 2px 8px rgb(0 0 0 / 0.24);
 }
 .range::-moz-range-thumb {
-    width: 14px;
-    height: 14px;
+    width: 28px;
+    height: 28px;
     border: 0;
     border-radius: 9999px;
-    background: theme("colors.ink");
+    background: theme("colors.white");
+    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 2px 8px rgb(0 0 0 / 0.24);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    * {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
+}
+
+/* 시트를 끄는 동안 글자가 선택되지 않게 한다 */
+[data-drag] {
+    -webkit-user-select: none;
+    user-select: none;
 }

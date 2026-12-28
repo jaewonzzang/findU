@@ -1,9 +1,10 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SavedAddress } from "../api";
 import { CommuteResult, University } from "../types/university";
 import { isMapImageBlocked, loadNaverMaps } from "../utils/naverMaps";
 import { CameraView, flyTo, viewOfPoints } from "../utils/mapCamera";
 import { fullUniversityName, shortUniversityName } from "../utils/universityName";
+import { isMobile } from "../hooks/useMobile";
 
 declare global {
     interface Window {
@@ -22,93 +23,82 @@ interface MapContainerProps {
     universities: University[];
     commuteResults: CommuteResult[] | null;
     selectedUniversityId: string | null;
+    nameSelected: boolean; // 고른 학교 이름을 핀 아래에 적는다. 시트에 이름이 있으면 필요 없다
     onSelectUniversity?: (id: string) => void;
     onMapClick?: () => void;
     maxMinutes: number;
-    labelCount: number; // 가까운 순으로 이만큼만 이름표를 붙인다
+    labelCount: number; // 가까운 순으로 이만큼만 핀에 시간을 적는다
     savedAddresses?: SavedAddress[];
     favoriteUniversityIds?: Set<string>;
 }
 
-export interface MapContainerHandle {
-    resetView: () => void;
-}
-
-// tailwind.config.cjs의 sub, accent, ink와 같은 값. 핀은 HTML 문자열이라 클래스 대신 직접 쓴다.
-const NEUTRAL_COLOR = "#565B63";
-const ACCENT_COLOR = "#00804A";
-const INK_COLOR = "#17191C";
+const CITY_HALL = { lat: 37.5665, lng: 126.978 };
+const HOME_ZOOM = 11;
 const SCHOOL_ZOOM = 15; // 학교와 주변 역이 함께 보이는 배율
 // 저장 주소를 그대로 검색하면 좌표가 사실상 같다 — 집 마커를 겹쳐 그리지 않고 별 하나로만 표시한다.
 const SAME_POINT_EPSILON = 0.0002; // 약 22m
 
-// 모바일 결과 시트가 지금 덮고 있는 높이. 접었으면 그만큼 지도를 넓게 쓴다.
-const isMobile = () => !window.matchMedia("(min-width: 768px)").matches;
-const sheetHeight = () =>
-    isMobile() ? document.getElementById("results-sheet")?.getBoundingClientRect().height ?? 0 : 0;
-
-// 이름표가 겹치면 읽을 수 없으니, 가까운 학교부터 자리를 주고 겹치는 이름표는 숨긴다.
-function arrangeLabels(root: HTMLElement) {
-    const labels = Array.from(root.querySelectorAll<HTMLElement>(".findu-label")).sort(
-        (a, b) => Number(a.dataset.rank) - Number(b.dataset.rank)
-    );
-    const taken = Array.from(root.querySelectorAll(".findu-keep")).map((el) => el.getBoundingClientRect());
-    labels.forEach((el) => {
-        const box = el.getBoundingClientRect();
-        const overlaps = taken.some(
-            (t) => box.left < t.right && box.right > t.left && box.top < t.bottom && box.bottom > t.top
-        );
-        el.style.visibility = overlaps ? "hidden" : "visible";
-        if (!overlaps) taken.push(box);
-    });
+// 지도는 화면 전체에 깔려 있고 그 위에 시트나 카드가 떠 있다. 가려지지 않는 안쪽만 쓴다.
+function visiblePadding() {
+    if (!isMobile()) return { top: 50, right: 60, bottom: 60, left: 360 + 50 };
+    const sheet = Number(document.getElementById("sheet")?.dataset.height ?? 0);
+    return { top: 100, right: 36, bottom: sheet + 44, left: 36 };
 }
 
-// 학사모 — 관심 대학 마커 안에 넣는다.
-const GRADUATION_CAP =
-    '<svg width="12" height="12" viewBox="0 0 24 24" fill="white" aria-hidden><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5L12 3zM5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.5-7-3.5z"/></svg>';
+// 핀이 겹치면 숫자를 읽을 수 없으니, 가까운 학교부터 자리를 주고 겹치는 핀은 작은 점으로 줄인다.
+// 작은 점이 숫자를 가리지 않게 숫자 핀을 앞에 둔다.
+function arrangePins(root: HTMLElement, markers: Map<number, any>) {
+    const center = (el: Element) => {
+        const box = el.getBoundingClientRect();
+        return { x: box.left + box.width / 2, y: box.top + box.height / 2, r: box.width / 2 };
+    };
+    const taken = Array.from(root.querySelectorAll(".pin-home, .pin[data-selected]")).map(center);
+    Array.from(root.querySelectorAll<HTMLElement>(".pin[data-rank]"))
+        .sort((a, b) => Number(a.dataset.rank) - Number(b.dataset.rank))
+        .forEach((el) => {
+            const pin = center(el);
+            const overlaps = taken.some((t) => Math.hypot(t.x - pin.x, t.y - pin.y) < t.r + pin.r - 2);
+            el.toggleAttribute("data-small", overlaps);
+            const rank = Number(el.dataset.rank);
+            markers.get(rank)?.setZIndex(overlaps ? 150 : 600 - rank);
+            if (!overlaps) taken.push(pin);
+        });
+}
 
-const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
+// 학사모 — 관심 대학과, 시간을 아직 모르는데 고른 학교에 넣는다.
+const GRADUATION_CAP =
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="white" aria-hidden><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5L12 3zM5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.5-7-3.5z"/></svg>';
+
+const MapContainer = ({
     homeLocation,
     homeLabel,
     universities,
     commuteResults,
     selectedUniversityId,
+    nameSelected,
     onSelectUniversity,
     onMapClick,
     maxMinutes,
     labelCount,
     savedAddresses,
     favoriteUniversityIds,
-}, ref) => {
+}: MapContainerProps) => {
     const mapElement = useRef<HTMLDivElement | null>(null);
     const stopCamera = useRef<() => void>(() => {});
     const mapRef = useRef<any>(null);
     const markersRef = useRef<any[]>([]);
     const infoWindowRef = useRef<any>(null);
-    const openInfoIdRef = useRef<string | null>(null);
-    const pinnedIdRef = useRef<string | null>(null);
     const listenersRef = useRef<any[]>([]);
+    const listedMarkers = useRef(new Map<number, any>());
+    const placedRef = useRef(false);
+    const drawnResults = useRef<CommuteResult[] | null>(null);
+    const drawnSelection = useRef<string | null>(null);
     const [mapReady, setMapReady] = useState(false);
     const [imageBlocked, setImageBlocked] = useState(false);
     // 지도 init effect는 한 번만 돌기 때문에 최신 콜백을 ref로 넘겨준다.
     const onMapClickRef = useRef(onMapClick);
     onMapClickRef.current = onMapClick;
     const [loadError, setLoadError] = useState<string | null>(null);
-
-    useImperativeHandle(ref, () => ({
-        resetView: () => {
-            if (mapRef.current && mapsAvailable()) {
-                stopCamera.current();
-                mapRef.current.setCenter(new window.naver.maps.LatLng(37.5665, 126.9780));
-                mapRef.current.setZoom(11);
-            }
-            if (infoWindowRef.current) {
-                infoWindowRef.current.close();
-                openInfoIdRef.current = null;
-                pinnedIdRef.current = null;
-            }
-        },
-    }), []);
 
     useEffect(() => {
         let cancelled = false;
@@ -121,8 +111,8 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
             .then(() => {
                 if (cancelled || !mapElement.current || !mapsAvailable()) return;
                 const map = new window.naver.maps.Map(mapElement.current, {
-                    center: new window.naver.maps.LatLng(37.5665, 126.9780),
-                    zoom: 11,
+                    center: new window.naver.maps.LatLng(CITY_HALL.lat, CITY_HALL.lng),
+                    zoom: HOME_ZOOM,
                     // 모바일은 두 손가락으로 확대하므로 버튼을 두지 않는다.
                     zoomControl: !isMobile(),
                     zoomControlOptions: {
@@ -136,18 +126,13 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
                     borderWidth: 0,
                     backgroundColor: "transparent",
                     disableAnchor: true,
-                    pixelOffset: new window.naver.maps.Point(0, -8),
+                    pixelOffset: new window.naver.maps.Point(0, -10),
                 });
-                // 확대·이동이 끝날 때마다 이름표 자리를 다시 잡는다.
+                // 확대·이동이 끝날 때마다 숫자를 적을 핀을 다시 고른다.
                 window.naver.maps.Event.addListener(map, "idle", () => {
-                    if (mapElement.current) arrangeLabels(mapElement.current);
+                    if (mapElement.current) arrangePins(mapElement.current, listedMarkers.current);
                 });
                 mapClickHandle = window.naver.maps.Event.addListener(map, "click", () => {
-                    if (infoWindowRef.current && (openInfoIdRef.current || pinnedIdRef.current)) {
-                        infoWindowRef.current.close();
-                        openInfoIdRef.current = null;
-                        pinnedIdRef.current = null;
-                    }
                     onMapClickRef.current?.();
                 });
                 setMapReady(true);
@@ -181,9 +166,13 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
         markersRef.current = [];
         if (infoWindowRef.current) {
             infoWindowRef.current.close();
-            openInfoIdRef.current = null;
-            pinnedIdRef.current = null;
         }
+        listedMarkers.current.clear();
+        // 새 결과가 나왔을 때만 핀이 하나씩 나타난다. 고르거나 저장할 때마다 움직이면 어지럽다.
+        const isNew = drawnResults.current !== commuteResults;
+        drawnResults.current = commuteResults;
+        const justSelected = drawnSelection.current !== selectedUniversityId;
+        drawnSelection.current = selectedUniversityId;
 
         const map = mapRef.current;
         const resultById = new Map(
@@ -209,16 +198,13 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
             );
 
         if (homeLocation && !homeIsSaved) {
-            const name = homeLabel
-                ? `<div class="findu-keep" style="position:absolute;top:18px;left:50%;transform:translateX(-50%);background:${INK_COLOR};padding:1px 5px;border-radius:3px;font-size:12px;font-weight:500;color:white;white-space:nowrap">${homeLabel}</div>`
-                : "";
+            const name = homeLabel ? `<div class="pin-name">${homeLabel}</div>` : "";
             const homeMarker = new window.naver.maps.Marker({
                 position: new window.naver.maps.LatLng(homeLocation.lat, homeLocation.lng),
                 map,
                 icon: {
-                    content:
-                        `<div style="position:relative"><div class="findu-keep" style="box-sizing:border-box;background:${INK_COLOR};width:14px;height:14px;border-radius:9999px;border:2px solid white;box-shadow:0 0 0 1px ${INK_COLOR}"></div>${name}</div>`,
-                    anchor: new window.naver.maps.Point(7, 7),
+                    content: `<div class="pin-home">${name}</div>`,
+                    anchor: new window.naver.maps.Point(9, 9),
                 },
                 zIndex: 1000,
             });
@@ -235,7 +221,7 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
                 map,
                 title: saved.address,
                 icon: {
-                    content: `<div style="position:relative;width:20px;height:25px"><div style="display:flex;align-items:center;justify-content:center;width:20px;height:20px;background:${INK_COLOR};border:2px solid white;border-radius:9999px;box-shadow:0 1px 3px rgba(0,0,0,0.3);color:white;font-size:10px;line-height:1">★</div><div style="position:absolute;top:19px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:6px solid white"></div></div>`,
+                    content: `<div style="position:relative;width:20px;height:25px"><div style="display:flex;align-items:center;justify-content:center;width:20px;height:20px;background:#17191C;border:2px solid white;border-radius:9999px;box-shadow:0 1px 3px rgba(0,0,0,0.3);color:white;font-size:10px;line-height:1">★</div><div style="position:absolute;top:19px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:6px solid white"></div></div>`,
                     anchor: new window.naver.maps.Point(10, 25),
                 },
                 zIndex: 900,
@@ -255,71 +241,35 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
             const rank = rankById.get(uni.id);
             const isListed = rank !== undefined && rank <= labelCount;
 
-            const color = result ? ACCENT_COLOR : NEUTRAL_COLOR;
-            const size = isSelected ? 16 : isListed ? 12 : 8;
-
-            // 관심 대학은 점 대신 학사모 마커로 바꾼다. 투명한 테두리는 작은 점을 누르기 쉽게 한다.
-            const dot = isFavorite
-                ? `<div style="display:flex;align-items:center;justify-content:center;width:22px;height:22px;background:${color};border:2px solid white;border-radius:9999px;box-shadow:0 2px 8px rgba(0,0,0,0.3);cursor:pointer">${GRADUATION_CAP}</div>`
-                : `<div class="findu-keep" style="box-sizing:border-box;background:${color};width:${size}px;height:${size}px;border-radius:9999px;border:1.5px solid white;cursor:pointer"><div style="position:absolute;inset:-10px"></div></div>`;
-
-            const iconSize = isFavorite ? 22 : size;
-            const labelTop = isFavorite ? 25 : size + 3;
-            const positionedLabel = result && isListed && !isSelected
-                ? `<div class="findu-label" data-rank="${rank ?? 99}" style="visibility:hidden;position:absolute;top:${labelTop}px;left:50%;transform:translateX(-50%);background:white;padding:1px 5px;border-radius:3px;font-size:12px;font-weight:500;color:${INK_COLOR};box-shadow:0 0 0 1px #DFE2E6;white-space:nowrap">${shortUniversityName(uni.id, uni.name)} ${result.duration_minutes}분</div>`
-                : "";
+            // 숫자 핀, 학사모 핀, 작은 점 가운데 하나. 고른 학교는 크고 초록이다.
+            const text = result && (isListed || isSelected) ? result.duration_minutes : isFavorite || isSelected ? GRADUATION_CAP : "";
+            const size = isSelected ? 40 : 28;
+            const motion = isSelected ? (justSelected ? "pin-pop" : "") : isNew && isListed ? "pin-in" : "";
+            const attributes = isSelected ? "data-selected" : text === "" ? "data-small" : isListed ? `data-rank="${rank}"` : "";
+            const name = isSelected && nameSelected ? `<div class="pin-name">${shortUniversityName(uni.id, uni.name)}</div>` : "";
 
             const marker = new window.naver.maps.Marker({
                 position: new window.naver.maps.LatLng(uni.lat, uni.lng),
                 map,
                 title: uni.name,
                 icon: {
-                    content: `<div style="position:relative">${dot}${positionedLabel}</div>`,
-                    anchor: new window.naver.maps.Point(iconSize / 2, iconSize / 2),
+                    content: `<div class="pin ${motion}" ${attributes}><span style="animation-delay:${Math.min((rank ?? 1) - 1, 12) * 45}ms">${text}</span>${name}</div>`,
+                    anchor: new window.naver.maps.Point(size / 2, size / 2),
                 },
-                zIndex: isSelected ? 999 : isFavorite ? 500 : result ? 200 : 100,
+                zIndex: isSelected ? 999 : isListed ? 600 - rank : isFavorite ? 500 : result ? 200 : 100,
             });
 
-            const fullName = fullUniversityName(uni.id, uni.name);
-            const infoLabel = result ? `${fullName} ${result.duration_minutes}분` : fullName;
-            const showInfo = () => {
-                infoWindowRef.current.setContent(
-                    `<div class="findu-keep" style="background:${INK_COLOR};color:white;font-size:13px;font-weight:500;padding:3px 8px;border-radius:4px;white-space:nowrap">${infoLabel}</div>`
+            // 마우스를 올리면 이름을 보여준다. 손가락으로 누를 때는 필요 없다.
+            if (!isSelected && window.matchMedia("(hover: hover)").matches) {
+                const label = fullUniversityName(uni.id, uni.name) + (result ? ` ${result.duration_minutes}분` : "");
+                listenersRef.current.push(
+                    window.naver.maps.Event.addListener(marker, "mouseover", () => {
+                        infoWindowRef.current?.setContent(`<div class="pin-name" style="position:static;transform:none">${label}</div>`);
+                        infoWindowRef.current?.open(mapRef.current, marker);
+                    }),
+                    window.naver.maps.Event.addListener(marker, "mouseout", () => infoWindowRef.current?.close())
                 );
-                infoWindowRef.current.open(mapRef.current, marker);
-            };
-
-            const mouseoverHandle = window.naver.maps.Event.addListener(marker, "mouseover", () => {
-                if (!infoWindowRef.current || !mapRef.current) return;
-                if (pinnedIdRef.current !== null) return;
-                if (openInfoIdRef.current === uni.id) return;
-                showInfo();
-                openInfoIdRef.current = uni.id;
-            });
-            listenersRef.current.push(mouseoverHandle);
-
-            const mouseoutHandle = window.naver.maps.Event.addListener(marker, "mouseout", () => {
-                if (!infoWindowRef.current) return;
-                if (pinnedIdRef.current === uni.id) return;
-                if (openInfoIdRef.current !== uni.id) return;
-                infoWindowRef.current.close();
-                openInfoIdRef.current = null;
-            });
-            listenersRef.current.push(mouseoutHandle);
-
-            const infoClickHandle = window.naver.maps.Event.addListener(marker, "click", () => {
-                if (!infoWindowRef.current || !mapRef.current) return;
-                if (pinnedIdRef.current === uni.id) {
-                    infoWindowRef.current.close();
-                    pinnedIdRef.current = null;
-                    openInfoIdRef.current = null;
-                } else {
-                    showInfo();
-                    pinnedIdRef.current = uni.id;
-                    openInfoIdRef.current = uni.id;
-                }
-            });
-            listenersRef.current.push(infoClickHandle);
+            }
 
             if (onSelectUniversity) {
                 const selectHandle = window.naver.maps.Event.addListener(marker, "click", () => {
@@ -329,35 +279,37 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
             }
 
             markersRef.current.push(marker);
-
-            if (isSelected) {
-                // 리스트에서 골랐을 때도 지도에서 어느 학교인지 바로 보이게 이름표를 고정해 띄운다.
-                showInfo();
-                pinnedIdRef.current = uni.id;
-                openInfoIdRef.current = uni.id;
-            }
+            if (isListed && !isSelected) listedMarkers.current.set(rank, marker);
         });
-        requestAnimationFrame(() => mapElement.current && arrangeLabels(mapElement.current));
+        requestAnimationFrame(() => mapElement.current && arrangePins(mapElement.current, listedMarkers.current));
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [mapReady, homeLocation, homeLabel, universities, commuteResults, selectedUniversityId, onSelectUniversity, visibleCount, labelCount, savedAddresses, favoriteUniversityIds]);
+    }, [mapReady, homeLocation, homeLabel, universities, commuteResults, selectedUniversityId, nameSelected, onSelectUniversity, visibleCount, labelCount, savedAddresses, favoriteUniversityIds]);
 
     const moveCamera = (view: CameraView) => {
         stopCamera.current();
         stopCamera.current = flyTo(mapRef.current, view, mapElement.current!.getBoundingClientRect());
     };
 
-    // 출발지와 목록에 보이는 대학이 한눈에 들어오는 위치
+    // 출발지와 목록에 보이는 대학이 한눈에 들어오는 위치. 아직 결과가 없으면 서울 전체를 보여준다.
     const showOverview = () => {
-        if (!homeLocation || !commuteResults) return;
+        const size = mapElement.current!.getBoundingClientRect();
+        if (!homeLocation) {
+            const view = viewOfPoints(mapRef.current, [CITY_HALL], size, visiblePadding(), HOME_ZOOM);
+            // 처음 열 때는 움직이지 않고 제자리에서 시작한다.
+            if (placedRef.current) moveCamera(view);
+            else mapRef.current.setCenter(view.center);
+            placedRef.current = true;
+            return;
+        }
+        if (!commuteResults) return; // 계산하는 동안에는 보던 곳에 머문다
+        placedRef.current = true;
         const uniById = new Map(universities.map((u) => [u.id, u]));
         const listed = commuteResults
             .filter((r) => r.duration_minutes <= maxMinutes)
             .sort((a, b) => a.duration_minutes - b.duration_minutes)
             .slice(0, labelCount)
             .flatMap((r) => uniById.get(r.university_id) ?? []);
-        const padding = { top: 30, right: 50, bottom: sheetHeight() + 45, left: 50 };
-        const size = mapElement.current!.getBoundingClientRect();
-        moveCamera(viewOfPoints(mapRef.current, [homeLocation, ...listed], size, padding, 14));
+        moveCamera(viewOfPoints(mapRef.current, [homeLocation, ...listed], size, visiblePadding(), 14));
     };
 
     // 새 결과가 나오거나 "더 보기"를 누르면 전체를 보여준다.
@@ -376,9 +328,7 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
         const uni = universities.find((u) => u.id === selectedUniversityId);
         if (uni) {
             const size = mapElement.current!.getBoundingClientRect();
-            // 위쪽은 이름표가 들어갈 자리까지 비운다.
-            const padding = { top: 40, right: 0, bottom: sheetHeight(), left: 0 };
-            moveCamera(viewOfPoints(mapRef.current, [uni], size, padding, SCHOOL_ZOOM));
+            moveCamera(viewOfPoints(mapRef.current, [uni], size, visiblePadding(), SCHOOL_ZOOM));
         } else if (hadSelection.current) {
             showOverview();
         }
@@ -402,7 +352,7 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
 
     if (loadError) {
         return (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-fill px-6 text-center">
+            <div className="flex h-full w-full flex-col items-center gap-3 bg-fill px-6 pt-[25dvh] text-center md:pl-[384px]">
                 <p>지도를 불러오지 못했어요. ({loadError})</p>
                 <button
                     type="button"
@@ -417,16 +367,18 @@ const MapContainer = forwardRef<MapContainerHandle, MapContainerProps>(({
 
     return (
         <div className="relative h-full w-full bg-fill">
-            {!mapReady && <p className="absolute inset-0 flex items-center justify-center">지도 불러오는 중</p>}
-            <div ref={mapElement} className="h-full w-full" />
+            {!mapReady && (
+                <p className="absolute inset-x-0 top-1/4 text-center md:pl-[360px]">지도 불러오는 중</p>
+            )}
+            <div ref={mapElement} className={`isolate h-full w-full transition-opacity duration-500 ${mapReady ? "" : "opacity-0"}`} />
             {imageBlocked && (
-                <p role="status" className="absolute inset-x-4 top-4 z-10 rounded-lg border border-line bg-white px-4 py-3">
+                <p role="status" className="enter absolute inset-x-4 top-[84px] z-10 rounded-2xl bg-white px-4 py-3 shadow-lg md:left-[376px] md:right-auto md:top-4">
                     브라우저가 배경 지도를 막고 있어요.
                     <br />이 사이트만 추적 방지를 끄고 새로고침해 주세요.
                 </p>
             )}
         </div>
     );
-});
+};
 
 export default MapContainer;

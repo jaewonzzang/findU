@@ -11,7 +11,8 @@ import { useFavorites } from "../hooks/useFavorites";
 import { fullUniversityName } from "../utils/universityName";
 
 // onLogin: 로그인하고 돌아왔을 때 이어갈 일이 있는 화면에서 넘긴다.
-const AuthButton: React.FC<{ onLogin?: (provider: LoginProvider) => void }> = ({ onLogin }) => {
+// inSheet: 휴대폰에서는 시트가 화면 아래에 있어 메뉴를 위로 편다.
+const AuthButton: React.FC<{ onLogin?: (provider: LoginProvider) => void; inSheet?: boolean }> = ({ onLogin, inSheet }) => {
     const { user, loading, login, logout } = useAuth();
     const { addresses, remove, favoriteIds, toggle } = useFavorites();
     const [open, setOpen] = useState(false);
@@ -24,7 +25,11 @@ const AuthButton: React.FC<{ onLogin?: (provider: LoginProvider) => void }> = ({
     if (loading) return null;
 
     // 부모(relative)의 오른쪽 끝에 맞춘다. 옆에 메뉴 버튼이 있어도 좁은 화면에서 잘리지 않게.
-    const menu = "absolute right-0 top-full z-40 mt-1 w-72 rounded-lg border border-line bg-white p-4 shadow-lg";
+    const menu = `menu-in absolute right-0 z-40 w-72 rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_12px_32px_rgba(0,0,0,0.16)] ${
+        inSheet
+            ? "bottom-full mb-2 origin-bottom-right md:bottom-auto md:top-full md:mb-0 md:mt-1 md:origin-top-right"
+            : "top-full mt-1 origin-top-right"
+    }`;
 
     if (!user) {
         return (
@@ -33,7 +38,7 @@ const AuthButton: React.FC<{ onLogin?: (provider: LoginProvider) => void }> = ({
                     type="button"
                     onClick={() => setOpen((o) => !o)}
                     aria-expanded={open}
-                    className="h-11 text-small text-sub hover:text-ink"
+                    className={`h-11 font-medium ${inSheet ? "px-2 text-body" : "text-small"}`}
                 >
                     로그인
                 </button>
@@ -58,12 +63,12 @@ const AuthButton: React.FC<{ onLogin?: (provider: LoginProvider) => void }> = ({
                 type="button"
                 onClick={() => setOpen((o) => !o)}
                 aria-expanded={open}
-                className="flex h-11 items-center gap-2 text-small"
+                className={`flex h-11 items-center gap-2 ${inSheet ? "px-2 text-body" : "text-small"}`}
             >
                 {user.profile_image && (
-                    <img src={user.profile_image} alt="" className="h-7 w-7 rounded-full object-cover" />
+                    <img src={user.profile_image} alt="" className={`rounded-full object-cover ${inSheet ? "h-10 w-10" : "h-7 w-7"}`} />
                 )}
-                <span className="font-medium">{user.nickname || "내 정보"}</span>
+                <span className={inSheet && user.profile_image ? "sr-only" : "font-medium"}>{user.nickname || "내 정보"}</span>
             </button>
 
             {open && (
@@ -114,7 +119,7 @@ const AuthButton: React.FC<{ onLogin?: (provider: LoginProvider) => void }> = ({
                             to="/universities"
                             state={{ backgroundLocation: location }}
                             onClick={() => setOpen(false)}
-                            className="mt-1 inline-block text-small text-accent hover:underline"
+                            className="mt-1 inline-block text-small font-medium underline-offset-4 hover:underline"
                         >
                             대학 목록에서 고르기
                         </Link>
@@ -123,7 +128,7 @@ const AuthButton: React.FC<{ onLogin?: (provider: LoginProvider) => void }> = ({
                     <button
                         type="button"
                         onClick={() => logout().catch(() => {})}
-                        className="mt-4 h-11 w-full rounded-lg border border-line text-small hover:bg-fill"
+                        className="mt-4 h-11 w-full rounded-xl bg-fill text-small font-medium hover:bg-line"
                     >
                         로그아웃
                     </button>

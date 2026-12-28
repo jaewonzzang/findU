@@ -68,7 +68,7 @@ const Privacy: React.FC = () => (
                     href="https://myaccount.google.com/connections"
                     target="_blank"
                     rel="noreferrer"
-                    className="text-accent underline"
+                    className="underline"
                 >
                     구글 계정
                 </a>
@@ -78,7 +78,7 @@ const Privacy: React.FC = () => (
             <h2>6. 개인정보 보호 담당자</h2>
             <p>
                 findU 운영자{" "}
-                <a href={`mailto:${CONTACT}`} className="text-accent underline">
+                <a href={`mailto:${CONTACT}`} className="underline">
                     {CONTACT}
                 </a>
             </p>

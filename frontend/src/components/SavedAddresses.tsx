@@ -19,9 +19,9 @@ const SavedAddresses: React.FC<SavedAddressesProps> = ({ addresses, onSelect, on
     // 되돌릴 수 없으니 한 번 묻는다. 창을 띄우지 않고 같은 줄에서 바꿔 보여준다.
     if (confirming && addresses.length > 1) {
         return (
-            <div role="group" aria-label="저장한 주소 모두 삭제" className="mt-3 flex items-center gap-4">
+            <div role="group" aria-label="저장한 주소 모두 삭제" className="fade mt-3.5 flex items-center gap-4">
                 <p className="min-w-0 flex-1 truncate text-small">저장한 주소 {addresses.length}개를 지울까요?</p>
-                <button type="button" autoFocus onClick={() => setConfirming(false)} className={`${TEXT_BUTTON} text-sub hover:text-ink`}>
+                <button type="button" autoFocus onClick={() => setConfirming(false)} className={`${TEXT_BUTTON}`}>
                     취소
                 </button>
                 <button
@@ -39,10 +39,10 @@ const SavedAddresses: React.FC<SavedAddressesProps> = ({ addresses, onSelect, on
     }
 
     return (
-        <div className="mt-3 flex items-center gap-3">
+        <div className="mt-3.5 flex items-center gap-3">
             <ul aria-label="저장한 주소" className="flex min-w-0 flex-1 gap-2 overflow-x-auto">
                 {addresses.map((a) => (
-                    <li key={a.id} className="flex h-9 shrink-0 items-center rounded-md bg-fill">
+                    <li key={a.id} className="flex h-9 shrink-0 items-center rounded-[10px] bg-fill">
                         <button
                             type="button"
                             onClick={() =>
@@ -70,7 +70,7 @@ const SavedAddresses: React.FC<SavedAddressesProps> = ({ addresses, onSelect, on
                 ))}
             </ul>
             {addresses.length > 1 && (
-                <button type="button" onClick={() => setConfirming(true)} className={`${TEXT_BUTTON} text-sub hover:text-ink`}>
+                <button type="button" onClick={() => setConfirming(true)} className={TEXT_BUTTON}>
                     모두 삭제
                 </button>
             )}
