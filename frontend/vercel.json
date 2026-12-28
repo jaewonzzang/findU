@@ -1,4 +1,14 @@
 {
+  "buildCommand": "npm run build && node scripts/copy-backend.mjs",
+  "regions": [
+    "icn1"
+  ],
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 30,
+      "excludeFiles": "{dist,src,public,scripts,node_modules}/**"
+    }
+  },
   "routes": [
     {
       "src": "/((?!api/).*)",
@@ -12,6 +22,17 @@
       "headers": {
         "Location": "https://findu.page/$1"
       }
+    },
+    {
+      "src": "/api/(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "x-findu-server",
+          "value": "seoul"
+        }
+      ],
+      "dest": "/api/index"
     },
     {
       "src": "/api/(.*)",

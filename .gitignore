@@ -85,3 +85,6 @@ temp/
 
 # Generated docs or build artifacts
 /docs/build/
+
+# 배포할 때 backend/에서 복사해 오는 파일
+/frontend/api/_backend/
