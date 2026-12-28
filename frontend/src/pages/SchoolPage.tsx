@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import {
     type SchoolPageData,
     findSchoolPage,
+    formatRent,
     monthsLabel,
     nearbySchools,
     regionAverage,
@@ -11,7 +12,7 @@ import {
 
 function rentSummary(school: SchoolPageData): string {
     const { places, low, high } = school;
-    if (low === high) return `가까운 동네 월세는 모두 ${low}만 원 정도예요.`;
+    if (low === high) return `가까운 동네 월세는 모두 ${formatRent(low)}만 원 정도예요.`;
     const cheapest = places.filter((p) => p.rent === low).map((p) => p.name);
     return `가까운 동네 월세는 ${rentRange(school)} 정도이고, 가장 낮은 곳은 ${cheapest.join(", ")} 근처예요.`;
 }
@@ -19,8 +20,8 @@ function rentSummary(school: SchoolPageData): string {
 function regionSummary({ average, inSeoul }: SchoolPageData): string {
     const usual = regionAverage(inSeoul);
     const gap = average - usual;
-    const compared = Math.abs(gap) < 3 ? "비슷해요" : gap > 0 ? `${gap}만 원 높아요` : `${-gap}만 원 낮아요`;
-    return `평균은 ${average}만 원으로, ${inSeoul ? "서울" : "경기·인천"} 대학가 평균 ${usual}만 원${
+    const compared = Math.abs(gap) < 3 ? "비슷해요" : gap > 0 ? `${formatRent(gap)}만 원 높아요` : `${formatRent(-gap)}만 원 낮아요`;
+    return `평균은 ${formatRent(average)}만 원으로, ${inSeoul ? "서울" : "경기·인천"} 대학가 평균 ${formatRent(usual)}만 원${
         compared === "비슷해요" ? "과" : "보다"
     } ${compared}.`;
 }
@@ -63,7 +64,7 @@ const SchoolPage: React.FC = () => {
                                 <span className="font-medium">{p.name}</span>
                                 <span className="block text-small text-sub">{p.dongs.join(", ")}</span>
                             </td>
-                            <td className="px-0 py-3 text-right tabular-nums">{p.rent ? `${p.rent}만 원` : "계약 적음"}</td>
+                            <td className="px-0 py-3 text-right tabular-nums">{p.rent ? `${formatRent(p.rent)}만 원` : "계약 적음"}</td>
                             <td className="px-0 py-3 text-right font-medium tabular-nums">{p.minutes}분</td>
                         </tr>
                     ))}
@@ -79,8 +80,8 @@ const SchoolPage: React.FC = () => {
 
             <h2 className="mt-10 text-title font-semibold">월세는 이렇게 구했어요</h2>
             <p className="mt-2 max-w-xl">
-                {monthsLabel()} 국토교통부에 신고된 빌라, 다가구, 오피스텔 계약 가운데 40㎡, 보증금 2천만 원 이하인 월세의
-                중간값이에요. 월세가 적힌 동네는 모두{" "}
+                {monthsLabel()} 국토교통부에 신고된 빌라, 다가구, 오피스텔 계약 가운데 40㎡, 보증금 2천만 원 이하인 월세를
+                봤어요. 비싼 쪽과 싼 쪽을 4분의 1씩 빼고 평균을 냈어요. 월세가 적힌 동네는 모두{" "}
                 {Math.min(...places.flatMap((p) => p.deals ?? [])).toLocaleString()}건 이상을 봤어요. 방마다 값이 다르니 대략적인
                 시세로 봐 주세요.
             </p>
