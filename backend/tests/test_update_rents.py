@@ -120,11 +120,11 @@ def test_saves_only_when_most_places_have_rent(monkeypatch, tmp_path, rent, save
     monkeypatch.setattr(update_rents, "rent_in", fake)
     if saved:
         asyncio.run(update_rents.main())
-        assert set(json.loads(file.read_text())["monthly"].values()) == {60}
+        assert set(json.loads(file.read_text(encoding="utf-8"))["monthly"].values()) == {60}
     else:
         with pytest.raises(SystemExit):
             asyncio.run(update_rents.main())
-        assert json.loads(file.read_text())["monthly"] == {"a": 1, "b": 2}
+        assert json.loads(file.read_text(encoding="utf-8"))["monthly"] == {"a": 1, "b": 2}
 
 
 def test_every_neighborhood_has_its_dongs():
