@@ -77,6 +77,7 @@ def build_nearby() -> dict[str, list[dict]]:
                     "minutes": commute.minutes,
                     "route": commute.summary,
                     "rent": rents["monthly"][id],
+                    "perPyeong": rents.get("per_pyeong", {}).get(id),
                     "deals": deals,
                     # 같은 동의 계약을 함께 쓰는 역은 월세가 비슷해서 목록에 하나만 올린다
                     "dongs": [f"{district} {dong}" for district, dong in dongs[id]],

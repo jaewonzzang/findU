@@ -45,6 +45,7 @@ MONTHS = 3
 ROOM_MAX_M2 = 40  # 혼자 사는 집으로 볼 크기
 DEPOSIT_MAX = 2000  # 만 원
 MIN_DEALS = 10
+M2_PER_PYEONG = 3.305785
 ATTEMPTS = 6
 RETRY_SECONDS = 2
 
@@ -63,6 +64,7 @@ class Deal:
     area_m2: float
     deposit: int  # 만 원
     monthly: int  # 만 원
+    exclusive: bool = True  # 전용면적인지. 다가구는 복도까지 들어간 계약면적이라 평당 값을 낼 때 뺀다
 
 
 def rent_key() -> str:
@@ -96,6 +98,7 @@ def parse_deals(body: str, area_field: str) -> tuple[list[Deal], int]:
             area_m2=_number(item.findtext(area_field)),
             deposit=int(_number(item.findtext("deposit"))),
             monthly=int(_number(item.findtext("monthlyRent"))),
+            exclusive=area_field == "excluUseAr",
         )
         for item in root.iter("item")
     ]
@@ -158,11 +161,20 @@ def typical_rent(deals: list[Deal]) -> dict | None:
     보증금이 크면 월세가 작아 그냥 섞으면 싸 보인다. 그래서 보증금이 작은 계약만 본다.
     유난히 싸거나 비싼 방에 끌려가지 않게 양쪽 4분의 1씩 빼고 평균을 낸다.
     """
-    rents = sorted(d.monthly for d in deals if is_room(d))
-    if len(rents) < MIN_DEALS:
+    rooms = [d for d in deals if is_room(d)]
+    monthly = _middle_mean([d.monthly for d in rooms])
+    if monthly is None:
         return None
-    cut = len(rents) // 4
-    return {"monthly": round(statistics.fmean(rents[cut : len(rents) - cut]), 1), "count": len(rents)}
+    per_pyeong = _middle_mean([d.monthly / d.area_m2 * M2_PER_PYEONG for d in rooms if d.exclusive])
+    return {"monthly": monthly, "count": len(rooms), "per_pyeong": per_pyeong}
+
+
+def _middle_mean(values: list[float]) -> float | None:
+    if len(values) < MIN_DEALS:
+        return None
+    values = sorted(values)
+    cut = len(values) // 4
+    return round(statistics.fmean(values[cut : len(values) - cut]), 1)
 
 
 async def rent_in(dongs: set[tuple[str, str]]) -> dict | None:
@@ -193,6 +205,8 @@ async def main() -> None:
         "rooms": {s: sum(len(v) for k, v in _deals.items() if k[0] == s) for s in SOURCES},
         "monthly": {id: rent["monthly"] for id, rent in found.items()},
         "count": {id: rent["count"] for id, rent in found.items()},
+        # 평당 월세 (만 원, 전용면적). 빌라와 오피스텔 계약이 적은 동네는 없다.
+        "per_pyeong": {id: rent["per_pyeong"] for id, rent in found.items() if rent["per_pyeong"]},
     }
     RENTS_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{len(station_dongs)}곳 중 {len(found)}곳 저장, 본 계약 {data['rooms']}")

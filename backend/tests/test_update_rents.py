@@ -54,7 +54,7 @@ def test_recent_months_cross_new_year():
 def test_typical_rent_ignores_jeonse_big_homes_and_big_deposits():
     rooms = [Deal("a", 20, 1000, m) for m in (50, 55, 58, 60, 62, 62, 63, 65, 70, 90)]
     others = [Deal("a", 20, 20000, 0), Deal("a", 80, 1000, 200), Deal("a", 20, 9000, 10)]
-    assert typical_rent(rooms + others) == {"monthly": 61.7, "count": 10}
+    assert typical_rent(rooms + others) == {"monthly": 61.7, "count": 10, "per_pyeong": 10.2}
 
 
 def test_too_few_deals_give_no_rent():
@@ -81,7 +81,7 @@ def test_reads_every_page_once_and_decodes_key(monkeypatch):
         return await update_rents.rent_in(DAEHEUNG)
 
     _fake_http(monkeypatch, handler)
-    assert asyncio.run(twice()) == {"monthly": 51.5, "count": 24}
+    assert asyncio.run(twice()) == {"monthly": 51.5, "count": 24, "per_pyeong": 8.5}
     assert seen[0]["serviceKey"] == "a+b=="
     assert len(seen) == 18  # 세 자료 × 석 달 × 두 쪽. 같은 구는 다시 받지 않는다
 
@@ -109,7 +109,7 @@ def test_slow_answer_is_asked_again(monkeypatch):
     assert asyncio.run(update_rents.rent_in(DAEHEUNG))["monthly"] == 60
 
 
-@pytest.mark.parametrize("rent, saved", [({"monthly": 60, "count": 20}, True), (None, False)])
+@pytest.mark.parametrize("rent, saved", [({"monthly": 60, "count": 20, "per_pyeong": None}, True), (None, False)])
 def test_saves_only_when_most_places_have_rent(monkeypatch, tmp_path, rent, saved):
     file = tmp_path / "rents.json"
     file.write_text('{"months": [], "monthly": {"a": 1, "b": 2}}')
@@ -162,4 +162,4 @@ def test_counts_multi_family_homes_and_villages(monkeypatch):
         return httpx.Response(200, text=body if "SHRent" in request.url.path else _xml([]))
 
     _fake_http(monkeypatch, handler)
-    assert asyncio.run(update_rents.rent_in({("41610", "초월읍")})) == {"monthly": 40, "count": 12}
+    assert asyncio.run(update_rents.rent_in({("41610", "초월읍")})) == {"monthly": 40, "count": 12, "per_pyeong": None}
