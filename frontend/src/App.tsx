@@ -218,7 +218,8 @@ const Home = () => {
             return (places ?? []).map((p) => ({
                 ...p,
                 title: p.name,
-                name: p.name.replace(/역(?= |$)/, ""),
+                // "서강대"로 줄이면 학교처럼 보여서 그런 역은 그대로 둔다
+                name: p.name.endsWith("대역") ? p.name : p.name.replace(/역(?= |$)/, ""),
                 value: `${formatRent(p.rent)}만`,
             }));
         }
