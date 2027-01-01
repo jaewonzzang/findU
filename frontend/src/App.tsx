@@ -21,6 +21,7 @@ import Rents from "./pages/Rents";
 import SchoolPage from "./pages/SchoolPage";
 import SavedAddresses from "./components/SavedAddresses";
 import ResultsList, { TOP_COUNT } from "./components/ResultsList";
+import { priceOf } from "./utils/nearby";
 import { useSearch } from "./hooks/useSearch";
 import { useNearby } from "./hooks/useNearby";
 import { useMobile } from "./hooks/useMobile";
@@ -148,7 +149,7 @@ const Home = () => {
         [results, maxMinutes]
     );
 
-    const { school, places, steps } = nearby;
+    const { school, places, steps, metric } = nearby;
     const schoolOrigin = useMemo<Origin | null>(() => school && { label: school.name }, [school]);
     const stepPlaces = steps[nearby.stepIndex]?.places ?? null;
     const place = places?.find((p) => p.id === selectedId) ?? null;
@@ -215,17 +216,18 @@ const Home = () => {
     const pins = useMemo<MapPin[]>(() => {
         if (!commuting) {
             if (!school) return schoolPins;
-            return (places ?? []).map((p) => ({
+            const priced = (places ?? []).filter((p) => priceOf(p, metric));
+            return priced.map((p) => ({
                 ...p,
                 title: p.name,
                 // "서강대"로 줄이면 학교처럼 보여서 그런 역은 그대로 둔다
                 name: p.name.endsWith("대역") ? p.name : p.name.replace(/역(?= |$)/, ""),
-                value: `${formatRent(p.rent)}만`,
+                value: `${formatRent(priceOf(p, metric))}만`,
             }));
         }
         const minutes = new Map(results?.map((r) => [r.university_id, r.duration_minutes]));
         return SCHOOLS.map(({ id, lat, lng, name }) => ({ id, lat, lng, title: name, value: minutes.get(id)?.toString() }));
-    }, [commuting, school, places, results]);
+    }, [commuting, school, places, metric, results]);
 
     const labeled = useMemo(() => {
         const favorites = ALL_SCHOOLS.filter((id) => favoriteIds.has(id));
@@ -269,7 +271,7 @@ const Home = () => {
     const loginChoices = commuting && choosingLogin && canOfferLoginToSave;
 
     const rowCount = loading ? TOP_COUNT : showAll ? rankedResults.length : Math.min(rankedResults.length, TOP_COUNT) + 1;
-    const nearbyHeader = nearbyHeaderHeight(steps);
+    const nearbyHeader = nearbyHeaderHeight(steps, nearby.hasPerPyeong);
     const sheetHeights = commuting
         ? // 손잡이, 제목, 슬라이더, 줄, 아래 여백
           { listHeight: 120 + Math.max(rowCount, 2) * ROW + 32 + (loginChoices ? 200 : 0) }
@@ -277,7 +279,7 @@ const Home = () => {
               listHeight: nearbyHeader + (stepPlaces?.length ?? PLACE_ROWS) * ROW + 20,
               // 다음 줄이 조금 보여야 더 있는 줄 안다
               restHeight: nearbyHeader + (PLACE_ROWS + 0.4) * ROW,
-              foldedHeight: 104,
+              foldedHeight: nearby.hasPerPyeong ? 158 : 104,
           };
     const canShowAll = commuting && showList && !loading && !showAll && rankedResults.length > TOP_COUNT;
     const loginError = loginFailed ? "로그인에 실패했어요. 다시 시도해 주세요." : null;
@@ -391,13 +393,21 @@ const Home = () => {
                 )}
 
                 {!commuting && showList && (
-                    <NearbyList steps={steps} index={nearby.stepIndex} onIndexChange={nearby.setStepIndex} onSelect={handleSelect} />
+                    <NearbyList
+                        steps={steps}
+                        index={nearby.stepIndex}
+                        onIndexChange={nearby.setStepIndex}
+                        metric={metric}
+                        onMetricChange={nearby.hasPerPyeong ? nearby.setMetric : null}
+                        onSelect={handleSelect}
+                    />
                 )}
                 {!commuting && place && school && (
                     <PlaceDetail
                         key={place.id}
                         place={place}
                         all={places!}
+                        metric={metric}
                         schoolName={shortUniversityName(school.id, school.name)}
                         onClose={clearSelection}
                     />

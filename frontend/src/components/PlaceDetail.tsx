@@ -1,18 +1,22 @@
 import React from "react";
-import { type NearbyPlace, compareToWalking, isWalk, timeLabel } from "../utils/nearby";
+import { METRICS, type Metric, type NearbyPlace, compareToWalking, isWalk, priceOf, timeLabel } from "../utils/nearby";
 import { dealMonths, formatRent } from "../utils/pages";
 import RoundButton from "./RoundButton";
 
 interface PlaceDetailProps {
     place: NearbyPlace;
     all: NearbyPlace[];
+    metric: Metric;
     schoolName: string;
     onClose: () => void;
 }
 
-const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, all, schoolName, onClose }) => {
-    const comparison = compareToWalking(place, all);
+const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, all, metric, schoolName, onClose }) => {
+    const comparison = compareToWalking(place, all, metric);
+    const other: Metric = metric === "rent" ? "perPyeong" : "rent";
+    const otherPrice = priceOf(place, other);
     const facts = [
+        ...(otherPrice ? [[METRICS[other].tab, `${METRICS[other].prefix} ${formatRent(otherPrice)}만 원`]] : []),
         [`${schoolName}까지`, timeLabel(place)],
         ...(isWalk(place) ? [] : [["가는 길", place.route]]),
         ["실제 계약", `${dealMonths()} ${place.deals.toLocaleString()}건`],
@@ -23,7 +27,8 @@ const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, all, schoolName, onClo
             <div className="-mr-1.5 flex items-start justify-between">
                 <h1 className="text-large font-bold tracking-[-0.02em]">
                     {place.name}
-                    <br />월 {formatRent(place.rent)}만 원
+                    <br />
+                    {METRICS[metric].prefix} {formatRent(priceOf(place, metric))}만 원
                 </h1>
                 <RoundButton icon="close" label="닫기" onClick={onClose} />
             </div>

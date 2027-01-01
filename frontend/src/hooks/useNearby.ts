@@ -1,11 +1,12 @@
 import { useMemo, useRef, useState } from "react";
-import { type NearbyPlace, buildSteps, fetchNearby } from "../utils/nearby";
+import { type Metric, type NearbyPlace, buildSteps, fetchNearby } from "../utils/nearby";
 import { SCHOOLS, type School } from "../utils/schools";
 
 export const useNearby = () => {
     const [school, setSchool] = useState<School | null>(null);
     const [places, setPlaces] = useState<NearbyPlace[] | null>(null);
-    const [stepIndex, setStepIndex] = useState(0);
+    const [minutes, setMinutes] = useState(0); // 슬라이더로 고른 시간. 탭마다 칸이 달라서 몇 번째 칸인지는 적지 않는다
+    const [metric, setMetric] = useState<Metric>("rent");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const seqRef = useRef(0); // 다른 학교를 고른 뒤에 도착한 옛 응답은 버린다
@@ -29,7 +30,7 @@ export const useNearby = () => {
         const seq = ++seqRef.current;
         setSchool(picked);
         setPlaces(null);
-        setStepIndex(0);
+        setMinutes(0);
         setLoading(true);
         setError(null);
         try {
@@ -44,6 +45,15 @@ export const useNearby = () => {
         }
     };
 
-    const steps = useMemo(() => (places ? buildSteps(places) : []), [places]);
-    return { school, places, steps, stepIndex, setStepIndex, loading, error, pick, reset };
+    const tabs = useMemo(
+        () => ({ rent: places ? buildSteps(places, "rent") : [], perPyeong: places ? buildSteps(places, "perPyeong") : [] }),
+        [places]
+    );
+    const hasPerPyeong = tabs.perPyeong.length > 0;
+    const shownMetric = hasPerPyeong ? metric : "rent";
+    const steps = tabs[shownMetric];
+    const stepIndex = Math.max(0, steps.filter((s) => s.minutes <= minutes).length - 1);
+    const setStepIndex = (index: number) => setMinutes(steps[index].minutes);
+
+    return { school, places, steps, stepIndex, setStepIndex, metric: shownMetric, setMetric, hasPerPyeong, loading, error, pick, reset };
 };
