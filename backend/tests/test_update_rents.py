@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 import update_rents
-from transit.table import neighborhoods_near
+from transit.table import commutes_from, neighborhoods_near, station_list
 from universities import UNIVERSITIES
 from update_rents import Deal, RentUnavailableError, parse_deals, recent_months, typical_rent
 
@@ -127,11 +127,32 @@ def test_saves_only_when_most_places_have_rent(monkeypatch, tmp_path, rent, save
         assert json.loads(file.read_text(encoding="utf-8"))["monthly"] == {"a": 1, "b": 2}
 
 
-def test_every_neighborhood_has_its_dongs():
+def test_too_many_requests_is_asked_again(monkeypatch):
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        return httpx.Response(429) if len(calls) == 1 else httpx.Response(200, text=_xml([("대흥동", 20, 1000, 60)] * 10))
+
+    monkeypatch.setattr(update_rents, "RETRY_SECONDS", 0)
+    _fake_http(monkeypatch, handler)
+    assert asyncio.run(update_rents.rent_in(DAEHEUNG))["monthly"] == 60
+
+
+def test_every_station_within_40_minutes_has_its_dongs():
     dongs = json.loads(update_rents.DONGS_FILE.read_text(encoding="utf-8"))
+    for s in station_list():
+        if min(c.minutes for c in commutes_from(s["lat"], s["lng"]).values()) <= 40:
+            assert dongs[f"{s['name']}-{s['lines'][0]}"], s["name"]
     for uni in UNIVERSITIES:
         for n in neighborhoods_near(uni["id"]):
             assert dongs[n["id"]], n["id"]
+
+
+def test_dongs_use_current_district_codes():
+    dongs = json.loads(update_rents.DONGS_FILE.read_text(encoding="utf-8"))
+    used = {district for pairs in dongs.values() for district, _ in pairs}
+    assert not used & {"28110", "28140", "28260", "41190", "41590"}
 
 
 def test_counts_multi_family_homes_and_villages(monkeypatch):

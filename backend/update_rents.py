@@ -6,7 +6,11 @@
 최근 계약을 모은다. 실거래 신고라서 부르는 값이 아니라 실제로 계약한 금액이다.
 
 station_dongs.json은 국가공간정보포털 법정동 경계(2023-07-29, github.com/KnellBalm/kr-admin-geojson)로 만들었다.
-2026년 7월에 바뀐 인천 중구(28110)는 제물포구(28125)로 고쳤다. 시군구가 또 바뀌면 이 파일도 고쳐야 한다.
+한 대학이라도 40분 안에 갈 수 있는 역이 모두 들어 있다.
+경계 자료보다 뒤에 바뀐 시군구는 새 코드로 고쳤다. 또 바뀌면 이 파일도 고쳐야 한다. 옛 코드로 물으면 오류 없이 0건이 온다.
+- 인천(2026년 7월): 중구·동구 → 제물포구 28125, 서구 → 서해구 28275
+- 화성(2026년 2월): 효행구 41593, 병점구 41595, 동탄구 41597
+- 부천(2024년 1월): 원미구 41192, 소사구 41194, 오정구 41196. 동이 어느 구인지 몰라도 되게 셋 다 적었다.
 
 한 달에 한 번 GitHub Actions가 실행해 rents.json을 고친다. 서버는 그 파일만 읽는다.
 """
@@ -16,6 +20,7 @@ import json
 import os
 import statistics
 import xml.etree.ElementTree as ET
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -24,8 +29,6 @@ from urllib.parse import unquote
 import httpx
 
 from http_client import http_client
-from transit.table import neighborhoods_near
-from universities import UNIVERSITIES
 
 RENTS_FILE = Path(__file__).with_name("rents.json")
 DONGS_FILE = Path(__file__).with_name("station_dongs.json")
@@ -42,6 +45,7 @@ MONTHS = 3
 ROOM_MAX_M2 = 40  # 혼자 사는 집으로 볼 크기
 DEPOSIT_MAX = 2000  # 만 원
 MIN_DEALS = 10
+RETRY_SECONDS = 2
 
 _KST = timezone(timedelta(hours=9))
 _deals: dict[tuple[str, str, str], list["Deal"]] = {}  # (종류, 시군구, 계약월) → 계약. 역마다 같은 구를 다시 받지 않게 둔다.
@@ -99,10 +103,14 @@ def parse_deals(body: str, area_field: str) -> tuple[list[Deal], int]:
 
 async def _get(url: str, params: dict) -> httpx.Response:
     # 가끔 20초 넘게 답이 없는데, 다시 물으면 바로 오는 때가 많다.
-    for last in (False, True):
+    # 한꺼번에 많이 물으면 429가 오는데, 잠깐 쉬면 풀린다.
+    for last in (False, False, True):
         try:
             async with _limit:
-                return await http_client().get(url, params=params, timeout=20.0)
+                res = await http_client().get(url, params=params, timeout=20.0)
+                if res.status_code != 429 or last:
+                    return res
+                await asyncio.sleep(RETRY_SECONDS)
         except httpx.HTTPError as e:
             if last or not isinstance(e, httpx.TransportError):
                 # httpx 오류 문구에는 인증키가 든 주소가 들어갈 수 있어 종류만 남긴다.
@@ -170,10 +178,9 @@ async def rent_in(dongs: set[tuple[str, str]]) -> dict | None:
 
 async def main() -> None:
     station_dongs = json.loads(DONGS_FILE.read_text(encoding="utf-8"))
-    ids = sorted({n["id"] for u in UNIVERSITIES for n in neighborhoods_near(u["id"])})
     found = {}
-    for id in ids:
-        rent = await rent_in({(district, dong) for district, dong in station_dongs[id]})
+    for id, dongs in station_dongs.items():
+        rent = await rent_in({(district, dong) for district, dong in dongs})
         if rent:
             found[id] = rent
     before = json.loads(RENTS_FILE.read_text(encoding="utf-8"))["monthly"]
@@ -187,7 +194,13 @@ async def main() -> None:
         "count": {id: rent["count"] for id, rent in found.items()},
     }
     RENTS_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"{len(ids)}곳 중 {len(found)}곳 저장, 본 계약 {data['rooms']}")
+    print(f"{len(station_dongs)}곳 중 {len(found)}곳 저장, 본 계약 {data['rooms']}")
+    counts = Counter()
+    for (_, district, _), deals in _deals.items():
+        counts[district] += len(deals)
+    empty = sorted(district for district, count in counts.items() if not count)
+    if empty:
+        print(f"계약이 하나도 없는 시군구 {empty} — 코드가 바뀌었는지 확인할 것")
 
 
 if __name__ == "__main__":
