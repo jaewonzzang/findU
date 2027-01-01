@@ -1,15 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate, useSearchParams, type Location } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { BrowserRouter as Router, Link, Routes, Route, useLocation, useNavigate, useSearchParams, type Location } from "react-router-dom";
 import Header from "./components/Header";
 import SearchField, { type Origin } from "./components/SearchField";
-import MapContainer from "./components/MapContainer";
+import MapContainer, { type Frame, type MapPin, SEOUL } from "./components/MapContainer";
 import Logo from "./components/Logo";
+import NearbyList, { nearbyHeaderHeight } from "./components/NearbyList";
+import PlaceDetail from "./components/PlaceDetail";
 import Sheet from "./components/Sheet";
 import SchoolDetail from "./components/SchoolDetail";
 import AuthButton from "./components/AuthButton";
 import LoginButtons from "./components/LoginButtons";
 import NavMenu from "./components/NavMenu";
-import type { LoginProvider } from "./api";
+import type { Coords, LoginProvider, SavedAddress } from "./api";
+import { UNIVERSITIES } from "./data/universities";
 import UniversityList from "./pages/UniversityList";
 import UniversityListModal from "./components/UniversityListModal";
 import About from "./pages/About";
@@ -18,27 +21,45 @@ import Rents from "./pages/Rents";
 import SchoolPage from "./pages/SchoolPage";
 import SavedAddresses from "./components/SavedAddresses";
 import ResultsList, { TOP_COUNT } from "./components/ResultsList";
-import type { Coords } from "./api";
 import { useSearch } from "./hooks/useSearch";
-import { useNeighborhoods } from "./hooks/useNeighborhoods";
+import { useNearby } from "./hooks/useNearby";
 import { useMobile } from "./hooks/useMobile";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { FavoritesProvider, useFavorites } from "./hooks/useFavorites";
-import { pageTitle } from "./utils/pages";
+import { SCHOOL_PAGES, formatRent, pageTitle } from "./utils/pages";
 import { SCHOOLS, matchSchools } from "./utils/schools";
 import { shortUniversityName } from "./utils/universityName";
-import type { CommuteResult, University } from "./types/university";
 import "./index.css";
 
-type Mode = "home" | "school";
-const MODES: [Mode, string][] = [
-    ["home", "집에서 대학"],
-    ["school", "대학에서 동네"],
-];
+const schoolPins: MapPin[] = SCHOOL_PAGES.map(({ id, short, average }) => {
+    const { lat, lng, name } = SCHOOLS.find((s) => s.id === id)!;
+    return { id, lat, lng, title: name, name: short, value: `${formatRent(average)}만` };
+});
+const NONE: string[] = [];
+const NO_ADDRESSES: SavedAddress[] = [];
+const LABEL_ORDER = UNIVERSITIES.map((u) => u.id);
+const ALL_SCHOOLS = SCHOOLS.map((s) => s.id);
+const PLACE_LABELS = 10; // 동네는 많아서 지도에 이만큼만 적는다
+const PLACE_ROWS = 4; // 처음에 보이는 동네 수. 지도도 이 동네들을 비춘다
+const ROW = 52;
+const CLOSE_UP = 15;
 
+// 로그인은 페이지를 떠났다 돌아오므로 보던 것을 잠시 보관한다.
+const PENDING_KEY = "findu:pendingOrigin";
+function takePending(): Partial<Origin> | null {
+    try {
+        const pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) ?? "null");
+        sessionStorage.removeItem(PENDING_KEY);
+        return pending;
+    } catch {
+        return null;
+    }
+}
+
+// "/"는 대학 근처 월세, "/commute"는 집에서 가까운 대학. 지도를 다시 부르지 않게 한 화면이 둘 다 맡는다.
 const Home = () => {
-    const [mode, setMode] = useState<Mode>("home");
-    const nearby = useNeighborhoods();
+    const commuting = useLocation().pathname === "/commute";
+    const nearby = useNearby();
     const [maxMinutes, setMaxMinutes] = useState<number>(60);
     const { search, reset, results, homeLocation, loading, error, needsLogin } = useSearch();
     const { user, loading: authLoading, providers, login } = useAuth();
@@ -46,20 +67,21 @@ const Home = () => {
     const { addresses, save, remove, removeAll, favoriteIds } = useFavorites();
     const [origin, setOrigin] = useState<Origin | null>(null);
     const [actionError, setActionError] = useState<string | null>(null);
-    // 리스트와 지도가 공유하는 선택 대학. 한쪽에서 고르면 다른 쪽도 강조된다.
-    const [selectedUniversityId, setSelectedUniversityId] = useState<string | null>(null);
+    // 리스트와 지도가 공유하는 선택. 한쪽에서 고르면 다른 쪽도 강조된다.
+    const [selectedId, setSelectedId] = useState<string | null>(null);
     const [showAll, setShowAll] = useState(false);
     const mobile = useMobile();
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
-    const [loginFailed, setLoginFailed] = useState<boolean>(
-        searchParams.get("login") === "failed"
-    );
+    const [loginFailed, setLoginFailed] = useState<boolean>(searchParams.get("login") === "failed");
 
     useEffect(() => {
         if (searchParams.get("login") !== "failed") return;
-        searchParams.delete("login");
-        setSearchParams(searchParams, { replace: true });
+        if (takePending()) navigate("/commute", { replace: true });
+        else {
+            searchParams.delete("login");
+            setSearchParams(searchParams, { replace: true });
+        }
         const timer = setTimeout(() => setLoginFailed(false), 4000);
         return () => clearTimeout(timer);
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -71,19 +93,19 @@ const Home = () => {
         if (!picked) return;
         searchParams.delete("school");
         setSearchParams(searchParams, { replace: true });
-        setMode("school");
         nearby.pick(picked.name);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    // 한쪽 결과는 다른 쪽을 보는 동안에도 남겨 둔다. 돌아올 때 다시 검색하면 하루 횟수를 쓰기 때문이다.
+    useEffect(() => setSelectedId(null), [commuting]);
+
     const handleReset = () => {
-        setMode("home");
         nearby.reset();
         reset();
         setOrigin(null);
-        setSelectedUniversityId(null);
+        setSelectedId(null);
         setMaxMinutes(60);
-        navigate("/", { state: null, replace: true });
     };
 
     const handleSearch = (label: string, coords?: Coords) => {
@@ -96,7 +118,7 @@ const Home = () => {
         if (isShown) return;
         setOrigin({ label, coords });
         setShowAll(false);
-        setSelectedUniversityId(null);
+        setSelectedId(null);
         search(label, coords);
     };
 
@@ -115,10 +137,9 @@ const Home = () => {
 
     // 저장할 수 있는 건 결과가 나온 출발지뿐이다. 이미 저장한 주소면 버튼을 숨긴다.
     const hasSavableOrigin = !!origin && !!homeLocation && !loading;
-    const canSaveCurrent =
-        !!user && hasSavableOrigin && !addresses.some((a) => a.address === origin.label);
+    const canSaveCurrent = !!user && hasSavableOrigin && !addresses.some((a) => a.address === origin.label);
 
-    // 지도와 같은 기준(maxMinutes)으로 거른 뒤 가까운 순으로 세운다 — 이게 findU의 "순위"다.
+    // 지도와 같은 기준(maxMinutes)으로 거른 뒤 가까운 순으로 세운다.
     const rankedResults = useMemo(
         () =>
             (results ?? [])
@@ -127,65 +148,22 @@ const Home = () => {
         [results, maxMinutes]
     );
 
-    // 한쪽 결과는 다른 쪽을 보는 동안에도 남겨 둔다. 돌아올 때 다시 검색하면 하루 횟수를 쓰기 때문이다.
-    const isSchoolMode = mode === "school";
-    const handleModeChange = (next: Mode) => {
-        if (next === mode) return;
-        setMode(next);
-        setSelectedUniversityId(null);
-    };
-
-    // 동네도 대학과 같은 목록과 지도에 그린다.
-    const places = useMemo<University[]>(
-        () => (nearby.neighborhoods ?? []).map((n) => ({ id: n.id, name: n.name, address: "", lat: n.lat, lng: n.lng })),
-        [nearby.neighborhoods]
-    );
-    const placeResults = useMemo<CommuteResult[] | null>(
-        () =>
-            nearby.neighborhoods?.map((n) => ({
-                university_id: n.id,
-                university_name: n.name,
-                university_address: "",
-                duration_minutes: n.duration_minutes,
-                transport_mode: "transit",
-                route_summary: n.route_summary,
-            })) ?? null,
-        [nearby.neighborhoods]
-    );
-    const rents = useMemo(
-        () => new Map((nearby.neighborhoods ?? []).flatMap((n) => (n.monthly_rent ? [[n.id, n.monthly_rent] as const] : []))),
-        [nearby.neighborhoods]
-    );
-    const { school } = nearby;
-    const schoolOrigin = useMemo<Origin | null>(() => (school ? { label: school.name } : null), [school]);
-    const schoolLabel = school ? shortUniversityName(school.id, school.name) : "";
-    // 캠퍼스가 붙은 이름은 "경희대학교 국제캠퍼스에서"로 읽히게 한다.
-    const schoolTitle = school?.name.includes(" ") ? `${school.name}캠퍼스` : school?.name;
+    const { school, places, steps } = nearby;
+    const schoolOrigin = useMemo<Origin | null>(() => school && { label: school.name }, [school]);
+    const stepPlaces = steps[nearby.stepIndex]?.places ?? null;
+    const place = places?.find((p) => p.id === selectedId) ?? null;
 
     const handlePickSchool = (name: string) => {
-        setSelectedUniversityId(null);
+        setSelectedId(null);
         nearby.pick(name);
     };
-    // 학교를 고르기 전에는 지도의 학교 핀을 눌러도 고를 수 있다. 지도 effect 의존성이라 참조를 고정한다.
-    const pickSchoolRef = useRef(handlePickSchool);
-    pickSchoolRef.current = handlePickSchool;
-    const handlePickPin = useCallback((id: string) => {
-        const pinned = SCHOOLS.find((s) => s.id === id);
-        if (pinned) pickSchoolRef.current(pinned.name);
-    }, []);
 
-    const showResultsPanel = isSchoolMode
-        ? nearby.loading || nearby.neighborhoods !== null
-        : loading || results !== null;
-
-    // 로그인은 주소를 저장하거나 하루 검색 횟수를 다 썼을 때 요구한다. 로그인은 페이지를 떠났다 돌아오므로
-    // 검색하던 주소를 잠시 보관했다가, 돌아오면 같은 결과를 다시 띄워준다.
-    const PENDING_KEY = "findu:pendingOrigin";
+    // 저장하거나 하루 검색 횟수를 다 썼을 때 로그인을 권한다. 돌아오면 같은 결과를 다시 띄워준다.
     const canOfferLoginToSave = !user && !authLoading && hasSavableOrigin;
-    const handleLoginAndReturn = (provider: LoginProvider) => {
-        if (!origin) return;
+    const handleLogin = (provider: LoginProvider) => {
         try {
-            sessionStorage.setItem(PENDING_KEY, JSON.stringify({ ...origin, coords: homeLocation ?? origin.coords }));
+            const pending = origin ? { ...origin, coords: homeLocation ?? origin.coords } : {};
+            if (commuting) sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending));
         } catch {
             /* 저장소를 못 쓰면 복귀 후 다시 검색하면 된다 */
         }
@@ -193,22 +171,20 @@ const Home = () => {
     };
     useEffect(() => {
         if (authLoading || !user) return;
-        let pending: Origin | null = null;
-        try {
-            pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) ?? "null");
-            sessionStorage.removeItem(PENDING_KEY);
-        } catch {
-            pending = null;
-        }
-        if (pending) handleSearch(pending.label, pending.coords);
+        const pending = takePending();
+        if (!pending) return;
+        navigate("/commute", { replace: true });
+        if (pending.label) handleSearch(pending.label, pending.coords);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [authLoading, user]);
 
-    // 같은 대학을 다시 누르면 선택 해제. MapContainer effect 의존성이라 참조를 고정한다.
-    const handleSelectUniversity = useCallback((id: string) => {
-        setSelectedUniversityId((prev) => (prev === id ? null : id));
-    }, []);
-    const handleClearSelection = useCallback(() => setSelectedUniversityId(null), []);
+    const clearSelection = () => setSelectedId(null);
+    // 같은 것을 다시 누르면 선택 해제. 학교를 고르기 전에는 지도의 학교를 눌러도 고를 수 있다.
+    const handleSelect = (id: string) => {
+        const pinned = !commuting && !places && SCHOOLS.find((s) => s.id === id);
+        if (pinned) handlePickSchool(pinned.name);
+        else setSelectedId((prev) => (prev === id ? null : id));
+    };
 
     const handleSaveCurrent = () => {
         if (!origin || !homeLocation) return;
@@ -222,170 +198,223 @@ const Home = () => {
         : canOfferLoginToSave
           ? {
                 label: "로그인하고 저장",
-                onClick: () =>
-                    providers.length > 1 ? setChoosingLogin((open) => !open) : handleLoginAndReturn(providers[0] ?? "kakao"),
+                onClick: () => (providers.length > 1 ? setChoosingLogin((open) => !open) : handleLogin(providers[0] ?? "kakao")),
             }
           : null;
 
     // 지금 보던 찾기만 지우고 처음 화면으로 돌아간다. 다른 쪽 결과는 남겨 둔다.
     const handleClear = () => {
-        setSelectedUniversityId(null);
+        setSelectedId(null);
+        if (!commuting) return nearby.reset();
         setChoosingLogin(false);
-        if (isSchoolMode) return nearby.reset();
         setOrigin(null);
         reset();
     };
 
+    // ---- 지도 ----
+    const pins = useMemo<MapPin[]>(() => {
+        if (!commuting) {
+            if (!school) return schoolPins;
+            return (places ?? []).map((p) => ({
+                ...p,
+                title: p.name,
+                name: p.name.replace(/역(?= |$)/, ""),
+                value: `${formatRent(p.rent)}만`,
+            }));
+        }
+        const minutes = new Map(results?.map((r) => [r.university_id, r.duration_minutes]));
+        return SCHOOLS.map(({ id, lat, lng, name }) => ({ id, lat, lng, title: name, value: minutes.get(id)?.toString() }));
+    }, [commuting, school, places, results]);
+
+    const labeled = useMemo(() => {
+        const favorites = ALL_SCHOOLS.filter((id) => favoriteIds.has(id));
+        if (!commuting) return stepPlaces ? stepPlaces.map((p) => p.id) : [...favorites, ...LABEL_ORDER];
+        const listed = rankedResults.slice(0, showAll ? undefined : TOP_COUNT).map((r) => r.university_id);
+        // 관심 대학은 시간으로 걸러도 계속 보여준다.
+        return [...listed, ...favorites];
+    }, [commuting, stepPlaces, favoriteIds, rankedResults, showAll]);
+
+    const dots = useMemo(() => {
+        if (!commuting) return NONE; // 확대하면 글씨가 나타난다
+        return results ? rankedResults.map((r) => r.university_id) : ALL_SCHOOLS;
+    }, [commuting, results, rankedResults]);
+
+    const frame = useMemo<Frame | null>(() => {
+        if (!commuting) {
+            if (!school) return SEOUL;
+            if (place) return { points: [school, place], maxZoom: CLOSE_UP };
+            return stepPlaces && { points: [school, ...stepPlaces.slice(0, PLACE_ROWS)], maxZoom: CLOSE_UP };
+        }
+        const picked = SCHOOLS.find((s) => s.id === selectedId);
+        if (picked) return { points: [picked], maxZoom: CLOSE_UP };
+        if (!results) return loading ? null : SEOUL;
+        if (!homeLocation) return null;
+        const listed = rankedResults
+            .slice(0, showAll ? undefined : TOP_COUNT)
+            .flatMap((r) => SCHOOLS.find((s) => s.id === r.university_id) ?? []);
+        return { points: [homeLocation, ...listed], maxZoom: 14 };
+        // 통학 시간 슬라이더는 1분마다 바뀌어서, 움직일 때마다 지도가 따라가면 어지럽다.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [commuting, school, place, stepPlaces, selectedId, results, loading, homeLocation, showAll]);
+
+    // ---- 시트 ----
+    const showResults = commuting ? loading || results !== null : nearby.loading || places !== null;
     // 휴대폰에서 학교를 고르면 목록 대신 그 학교를 보여준다. PC는 자리가 넓어 목록에서 강조만 한다.
-    const detailId = mobile && !isSchoolMode ? selectedUniversityId : null;
-    const showList = showResultsPanel && !detailId;
+    const detailId = mobile && commuting ? selectedId : null;
+    const showList = showResults && !detailId && !place;
+    const searching = showResults || !!detailId; // 첫 화면이 아니다
     const [expandedId, setExpandedId] = useState<string | null>(null);
     const detailExpanded = detailId !== null && expandedId === detailId;
-    const listed = isSchoolMode ? (placeResults ?? []) : rankedResults;
-    const rowCount = loading || nearby.loading ? TOP_COUNT : isSchoolMode || showAll ? listed.length : Math.min(listed.length, TOP_COUNT) + 1;
-    const loginChoices = !isSchoolMode && choosingLogin && canOfferLoginToSave;
-    // 손잡이, 제목, 슬라이더, 줄, 아래 여백
-    const listHeight = 68 + (isSchoolMode ? 0 : 52) + Math.max(rowCount, 2) * 52 + 32 + (loginChoices ? 200 : 0);
+    const loginChoices = commuting && choosingLogin && canOfferLoginToSave;
+
+    const rowCount = loading ? TOP_COUNT : showAll ? rankedResults.length : Math.min(rankedResults.length, TOP_COUNT) + 1;
+    const nearbyHeader = nearbyHeaderHeight(steps);
+    const sheetHeights = commuting
+        ? // 손잡이, 제목, 슬라이더, 줄, 아래 여백
+          { listHeight: 120 + Math.max(rowCount, 2) * ROW + 32 + (loginChoices ? 200 : 0) }
+        : {
+              listHeight: nearbyHeader + (stepPlaces?.length ?? PLACE_ROWS) * ROW + 20,
+              // 다음 줄이 조금 보여야 더 있는 줄 안다
+              restHeight: nearbyHeader + (PLACE_ROWS + 0.4) * ROW,
+              foldedHeight: 104,
+          };
+    const canShowAll = commuting && showList && !loading && !showAll && rankedResults.length > TOP_COUNT;
+    const loginError = loginFailed ? "로그인에 실패했어요. 다시 시도해 주세요." : null;
 
     return (
         <div className="relative h-[100dvh] overflow-hidden">
             {/* isolate: 지도 핀의 z-index가 시트 위로 올라오지 않게 가둔다 */}
             <div className="absolute inset-0 isolate">
                 <MapContainer
-                    homeLocation={isSchoolMode ? school : homeLocation}
-                    homeLabel={isSchoolMode ? schoolLabel : undefined}
-                    universities={isSchoolMode && placeResults ? places : SCHOOLS}
-                    commuteResults={isSchoolMode ? placeResults : results}
-                    selectedUniversityId={selectedUniversityId}
-                    nameSelected={!detailId}
-                    onSelectUniversity={isSchoolMode && !placeResults ? handlePickPin : handleSelectUniversity}
-                    onMapClick={handleClearSelection}
-                    maxMinutes={isSchoolMode ? Infinity : maxMinutes}
-                    labelCount={isSchoolMode || !showAll ? TOP_COUNT : Infinity}
-                    savedAddresses={addresses}
-                    favoriteUniversityIds={favoriteIds}
+                    pins={pins}
+                    labeled={labeled}
+                    maxLabels={!commuting && school ? PLACE_LABELS : Infinity}
+                    dots={dots}
+                    litId={selectedId ?? (commuting ? null : (stepPlaces?.[0].id ?? null))}
+                    nameLit={commuting && !detailId}
+                    home={commuting ? homeLocation : null}
+                    school={commuting ? null : school}
+                    savedAddresses={commuting ? addresses : NO_ADDRESSES}
+                    frame={frame}
+                    onSelect={handleSelect}
+                    onMapClick={clearSelection}
                 />
             </div>
 
             <Sheet
                 mode={showList ? "list" : "fit"}
-                listHeight={listHeight}
-                openKey={`${mode}-${isSchoolMode ? school?.id : origin?.label}-${loading || nearby.loading}-${detailId}`}
+                {...sheetHeights}
+                foldedHeight={showList ? sheetHeights.foldedHeight : undefined}
+                openKey={`${commuting ? origin?.label : school?.id}-${commuting}-${loading || nearby.loading}-${detailId ?? place?.id}`}
                 expanded={detailExpanded}
                 onExpand={
                     detailId
                         ? detailExpanded
                             ? undefined
                             : () => setExpandedId(detailId)
-                        : showList && !isSchoolMode && !loading && !showAll && rankedResults.length > TOP_COUNT
+                        : canShowAll
                           ? () => setShowAll(true)
                           : undefined
                 }
                 onRest={() => setExpandedId(null)}
-                onDismiss={detailId ? handleClearSelection : undefined}
+                onDismiss={detailId || place ? clearSelection : undefined}
             >
-                <h1 className="sr-only">집에서 가까운 대학, 대학에서 가까운 동네 찾기</h1>
                 <div
-                    className={`mb-3 h-11 items-center justify-between pl-5 pr-3.5 md:flex md:shrink-0 md:pl-6 md:pr-4 md:pt-4 md:box-content ${
-                        showResultsPanel || detailId ? "hidden" : "flex"
+                    className={`h-11 items-center justify-between pl-5 pr-3.5 md:mb-3 md:flex md:shrink-0 md:pl-6 md:pr-4 md:pt-4 md:box-content ${
+                        searching ? "hidden" : "flex"
                     }`}
                 >
-                    <button type="button" onClick={handleReset} aria-label="findU 처음으로" className="-m-2 p-2 transition-opacity active:opacity-50">
+                    <Link to="/" onClick={handleReset} aria-label="findU 처음으로" className="-m-2 p-2 transition-opacity active:opacity-50">
                         <Logo />
-                    </button>
+                    </Link>
                     <div className="relative flex items-center">
-                        <AuthButton inSheet onLogin={origin ? handleLoginAndReturn : undefined} />
+                        {(commuting || user) && <AuthButton inSheet onLogin={handleLogin} />}
                         <NavMenu />
                     </div>
                 </div>
 
+                {!searching && (
+                    <h1 className="enter px-5 pb-5 pt-5 text-large font-bold tracking-[-0.02em] md:px-6 md:pb-4 md:pt-0">
+                        {commuting ? (
+                            "집에서 가까운 대학"
+                        ) : (
+                            <>
+                                대학 근처 자취방,
+                                <br />
+                                실제로 계약된 월세
+                            </>
+                        )}
+                    </h1>
+                )}
+
                 <div className={`shrink-0 px-5 md:block md:px-6 ${detailId ? "hidden" : ""}`}>
-                    {isSchoolMode ? (
-                        <SearchField
-                            key="school"
-                            origin={schoolOrigin}
-                            onSearch={handlePickSchool}
-                            loading={nearby.loading}
-                            error={nearby.error}
-                            placeholder="대학 이름"
-                            label="대학"
-                            floating={showResultsPanel}
-                            onClear={handleClear}
-                            matchOptions={matchSchools}
-                        />
-                    ) : (
+                    {commuting ? (
                         <SearchField
                             key="home"
                             origin={origin}
                             onSearch={handleSearch}
                             loading={loading}
-                            error={error ?? actionError ?? (loginFailed ? "로그인에 실패했어요. 다시 시도해 주세요." : null)}
+                            error={error ?? actionError ?? loginError}
                             placeholder="집 주소나 가까운 역"
                             label="출발지"
-                            floating={showResultsPanel}
+                            floating={showResults}
                             onClear={handleClear}
                         />
-                    )}
-                </div>
-
-                <div className={`shrink-0 px-5 pb-7 md:block md:px-6 ${showResultsPanel ? "md:pb-0" : "md:pb-6"} ${showResultsPanel || detailId ? "hidden" : ""}`}>
-                    <div role="group" aria-label="찾는 방법" className="relative grid h-11 grid-cols-2 rounded-xl bg-fill p-[3px]">
-                        {/* 고른 쪽으로 미끄러지는 흰 판 */}
-                        <span
-                            aria-hidden
-                            className="absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-[9px] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.14)] transition-transform duration-300 [transition-timing-function:var(--ease)]"
-                            style={{ transform: isSchoolMode ? "translateX(100%)" : undefined }}
+                    ) : (
+                        <SearchField
+                            key="school"
+                            origin={schoolOrigin}
+                            onSearch={handlePickSchool}
+                            loading={nearby.loading}
+                            error={nearby.error ?? loginError}
+                            placeholder="대학 이름"
+                            label="대학"
+                            floating={showResults}
+                            onClear={handleClear}
+                            matchOptions={matchSchools}
                         />
-                        {MODES.map(([value, label]) => (
-                            <button
-                                key={value}
-                                type="button"
-                                aria-pressed={mode === value}
-                                onClick={() => handleModeChange(value)}
-                                className={`relative rounded-[9px] transition-colors ${mode === value ? "font-semibold" : "text-sub hover:text-ink"}`}
-                            >
-                                {label}
-                            </button>
-                        ))}
-                    </div>
-                    {!isSchoolMode && needsLogin && !user && (
-                        <div className="enter mt-3.5">
-                            <LoginButtons onLogin={handleLoginAndReturn} />
-                        </div>
-                    )}
-                    {!isSchoolMode && (
-                        <SavedAddresses addresses={addresses} onSelect={handleSearch} onRemove={remove} onRemoveAll={removeAll} />
                     )}
                 </div>
 
-                {showList && isSchoolMode && (
-                    <ResultsList
-                        key="school"
-                        results={placeResults ?? []}
-                        loading={nearby.loading}
-                        title={nearby.loading ? "가까운 동네 찾는 중" : `${schoolTitle}에서 가까운 동네`}
-                        rents={rents}
-                        selectedId={selectedUniversityId}
-                        onSelect={handleSelectUniversity}
-                        saveAction={null}
-                        showAll
-                        onShowAll={() => {}}
+                {!searching && (
+                    <div className="shrink-0 px-5 pb-4 md:px-6 md:pb-3">
+                        {commuting && needsLogin && !user && (
+                            <div className="enter">
+                                <LoginButtons onLogin={handleLogin} />
+                            </div>
+                        )}
+                        {commuting && (
+                            <SavedAddresses addresses={addresses} onSelect={handleSearch} onRemove={remove} onRemoveAll={removeAll} />
+                        )}
+                    </div>
+                )}
+
+                {!commuting && showList && (
+                    <NearbyList steps={steps} index={nearby.stepIndex} onIndexChange={nearby.setStepIndex} onSelect={handleSelect} />
+                )}
+                {!commuting && place && school && (
+                    <PlaceDetail
+                        key={place.id}
+                        place={place}
+                        all={places!}
+                        schoolName={shortUniversityName(school.id, school.name)}
+                        onClose={clearSelection}
                     />
                 )}
-                {showList && !isSchoolMode && (
+                {commuting && showList && (
                     <ResultsList
-                        key="home"
                         results={rankedResults}
                         loading={loading}
                         title={loading ? "통학 시간 계산 중" : `${maxMinutes}분 안에 ${rankedResults.length}곳`}
-                        slider={{ minutes: maxMinutes, onChange: setMaxMinutes }}
-                        selectedId={selectedUniversityId}
-                        onSelect={handleSelectUniversity}
+                        minutes={maxMinutes}
+                        onMinutesChange={setMaxMinutes}
+                        selectedId={selectedId}
+                        onSelect={handleSelect}
                         saveAction={saveAction}
                         showAll={showAll}
                         onShowAll={() => setShowAll(true)}
                     >
-                        {loginChoices && <LoginButtons onLogin={handleLoginAndReturn} />}
+                        {loginChoices && <LoginButtons onLogin={handleLogin} />}
                     </ResultsList>
                 )}
                 {detailId && (
@@ -394,14 +423,14 @@ const Home = () => {
                         id={detailId}
                         result={results?.find((r) => r.university_id === detailId) ?? null}
                         expanded={detailExpanded}
-                        onClose={handleClearSelection}
+                        onClose={clearSelection}
                         onShowPlaces={() => {
                             const picked = SCHOOLS.find((s) => s.id === detailId);
                             if (!picked) return;
-                            setMode("school");
                             handlePickSchool(picked.name);
+                            navigate("/");
                         }}
-                        onLogin={origin ? handleLoginAndReturn : login}
+                        onLogin={handleLogin}
                     />
                 )}
             </Sheet>
@@ -413,7 +442,7 @@ const ConditionalHeader = () => {
     const location = useLocation();
     const state = location.state as { backgroundLocation?: Location } | null;
     const effectivePath = state?.backgroundLocation?.pathname ?? location.pathname;
-    if (effectivePath === "/") return null;
+    if (effectivePath === "/" || effectivePath === "/commute") return null;
     return <Header />;
 };
 
@@ -432,7 +461,10 @@ const AppContent = () => {
             <div className="min-h-screen">
                 <ConditionalHeader />
                 <Routes location={backgroundLocation || location}>
-                    <Route path="/" element={<Home />} />
+                    <Route element={<Home />}>
+                        <Route path="/" />
+                        <Route path="/commute" />
+                    </Route>
                     <Route path="/universities" element={<UniversityList />} />
                     <Route path="/schools/:school" element={<SchoolPage />} />
                     <Route path="/rents" element={<Rents />} />

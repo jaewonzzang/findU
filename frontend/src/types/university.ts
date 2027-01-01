@@ -2,14 +2,6 @@
 
 export type TransportMode = "transit";
 
-export interface University {
-    id: string;
-    name: string;
-    address: string;
-    lat: number;
-    lng: number;
-}
-
 export interface CommuteResult {
     university_id: string;
     university_name: string;

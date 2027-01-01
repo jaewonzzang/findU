@@ -1,6 +1,6 @@
 import re
 
-from school_pages import PAGES_FILE, build, dump
+from school_pages import NEARBY_DIR, PAGES_FILE, WALK, build, build_nearby, dump, dump_nearby
 from universities import UNIVERSITIES
 
 
@@ -23,3 +23,20 @@ def test_frontend_has_the_same_locations():
     assert {id: (float(lat), float(lng)) for id, lat, lng in found} == {
         u["id"]: (u["lat"], u["lng"]) for u in UNIVERSITIES
     }
+
+
+def test_nearby_files_are_up_to_date():
+    nearby = build_nearby()
+    assert {f.stem for f in NEARBY_DIR.glob("*.json")} == set(nearby)
+    for id, places in nearby.items():
+        saved = (NEARBY_DIR / f"{id}.json").read_text(encoding="utf-8")
+        assert saved == dump_nearby(places), "python school_pages.py를 다시 실행해야 한다"
+        assert places, id
+        assert [p["rent"] for p in places] == sorted(p["rent"] for p in places)
+        assert len({p["name"] for p in places}) == len(places), id
+
+
+def test_nearby_reaches_past_walking_distance():
+    sogang = {p["name"]: p for p in build_nearby()["sogang"]}
+    assert sogang["대흥역"]["route"] == WALK
+    assert 20 <= sogang["증산역"]["minutes"] <= 32

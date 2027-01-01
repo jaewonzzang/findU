@@ -82,6 +82,12 @@ export function monthsLabel(): string {
     return `${year(first)}${month(first)}부터 ${year(first) === year(last) ? "" : year(last)}${month(last)}까지`;
 }
 
+// "10~12월"처럼 월세를 본 기간을 짧게 적는다.
+export function dealMonths(): string {
+    const [first, last] = [data.months[0], data.months[data.months.length - 1]].map((m) => Number(m.slice(4)));
+    return `${first}~${last}월`;
+}
+
 // 순서만 정하면 되므로 위도와 경도 차이로 어림한다.
 export function nearbySchools(id: string, count: number): SchoolPageData[] {
     const from = UNIVERSITIES.find((u) => u.id === id)!;
@@ -101,8 +107,13 @@ export interface PageMeta {
 
 const HOME: PageMeta = {
     path: "/",
-    title: "findU · 집에서 가까운 대학, 대학 근처 자취 월세 찾기",
-    description: "우리 집에서 서울·수도권 대학 38곳까지 통학 시간과, 학교 근처 동네 월세를 알려줘요.",
+    title: "findU · 대학 근처 자취방, 실제로 계약된 월세",
+    description: "학교를 고르면 근처 동네 월세를 싼 순으로 보여줘요. 호가가 아니라 국토교통부에 신고된 실제 계약이에요. 서울·수도권 대학 38곳.",
+};
+const COMMUTE: PageMeta = {
+    path: "/commute",
+    title: "집에서 가까운 대학 찾기, 통학 시간 비교 | findU",
+    description: "집 주소나 가까운 역을 넣으면 서울·수도권 대학 38곳까지 걸리는 시간을 가까운 순으로 보여줘요.",
 };
 
 function schoolMeta(school: SchoolPageData): PageMeta {
@@ -118,6 +129,7 @@ function schoolMeta(school: SchoolPageData): PageMeta {
 
 export const PAGE_METAS: PageMeta[] = [
     HOME,
+    COMMUTE,
     ...SCHOOL_PAGES.map(schoolMeta),
     {
         path: "/rents",
@@ -132,7 +144,7 @@ export const PAGE_METAS: PageMeta[] = [
     {
         path: "/about",
         title: "소개 | findU",
-        description: "findU가 통학 시간과 학교 근처 월세를 어떻게 구하는지 알려줘요.",
+        description: "findU가 학교 근처 월세와 통학 시간을 어떻게 구하는지 알려줘요.",
     },
     { path: "/privacy", title: "개인정보처리방침 | findU", description: "findU 개인정보처리방침" },
 ];

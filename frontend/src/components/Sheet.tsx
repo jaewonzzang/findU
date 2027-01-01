@@ -9,6 +9,8 @@ interface SheetProps {
     // fit: 내용만큼, list: 화면의 반쯤. 둘 다 접고 더 펼칠 수 있다
     mode: "fit" | "list";
     listHeight: number; // 목록이 짧으면 이만큼만 올라온다
+    restHeight?: number; // 처음에는 이만큼만 올라온다. 없으면 화면의 반쯤
+    foldedHeight?: number; // 접었을 때 제목이 보이는 높이
     openKey: string; // 바뀌면 접어 둔 시트도 처음 높이로 편다
     expanded?: boolean; // fit일 때 내용을 더 보여주는 중인지
     onExpand?: () => void; // 위로 끌면 내용을 더 보여준다. 더 보여줄 게 없으면 넘기지 않는다
@@ -32,7 +34,7 @@ interface Drag {
 // 휴대폰에서는 아래에서 올라오는 시트, PC에서는 왼쪽에 뜬 카드.
 // 네이버 지도처럼 시트 어디를 잡고 끌어도 움직인다. 다 펼친 뒤에는 목록이 스크롤된다.
 // 지도는 data-height를 읽어 시트에 가리지 않는 곳에 학교를 맞춘다. 움직이는 중에도 도착할 높이가 적혀 있다.
-const Sheet: React.FC<SheetProps> = ({ mode, listHeight, openKey, expanded = false, onExpand, onRest, onDismiss, children }) => {
+const Sheet: React.FC<SheetProps> = ({ mode, listHeight, restHeight, foldedHeight, openKey, expanded = false, onExpand, onRest, onDismiss, children }) => {
     const mobile = useMobile();
     const sheetRef = useRef<HTMLElement>(null);
     const innerRef = useRef<HTMLDivElement>(null);
@@ -41,8 +43,8 @@ const Sheet: React.FC<SheetProps> = ({ mode, listHeight, openKey, expanded = fal
     const [step, setStep] = useState(1);
     const [dragHeight, setDragHeight] = useState<number | null>(null);
 
-    const collapsed = mode === "list" ? 92 : 76;
-    const rest = mode === "list" ? Math.min(Math.round(screen * HALF), listHeight) : fit.rest;
+    const collapsed = foldedHeight ?? (mode === "list" ? 92 : 76);
+    const rest = mode === "list" ? Math.min(Math.round(screen * HALF), restHeight ?? listHeight, listHeight) : fit.rest;
     const full = Math.max(rest ?? 0, Math.min(screen - TOP_GAP, mode === "list" ? listHeight : fit.full));
     const height = rest === null ? null : [collapsed, rest, full][step];
 
