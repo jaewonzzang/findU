@@ -45,11 +45,12 @@ MONTHS = 3
 ROOM_MAX_M2 = 40  # 혼자 사는 집으로 볼 크기
 DEPOSIT_MAX = 2000  # 만 원
 MIN_DEALS = 10
+ATTEMPTS = 6
 RETRY_SECONDS = 2
 
 _KST = timezone(timedelta(hours=9))
 _deals: dict[tuple[str, str, str], list["Deal"]] = {}  # (종류, 시군구, 계약월) → 계약. 역마다 같은 구를 다시 받지 않게 둔다.
-_limit = asyncio.Semaphore(5)
+_limit = asyncio.Semaphore(3)
 
 
 class RentUnavailableError(Exception):
@@ -102,19 +103,19 @@ def parse_deals(body: str, area_field: str) -> tuple[list[Deal], int]:
 
 
 async def _get(url: str, params: dict) -> httpx.Response:
-    # 가끔 20초 넘게 답이 없는데, 다시 물으면 바로 오는 때가 많다.
-    # 한꺼번에 많이 물으면 429가 오는데, 잠깐 쉬면 풀린다.
-    for last in (False, False, True):
+    # 가끔 답이 없거나(시간 초과) 너무 많이 물었다고(429) 한다. 갈수록 길게 쉬었다가 다시 묻는다.
+    for attempt in range(ATTEMPTS):
+        last = attempt == ATTEMPTS - 1
         try:
             async with _limit:
                 res = await http_client().get(url, params=params, timeout=20.0)
-                if res.status_code != 429 or last:
-                    return res
-                await asyncio.sleep(RETRY_SECONDS)
+            if res.status_code != 429 or last:
+                return res
         except httpx.HTTPError as e:
             if last or not isinstance(e, httpx.TransportError):
                 # httpx 오류 문구에는 인증키가 든 주소가 들어갈 수 있어 종류만 남긴다.
                 raise RentUnavailableError(type(e).__name__) from None
+        await asyncio.sleep(RETRY_SECONDS * 2**attempt)
 
 
 async def deals_in(source: str, district: str, month: str) -> list[Deal]:

@@ -26,6 +26,7 @@ def _xml(items, total=None):
 def clean(monkeypatch):
     update_rents._deals.clear()
     monkeypatch.setenv("DATA_GO_KR_KEY", "a%2Bb%3D%3D")
+    monkeypatch.setattr(update_rents, "RETRY_SECONDS", 0)
     yield
     update_rents._deals.clear()
 
@@ -134,7 +135,6 @@ def test_too_many_requests_is_asked_again(monkeypatch):
         calls.append(1)
         return httpx.Response(429) if len(calls) == 1 else httpx.Response(200, text=_xml([("대흥동", 20, 1000, 60)] * 10))
 
-    monkeypatch.setattr(update_rents, "RETRY_SECONDS", 0)
     _fake_http(monkeypatch, handler)
     assert asyncio.run(update_rents.rent_in(DAEHEUNG))["monthly"] == 60
 
