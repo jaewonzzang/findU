@@ -77,31 +77,6 @@
    "minutes": 7
   },
   {
-   "id": "b11900-32062",
-   "dong": [
-    "11215",
-    "구의동"
-   ],
-   "lat": 37.5409,
-   "lng": 127.0883,
-   "box": [
-    37.539432,
-    127.08607,
-    37.542587,
-    127.090034
-   ],
-   "monthly": 60.3,
-   "count": 55,
-   "per_pyeong": 8.6,
-   "villa": 60.3,
-   "villa_count": 55,
-   "officetel": null,
-   "officetel_count": 0,
-   "multi": 55.1,
-   "name": "구의동 북동쪽",
-   "minutes": 9
-  },
-  {
    "id": "b11898-32060",
    "dong": [
     "11215",
@@ -127,6 +102,31 @@
    "minutes": 8
   },
   {
+   "id": "b11900-32062",
+   "dong": [
+    "11215",
+    "구의동"
+   ],
+   "lat": 37.54092,
+   "lng": 127.08831,
+   "box": [
+    37.539432,
+    127.08607,
+    37.542587,
+    127.090034
+   ],
+   "monthly": 60.7,
+   "count": 54,
+   "per_pyeong": 8.6,
+   "villa": 60.7,
+   "villa_count": 54,
+   "officetel": null,
+   "officetel_count": 0,
+   "multi": 55.1,
+   "name": "구의동 북동쪽",
+   "minutes": 9
+  },
+  {
    "id": "b11900-32063",
    "dong": [
     "11215",
@@ -150,31 +150,6 @@
    "multi": 55.1,
    "name": "구의동 동쪽 1",
    "minutes": 14
-  },
-  {
-   "id": "b11898-32061",
-   "dong": [
-    "11215",
-    "자양동"
-   ],
-   "lat": 37.53538,
-   "lng": 127.0834,
-   "box": [
-    37.533123,
-    127.082106,
-    37.536278,
-    127.08607
-   ],
-   "monthly": 62.9,
-   "count": 23,
-   "per_pyeong": 9.7,
-   "villa": 58.7,
-   "villa_count": 17,
-   "officetel": null,
-   "officetel_count": 6,
-   "multi": 54.6,
-   "name": "자양동 동쪽 2",
-   "minutes": 8
   },
   {
    "id": "b11899-32060",
@@ -252,6 +227,31 @@
    "minutes": 2
   },
   {
+   "id": "b11898-32061",
+   "dong": [
+    "11215",
+    "자양동"
+   ],
+   "lat": 37.53523,
+   "lng": 127.08362,
+   "box": [
+    37.533123,
+    127.082106,
+    37.536278,
+    127.08607
+   ],
+   "monthly": 69.6,
+   "count": 18,
+   "per_pyeong": 11.3,
+   "villa": 63.7,
+   "villa_count": 13,
+   "officetel": null,
+   "officetel_count": 5,
+   "multi": 54.6,
+   "name": "자양동 동쪽 2",
+   "minutes": 9
+  },
+  {
    "id": "b11901-32056",
    "dong": [
     "11200",
@@ -272,7 +272,7 @@
    "villa_count": 3,
    "officetel": 73.3,
    "officetel_count": 48,
-   "multi": 53.2,
+   "multi": 53.0,
    "name": "성수동2가",
    "minutes": 15
   },
@@ -432,21 +432,21 @@
     "11215",
     "구의동"
    ],
-   "lat": 37.53754,
-   "lng": 127.08343,
+   "lat": 37.53755,
+   "lng": 127.08344,
    "box": [
     37.536278,
     127.082106,
     37.539432,
     127.08607
    ],
-   "monthly": 87.1,
-   "count": 186,
+   "monthly": 87.3,
+   "count": 185,
    "per_pyeong": 11.6,
    "villa": 67.0,
    "villa_count": 11,
-   "officetel": 87.9,
-   "officetel_count": 175,
+   "officetel": 88.0,
+   "officetel_count": 174,
    "multi": 55.1,
    "name": "구의동 남서쪽",
    "minutes": 5
@@ -675,7 +675,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 53.1,
-   "name": "휘경동 남쪽",
+   "name": "휘경동 남동쪽",
    "minutes": 14
   },
   {
@@ -854,31 +854,6 @@
    "minutes": 12
   },
   {
-   "id": "b11915-32053",
-   "dong": [
-    "11230",
-    "청량리동"
-   ],
-   "lat": 37.58781,
-   "lng": 127.05301,
-   "box": [
-    37.586751,
-    127.050396,
-    37.589905,
-    127.05436
-   ],
-   "monthly": 67.2,
-   "count": 31,
-   "per_pyeong": 10.1,
-   "villa": null,
-   "villa_count": 6,
-   "officetel": 65.8,
-   "officetel_count": 25,
-   "multi": 39.7,
-   "name": "청량리동",
-   "minutes": 11
-  },
-  {
    "id": "b11917-32055",
    "dong": [
     "11230",
@@ -909,23 +884,23 @@
     "11230",
     "휘경동"
    ],
-   "lat": 37.59118,
-   "lng": 127.05697,
+   "lat": 37.59115,
+   "lng": 127.05698,
    "box": [
     37.589905,
     127.05436,
     37.59306,
     127.058324
    ],
-   "monthly": 71.6,
-   "count": 125,
-   "per_pyeong": 14.5,
+   "monthly": 73.1,
+   "count": 116,
+   "per_pyeong": 14.9,
    "villa": 64.5,
    "villa_count": 35,
-   "officetel": 74.8,
-   "officetel_count": 90,
+   "officetel": 77.5,
+   "officetel_count": 81,
    "multi": 53.1,
-   "name": "휘경동 서쪽 1",
+   "name": "휘경동 북서쪽",
    "minutes": 5
   },
   {
@@ -975,7 +950,7 @@
    "officetel": 80.5,
    "officetel_count": 151,
    "multi": 53.1,
-   "name": "휘경동 남서쪽",
+   "name": "휘경동 남서쪽 1",
    "minutes": 9
   },
   {
@@ -1000,7 +975,7 @@
    "officetel": 93.0,
    "officetel_count": 44,
    "multi": 53.1,
-   "name": "휘경동 서쪽 2",
+   "name": "휘경동 북동쪽 1",
    "minutes": 8
   },
   {
@@ -1025,8 +1000,33 @@
    "officetel": 84.9,
    "officetel_count": 29,
    "multi": 53.1,
-   "name": "휘경동 북동쪽",
+   "name": "휘경동 북동쪽 2",
    "minutes": 12
+  },
+  {
+   "id": "b11915-32053",
+   "dong": [
+    "11230",
+    "휘경동"
+   ],
+   "lat": 37.5883,
+   "lng": 127.0535,
+   "box": [
+    37.586751,
+    127.050396,
+    37.589905,
+    127.05436
+   ],
+   "monthly": 93.6,
+   "count": 20,
+   "per_pyeong": 13.9,
+   "villa": null,
+   "villa_count": 6,
+   "officetel": 97.8,
+   "officetel_count": 14,
+   "multi": 53.1,
+   "name": "휘경동 남서쪽 2",
+   "minutes": 10
   },
   {
    "id": "b11918-32050",
@@ -1088,19 +1088,19 @@
     "11230",
     "제기동"
    ],
-   "lat": 37.59098,
-   "lng": 127.03702,
+   "lat": 37.59096,
+   "lng": 127.037,
    "box": [
     37.589905,
     127.034541,
     37.59306,
     127.038505
    ],
-   "monthly": 43.5,
-   "count": 40,
-   "per_pyeong": 9.7,
-   "villa": 43.5,
-   "villa_count": 40,
+   "monthly": 44.0,
+   "count": 39,
+   "per_pyeong": 9.8,
+   "villa": 44.0,
+   "villa_count": 39,
    "officetel": null,
    "officetel_count": 0,
    "multi": 55.0,
@@ -1263,21 +1263,21 @@
     "11230",
     "제기동"
    ],
-   "lat": 37.58512,
-   "lng": 127.03264,
+   "lat": 37.58513,
+   "lng": 127.03266,
    "box": [
     37.583596,
     127.030578,
     37.586751,
     127.034541
    ],
-   "monthly": 60.3,
-   "count": 54,
-   "per_pyeong": 9.4,
+   "monthly": 61.2,
+   "count": 53,
+   "per_pyeong": 9.6,
    "villa": 68.3,
    "villa_count": 37,
-   "officetel": 37.0,
-   "officetel_count": 17,
+   "officetel": 37.2,
+   "officetel_count": 16,
    "multi": 55.0,
    "name": "제기동 남서쪽",
    "minutes": 3
@@ -1662,31 +1662,6 @@
  ],
  "kookmin": [
   {
-   "id": "b11922-32042",
-   "dong": [
-    "11290",
-    "정릉동"
-   ],
-   "lat": 37.61077,
-   "lng": 127.00825,
-   "box": [
-    37.608833,
-    127.006795,
-    37.611987,
-    127.010759
-   ],
-   "monthly": 40.6,
-   "count": 11,
-   "per_pyeong": 8.7,
-   "villa": 40.6,
-   "villa_count": 11,
-   "officetel": null,
-   "officetel_count": 0,
-   "multi": 50.2,
-   "name": "정릉동 동쪽",
-   "minutes": 14
-  },
-  {
    "id": "b11922-32041",
    "dong": [
     "11290",
@@ -1707,8 +1682,8 @@
    "villa_count": 25,
    "officetel": null,
    "officetel_count": 0,
-   "multi": 50.2,
-   "name": "정릉동 서쪽",
+   "multi": 50.9,
+   "name": "정릉동",
    "minutes": 8
   }
  ],
@@ -1720,49 +1695,24 @@
     "11305",
     "수유동"
    ],
-   "lat": 37.64867,
-   "lng": 127.01412,
+   "lat": 37.64849,
+   "lng": 127.01395,
    "box": [
     37.646688,
     127.010759,
     37.649842,
     127.014723
    ],
-   "monthly": 28.4,
-   "count": 25,
-   "per_pyeong": 3.4,
-   "villa": 28.4,
-   "villa_count": 25,
+   "monthly": 41.8,
+   "count": 12,
+   "per_pyeong": 5.2,
+   "villa": 41.8,
+   "villa_count": 12,
    "officetel": null,
    "officetel_count": 0,
    "multi": 44.3,
-   "name": "수유동 북서쪽",
+   "name": "수유동 북서쪽 2",
    "minutes": 3
-  },
-  {
-   "id": "b11933-32044",
-   "dong": [
-    "11305",
-    "수유동"
-   ],
-   "lat": 37.64402,
-   "lng": 127.01615,
-   "box": [
-    37.643533,
-    127.014723,
-    37.646688,
-    127.018686
-   ],
-   "monthly": 28.6,
-   "count": 22,
-   "per_pyeong": 3.8,
-   "villa": 28.6,
-   "villa_count": 22,
-   "officetel": null,
-   "officetel_count": 0,
-   "multi": 44.3,
-   "name": "수유동 남쪽",
-   "minutes": 10
   },
   {
    "id": "b11937-32043",
@@ -1770,24 +1720,24 @@
     "11305",
     "우이동"
    ],
-   "lat": 37.65778,
-   "lng": 127.01269,
+   "lat": 37.65718,
+   "lng": 127.0127,
    "box": [
     37.656151,
     127.010759,
     37.659306,
     127.014723
    ],
-   "monthly": 37.9,
-   "count": 16,
-   "per_pyeong": 5.4,
-   "villa": 37.9,
-   "villa_count": 16,
+   "monthly": 49.0,
+   "count": 10,
+   "per_pyeong": 8.9,
+   "villa": 49.0,
+   "villa_count": 10,
    "officetel": null,
    "officetel_count": 0,
    "multi": 41.9,
    "name": "우이동",
-   "minutes": 8
+   "minutes": 7
   },
   {
    "id": "b11933-32045",
@@ -1795,19 +1745,19 @@
     "11305",
     "수유동"
    ],
-   "lat": 37.64578,
-   "lng": 127.02085,
+   "lat": 37.6458,
+   "lng": 127.02083,
    "box": [
     37.643533,
     127.018686,
     37.646688,
     127.02265
    ],
-   "monthly": 42.6,
-   "count": 18,
-   "per_pyeong": 4.8,
-   "villa": 42.6,
-   "villa_count": 18,
+   "monthly": 59.7,
+   "count": 11,
+   "per_pyeong": 6.8,
+   "villa": 59.7,
+   "villa_count": 11,
    "officetel": null,
    "officetel_count": 0,
    "multi": 44.3,
@@ -1836,7 +1786,7 @@
    "officetel": 66.0,
    "officetel_count": 14,
    "multi": 44.3,
-   "name": "수유동 북쪽",
+   "name": "수유동 북서쪽 1",
    "minutes": 3
   },
   {
@@ -1845,23 +1795,23 @@
     "11305",
     "수유동"
    ],
-   "lat": 37.6457,
-   "lng": 127.01306,
+   "lat": 37.6458,
+   "lng": 127.01308,
    "box": [
     37.643533,
     127.010759,
     37.646688,
     127.014723
    ],
-   "monthly": 83.6,
-   "count": 17,
-   "per_pyeong": 9.3,
-   "villa": 83.6,
-   "villa_count": 17,
+   "monthly": 107.5,
+   "count": 12,
+   "per_pyeong": 12.1,
+   "villa": 107.5,
+   "villa_count": 12,
    "officetel": null,
    "officetel_count": 0,
    "multi": 44.3,
-   "name": "수유동 서쪽",
+   "name": "수유동 남서쪽",
    "minutes": 8
   }
  ],
@@ -2094,87 +2044,12 @@
  ],
  "myongji_seoul": [
   {
-   "id": "b11913-32019",
-   "dong": [
-    "11410",
-    "북가좌동"
-   ],
-   "lat": 37.58235,
-   "lng": 126.91812,
-   "box": [
-    37.580442,
-    126.915629,
-    37.583596,
-    126.919592
-   ],
-   "monthly": 36.4,
-   "count": 26,
-   "per_pyeong": 5.1,
-   "villa": 36.4,
-   "villa_count": 26,
-   "officetel": null,
-   "officetel_count": 0,
-   "multi": 46.4,
-   "name": "북가좌동 동쪽",
-   "minutes": 6
-  },
-  {
-   "id": "b11911-32021",
-   "dong": [
-    "11410",
-    "남가좌동"
-   ],
-   "lat": 37.57634,
-   "lng": 126.92556,
-   "box": [
-    37.574132,
-    126.923556,
-    37.577287,
-    126.92752
-   ],
-   "monthly": 38.2,
-   "count": 17,
-   "per_pyeong": 6.7,
-   "villa": 30.1,
-   "villa_count": 14,
-   "officetel": null,
-   "officetel_count": 3,
-   "multi": 47.3,
-   "name": "남가좌동 남쪽",
-   "minutes": 7
-  },
-  {
-   "id": "b11913-32018",
-   "dong": [
-    "11410",
-    "북가좌동"
-   ],
-   "lat": 37.58164,
-   "lng": 126.9142,
-   "box": [
-    37.580442,
-    126.911665,
-    37.583596,
-    126.915629
-   ],
-   "monthly": 41.6,
-   "count": 28,
-   "per_pyeong": 5.1,
-   "villa": 41.6,
-   "villa_count": 28,
-   "officetel": null,
-   "officetel_count": 0,
-   "multi": 46.4,
-   "name": "북가좌동 서쪽",
-   "minutes": 11
-  },
-  {
    "id": "b11912-32022",
    "dong": [
     "11410",
     "홍은동"
    ],
-   "lat": 37.57924,
+   "lat": 37.57919,
    "lng": 126.92874,
    "box": [
     37.577287,
@@ -2182,11 +2057,11 @@
     37.580442,
     126.931484
    ],
-   "monthly": 44.4,
-   "count": 78,
-   "per_pyeong": 6.1,
-   "villa": 45.4,
-   "villa_count": 60,
+   "monthly": 45.9,
+   "count": 65,
+   "per_pyeong": 6.8,
+   "villa": 47.6,
+   "villa_count": 47,
    "officetel": 41.5,
    "officetel_count": 18,
    "multi": 45.4,
@@ -2224,19 +2099,19 @@
     "11380",
     "응암동"
    ],
-   "lat": 37.58556,
-   "lng": 126.92115,
+   "lat": 37.58564,
+   "lng": 126.92102,
    "box": [
     37.583596,
     126.919592,
     37.586751,
     126.923556
    ],
-   "monthly": 47.0,
-   "count": 18,
+   "monthly": 47.8,
+   "count": 17,
    "per_pyeong": 5.5,
-   "villa": 50.8,
-   "villa_count": 12,
+   "villa": 51.4,
+   "villa_count": 11,
    "officetel": null,
    "officetel_count": 6,
    "multi": 44.8,
@@ -2244,29 +2119,29 @@
    "minutes": 9
   },
   {
-   "id": "b11913-32020",
+   "id": "b11911-32021",
    "dong": [
     "11410",
     "남가좌동"
    ],
-   "lat": 37.58179,
-   "lng": 126.9222,
+   "lat": 37.57628,
+   "lng": 126.92525,
    "box": [
-    37.580442,
-    126.919592,
-    37.583596,
-    126.923556
+    37.574132,
+    126.923556,
+    37.577287,
+    126.92752
    ],
-   "monthly": 49.7,
-   "count": 48,
+   "monthly": 48.6,
+   "count": 13,
    "per_pyeong": 7.8,
-   "villa": 49.7,
-   "villa_count": 48,
+   "villa": 40.7,
+   "villa_count": 10,
    "officetel": null,
-   "officetel_count": 0,
+   "officetel_count": 3,
    "multi": 47.3,
-   "name": "남가좌동 북서쪽",
-   "minutes": 2
+   "name": "남가좌동 남쪽",
+   "minutes": 6
   },
   {
    "id": "b11913-32021",
@@ -2294,85 +2169,109 @@
    "minutes": 1
   },
   {
+   "id": "b11913-32020",
+   "dong": [
+    "11410",
+    "남가좌동"
+   ],
+   "lat": 37.58165,
+   "lng": 126.92219,
+   "box": [
+    37.580442,
+    126.919592,
+    37.583596,
+    126.923556
+   ],
+   "monthly": 52.0,
+   "count": 42,
+   "per_pyeong": 8.3,
+   "villa": 52.0,
+   "villa_count": 42,
+   "officetel": null,
+   "officetel_count": 0,
+   "multi": 47.3,
+   "name": "남가좌동 북서쪽",
+   "minutes": 1
+  },
+  {
+   "id": "b11913-32019",
+   "dong": [
+    "11410",
+    "북가좌동"
+   ],
+   "lat": 37.58281,
+   "lng": 126.91818,
+   "box": [
+    37.580442,
+    126.915629,
+    37.583596,
+    126.919592
+   ],
+   "monthly": 53.2,
+   "count": 16,
+   "per_pyeong": 8.5,
+   "villa": 53.2,
+   "villa_count": 16,
+   "officetel": null,
+   "officetel_count": 0,
+   "multi": 46.5,
+   "name": "북가좌동 북동쪽",
+   "minutes": 7
+  },
+  {
    "id": "b11912-32021",
    "dong": [
     "11410",
     "남가좌동"
    ],
    "lat": 37.57889,
-   "lng": 126.92548,
+   "lng": 126.92538,
    "box": [
     37.577287,
     126.923556,
     37.580442,
     126.92752
    ],
-   "monthly": 53.0,
-   "count": 64,
-   "per_pyeong": 10.1,
-   "villa": 53.0,
-   "villa_count": 64,
+   "monthly": 54.5,
+   "count": 59,
+   "per_pyeong": 10.3,
+   "villa": 54.5,
+   "villa_count": 59,
    "officetel": null,
    "officetel_count": 0,
    "multi": 47.3,
    "name": "남가좌동 동쪽",
    "minutes": 3
-  }
- ],
- "myongji_natural": [
+  },
   {
-   "id": "b11802-32087",
-   "dong": [
-    "41461",
-    "역북동"
-   ],
-   "lat": 37.23182,
-   "lng": 127.1871,
-   "box": [
-    37.230284,
-    127.185164,
-    37.233438,
-    127.189128
-   ],
-   "monthly": 73.7,
-   "count": 62,
-   "per_pyeong": 8.8,
-   "villa": null,
-   "villa_count": 0,
-   "officetel": 73.7,
-   "officetel_count": 62,
-   "multi": 45.5,
-   "name": "역북동",
-   "minutes": 14
-  }
- ],
- "samyook": [],
- "sangmyung": [
-  {
-   "id": "b11919-32027",
+   "id": "b11913-32018",
    "dong": [
     "11410",
-    "홍은동"
+    "북가좌동"
    ],
-   "lat": 37.60055,
-   "lng": 126.949,
+   "lat": 37.58134,
+   "lng": 126.91415,
    "box": [
-    37.599369,
-    126.947339,
-    37.602524,
-    126.951302
+    37.580442,
+    126.911665,
+    37.583596,
+    126.915629
    ],
-   "monthly": 18.4,
-   "count": 13,
-   "per_pyeong": 2.7,
-   "villa": 18.4,
-   "villa_count": 13,
+   "monthly": 59.5,
+   "count": 18,
+   "per_pyeong": 7.0,
+   "villa": 59.5,
+   "villa_count": 18,
    "officetel": null,
    "officetel_count": 0,
-   "multi": 45.4,
-   "name": "홍은동",
-   "minutes": 7
-  },
+   "multi": 46.5,
+   "name": "북가좌동 남서쪽",
+   "minutes": 11
+  }
+ ],
+ "myongji_natural": [],
+ "samyook": [],
+ "sangmyung": [
   {
    "id": "b11918-32027",
    "dong": [
@@ -2858,19 +2757,19 @@
     "11350",
     "하계동"
    ],
-   "lat": 37.63655,
-   "lng": 127.0758,
+   "lat": 37.63654,
+   "lng": 127.07557,
    "box": [
     37.634069,
     127.074179,
     37.637224,
     127.078143
    ],
-   "monthly": 43.6,
-   "count": 11,
-   "per_pyeong": 9.1,
-   "villa": 43.6,
-   "villa_count": 11,
+   "monthly": 44.5,
+   "count": 10,
+   "per_pyeong": 9.7,
+   "villa": 44.5,
+   "villa_count": 10,
    "officetel": null,
    "officetel_count": 0,
    "multi": 44.2,
@@ -2883,49 +2782,24 @@
     "11350",
     "공릉동"
    ],
-   "lat": 37.62286,
-   "lng": 127.07592,
+   "lat": 37.62283,
+   "lng": 127.07594,
    "box": [
     37.621451,
     127.074179,
     37.624606,
     127.078143
    ],
-   "monthly": 45.2,
-   "count": 42,
+   "monthly": 45.5,
+   "count": 41,
    "per_pyeong": 9.8,
-   "villa": 45.2,
-   "villa_count": 42,
+   "villa": 45.5,
+   "villa_count": 41,
    "officetel": null,
    "officetel_count": 0,
    "multi": 43.8,
    "name": "공릉동 남서쪽",
    "minutes": 12
-  },
-  {
-   "id": "b11927-32058",
-   "dong": [
-    "11350",
-    "공릉동"
-   ],
-   "lat": 37.62637,
-   "lng": 127.0724,
-   "box": [
-    37.624606,
-    127.070215,
-    37.62776,
-    127.074179
-   ],
-   "monthly": 46.7,
-   "count": 13,
-   "per_pyeong": 6.5,
-   "villa": null,
-   "villa_count": 9,
-   "officetel": null,
-   "officetel_count": 4,
-   "multi": 43.8,
-   "name": "공릉동 서쪽",
-   "minutes": 9
   },
   {
    "id": "b11927-32059",
@@ -2976,31 +2850,6 @@
    "multi": 44.2,
    "name": "하계동 서쪽",
    "minutes": 4
-  },
-  {
-   "id": "b11927-32062",
-   "dong": [
-    "11350",
-    "공릉동"
-   ],
-   "lat": 37.62472,
-   "lng": 127.08952,
-   "box": [
-    37.624606,
-    127.08607,
-    37.62776,
-    127.090034
-   ],
-   "monthly": 50.0,
-   "count": 13,
-   "per_pyeong": 11.2,
-   "villa": 50.0,
-   "villa_count": 13,
-   "officetel": null,
-   "officetel_count": 0,
-   "multi": 43.8,
-   "name": "공릉동 동쪽",
-   "minutes": 14
   },
   {
    "id": "b11927-32060",
@@ -3130,31 +2979,6 @@
    "minutes": 7
   },
   {
-   "id": "b11882-32043",
-   "dong": [
-    "11650",
-    "서초동"
-   ],
-   "lat": 37.48539,
-   "lng": 127.01331,
-   "box": [
-    37.48265,
-    127.010759,
-    37.485804,
-    127.014723
-   ],
-   "monthly": 80.5,
-   "count": 37,
-   "per_pyeong": 10.8,
-   "villa": null,
-   "villa_count": 2,
-   "officetel": 83.2,
-   "officetel_count": 35,
-   "multi": 62.0,
-   "name": "서초동 남쪽 1",
-   "minutes": 7
-  },
-  {
    "id": "b11883-32043",
    "dong": [
     "11650",
@@ -3178,6 +3002,31 @@
    "multi": 62.0,
    "name": "서초동 남서쪽",
    "minutes": 4
+  },
+  {
+   "id": "b11882-32043",
+   "dong": [
+    "11650",
+    "서초동"
+   ],
+   "lat": 37.48549,
+   "lng": 127.01336,
+   "box": [
+    37.48265,
+    127.010759,
+    37.485804,
+    127.014723
+   ],
+   "monthly": 84.3,
+   "count": 34,
+   "per_pyeong": 11.3,
+   "villa": null,
+   "villa_count": 0,
+   "officetel": 84.3,
+   "officetel_count": 34,
+   "multi": 62.0,
+   "name": "서초동 남쪽 2",
+   "minutes": 7
   },
   {
    "id": "b11884-32042",
@@ -3226,7 +3075,7 @@
    "officetel": 91.2,
    "officetel_count": 68,
    "multi": 62.0,
-   "name": "서초동 남쪽 2",
+   "name": "서초동 남쪽 1",
    "minutes": 7
   },
   {
@@ -3312,19 +3161,19 @@
     "11620",
     "신림동"
    ],
-   "lat": 37.47154,
-   "lng": 126.94097,
+   "lat": 37.47149,
+   "lng": 126.94101,
    "box": [
     37.470032,
     126.939411,
     37.473186,
     126.943375
    ],
-   "monthly": 42.5,
-   "count": 25,
-   "per_pyeong": 10.1,
-   "villa": 42.5,
-   "villa_count": 25,
+   "monthly": 43.2,
+   "count": 23,
+   "per_pyeong": 10.4,
+   "villa": 43.2,
+   "villa_count": 23,
    "officetel": null,
    "officetel_count": 0,
    "multi": 46.9,
@@ -3559,51 +3408,26 @@
    "minutes": 8
   },
   {
-   "id": "b11915-32053",
-   "dong": [
-    "11230",
-    "청량리동"
-   ],
-   "lat": 37.58781,
-   "lng": 127.05301,
-   "box": [
-    37.586751,
-    127.050396,
-    37.589905,
-    127.05436
-   ],
-   "monthly": 67.2,
-   "count": 31,
-   "per_pyeong": 10.1,
-   "villa": null,
-   "villa_count": 6,
-   "officetel": 65.8,
-   "officetel_count": 25,
-   "multi": 39.7,
-   "name": "청량리동 북동쪽",
-   "minutes": 6
-  },
-  {
    "id": "b11916-32054",
    "dong": [
     "11230",
     "휘경동"
    ],
-   "lat": 37.59118,
-   "lng": 127.05697,
+   "lat": 37.59115,
+   "lng": 127.05698,
    "box": [
     37.589905,
     127.05436,
     37.59306,
     127.058324
    ],
-   "monthly": 71.6,
-   "count": 125,
-   "per_pyeong": 14.5,
+   "monthly": 73.1,
+   "count": 116,
+   "per_pyeong": 14.9,
    "villa": 64.5,
    "villa_count": 35,
-   "officetel": 74.8,
-   "officetel_count": 90,
+   "officetel": 77.5,
+   "officetel_count": 81,
    "multi": 53.1,
    "name": "휘경동 북서쪽",
    "minutes": 10
@@ -3630,7 +3454,7 @@
    "officetel": 80.5,
    "officetel_count": 151,
    "multi": 53.1,
-   "name": "휘경동 서쪽",
+   "name": "휘경동 서쪽 1",
    "minutes": 5
   },
   {
@@ -3659,6 +3483,31 @@
    "minutes": 10
   },
   {
+   "id": "b11915-32053",
+   "dong": [
+    "11230",
+    "휘경동"
+   ],
+   "lat": 37.5883,
+   "lng": 127.0535,
+   "box": [
+    37.586751,
+    127.050396,
+    37.589905,
+    127.05436
+   ],
+   "monthly": 93.6,
+   "count": 20,
+   "per_pyeong": 13.9,
+   "villa": null,
+   "villa_count": 6,
+   "officetel": 97.8,
+   "officetel_count": 14,
+   "multi": 53.1,
+   "name": "휘경동 서쪽 2",
+   "minutes": 6
+  },
+  {
    "id": "b11913-32052",
    "dong": [
     "11230",
@@ -3680,7 +3529,7 @@
    "officetel": 107.5,
    "officetel_count": 180,
    "multi": 39.7,
-   "name": "청량리동 남서쪽",
+   "name": "청량리동",
    "minutes": 10
   },
   {
@@ -3711,31 +3560,6 @@
  ],
  "seoul_women": [
   {
-   "id": "b11927-32062",
-   "dong": [
-    "11350",
-    "공릉동"
-   ],
-   "lat": 37.62472,
-   "lng": 127.08952,
-   "box": [
-    37.624606,
-    127.08607,
-    37.62776,
-    127.090034
-   ],
-   "monthly": 50.0,
-   "count": 13,
-   "per_pyeong": 11.2,
-   "villa": 50.0,
-   "villa_count": 13,
-   "officetel": null,
-   "officetel_count": 0,
-   "multi": 43.8,
-   "name": "공릉동 동쪽",
-   "minutes": 1
-  },
-  {
    "id": "b11927-32060",
    "dong": [
     "11350",
@@ -3757,7 +3581,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 43.8,
-   "name": "공릉동 북서쪽",
+   "name": "공릉동 북쪽",
    "minutes": 14
   },
   {
@@ -3782,7 +3606,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 43.8,
-   "name": "공릉동 남서쪽",
+   "name": "공릉동 남쪽",
    "minutes": 14
   }
  ],
@@ -4111,7 +3935,7 @@
    "officetel": 49.7,
    "officetel_count": 10,
    "multi": 42.9,
-   "name": "율전동 남서쪽 1",
+   "name": "율전동 남서쪽 2",
    "minutes": 4
   },
   {
@@ -4136,7 +3960,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 42.9,
-   "name": "율전동 남서쪽 2",
+   "name": "율전동 남서쪽 1",
    "minutes": 4
   },
   {
@@ -4424,24 +4248,49 @@
     "11215",
     "중곡동"
    ],
-   "lat": 37.55981,
-   "lng": 127.07681,
+   "lat": 37.55972,
+   "lng": 127.07692,
    "box": [
     37.55836,
     127.074179,
     37.561514,
     127.078143
    ],
-   "monthly": 48.9,
-   "count": 44,
-   "per_pyeong": 9.4,
-   "villa": 48.9,
-   "villa_count": 44,
+   "monthly": 50.1,
+   "count": 40,
+   "per_pyeong": 9.7,
+   "villa": 50.1,
+   "villa_count": 40,
    "officetel": null,
    "officetel_count": 0,
    "multi": 48.1,
    "name": "중곡동 북서쪽",
    "minutes": 13
+  },
+  {
+   "id": "b11906-32060",
+   "dong": [
+    "11215",
+    "중곡동"
+   ],
+   "lat": 37.55959,
+   "lng": 127.08005,
+   "box": [
+    37.55836,
+    127.078143,
+    37.561514,
+    127.082106
+   ],
+   "monthly": 52.8,
+   "count": 16,
+   "per_pyeong": 7.3,
+   "villa": 52.8,
+   "villa_count": 16,
+   "officetel": null,
+   "officetel_count": 0,
+   "multi": 48.1,
+   "name": "중곡동 북동쪽",
+   "minutes": 15
   },
   {
    "id": "b11904-32061",
@@ -4499,19 +4348,19 @@
     "11215",
     "군자동"
    ],
-   "lat": 37.55354,
-   "lng": 127.0767,
+   "lat": 37.55357,
+   "lng": 127.07674,
    "box": [
     37.55205,
     127.074179,
     37.555205,
     127.078143
    ],
-   "monthly": 61.7,
-   "count": 13,
-   "per_pyeong": 9.9,
-   "villa": 61.7,
-   "villa_count": 13,
+   "monthly": 62.8,
+   "count": 12,
+   "per_pyeong": 10.1,
+   "villa": 62.8,
+   "villa_count": 12,
    "officetel": null,
    "officetel_count": 0,
    "multi": 55.4,
@@ -4524,21 +4373,21 @@
     "11200",
     "용답동"
    ],
-   "lat": 37.5597,
-   "lng": 127.06886,
+   "lat": 37.55989,
+   "lng": 127.06917,
    "box": [
     37.55836,
     127.066251,
     37.561514,
     127.070215
    ],
-   "monthly": 67.6,
-   "count": 74,
-   "per_pyeong": 10.0,
+   "monthly": 70.2,
+   "count": 62,
+   "per_pyeong": 10.6,
    "villa": null,
    "villa_count": 1,
-   "officetel": 67.4,
-   "officetel_count": 73,
+   "officetel": 70.1,
+   "officetel_count": 61,
    "multi": 48.1,
    "name": "용답동",
    "minutes": 15
@@ -4640,7 +4489,7 @@
    "officetel": 86.3,
    "officetel_count": 133,
    "multi": 48.1,
-   "name": "중곡동 남동쪽",
+   "name": "중곡동 남쪽",
    "minutes": 12
   },
   {
@@ -4916,7 +4765,7 @@
    "villa_count": 1,
    "officetel": 76.8,
    "officetel_count": 107,
-   "multi": 54.8,
+   "multi": 55.0,
    "name": "아현동",
    "minutes": 15
   },
@@ -5475,31 +5324,6 @@
    "minutes": 9
   },
   {
-   "id": "b11908-32023",
-   "dong": [
-    "11410",
-    "연희동"
-   ],
-   "lat": 37.56681,
-   "lng": 126.93259,
-   "box": [
-    37.564669,
-    126.931484,
-    37.567823,
-    126.935447
-   ],
-   "monthly": 66.8,
-   "count": 25,
-   "per_pyeong": 8.6,
-   "villa": 66.8,
-   "villa_count": 25,
-   "officetel": null,
-   "officetel_count": 0,
-   "multi": 58.2,
-   "name": "연희동 남동쪽 2",
-   "minutes": 3
-  },
-  {
    "id": "b11904-32024",
    "dong": [
     "11440",
@@ -5523,6 +5347,31 @@
    "multi": 61.1,
    "name": "노고산동 동쪽",
    "minutes": 12
+  },
+  {
+   "id": "b11908-32023",
+   "dong": [
+    "11410",
+    "연희동"
+   ],
+   "lat": 37.56687,
+   "lng": 126.93256,
+   "box": [
+    37.564669,
+    126.931484,
+    37.567823,
+    126.935447
+   ],
+   "monthly": 68.2,
+   "count": 24,
+   "per_pyeong": 8.8,
+   "villa": 68.2,
+   "villa_count": 24,
+   "officetel": null,
+   "officetel_count": 0,
+   "multi": 58.2,
+   "name": "연희동 남동쪽 2",
+   "minutes": 3
   },
   {
    "id": "b11908-32022",
@@ -6462,19 +6311,19 @@
     "11590",
     "상도1동"
    ],
-   "lat": 37.50531,
-   "lng": 126.95253,
+   "lat": 37.50532,
+   "lng": 126.95246,
    "box": [
     37.504732,
     126.951302,
     37.507886,
     126.955266
    ],
-   "monthly": 66.6,
-   "count": 16,
+   "monthly": 67.4,
+   "count": 15,
    "per_pyeong": 14.1,
-   "villa": 66.6,
-   "villa_count": 16,
+   "villa": 67.4,
+   "villa_count": 15,
    "officetel": null,
    "officetel_count": 0,
    "multi": 54.5,
@@ -6586,31 +6435,6 @@
    "minutes": 15
   },
   {
-   "id": "b11920-32055",
-   "dong": [
-    "11230",
-    "이문동"
-   ],
-   "lat": 37.60404,
-   "lng": 127.06187,
-   "box": [
-    37.602524,
-    127.058324,
-    37.605678,
-    127.062288
-   ],
-   "monthly": 51.5,
-   "count": 21,
-   "per_pyeong": 9.8,
-   "villa": null,
-   "villa_count": 8,
-   "officetel": 54.1,
-   "officetel_count": 13,
-   "multi": 53.3,
-   "name": "이문동 북쪽",
-   "minutes": 12
-  },
-  {
    "id": "b11916-32053",
    "dong": [
     "11230",
@@ -6657,7 +6481,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 53.3,
-   "name": "이문동 서쪽",
+   "name": "이문동 북서쪽",
    "minutes": 1
   },
   {
@@ -6707,7 +6531,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 53.3,
-   "name": "이문동 남쪽 3",
+   "name": "이문동 남서쪽",
    "minutes": 4
   },
   {
@@ -6757,7 +6581,7 @@
    "officetel": 70.2,
    "officetel_count": 50,
    "multi": 53.3,
-   "name": "이문동 남쪽 2",
+   "name": "이문동 남쪽",
    "minutes": 2
   },
   {
@@ -6766,21 +6590,21 @@
     "11230",
     "휘경동"
    ],
-   "lat": 37.59118,
-   "lng": 127.05697,
+   "lat": 37.59115,
+   "lng": 127.05698,
    "box": [
     37.589905,
     127.05436,
     37.59306,
     127.058324
    ],
-   "monthly": 71.6,
-   "count": 125,
-   "per_pyeong": 14.5,
+   "monthly": 73.1,
+   "count": 116,
+   "per_pyeong": 14.9,
    "villa": 64.5,
    "villa_count": 35,
-   "officetel": 74.8,
-   "officetel_count": 90,
+   "officetel": 77.5,
+   "officetel_count": 81,
    "multi": 53.1,
    "name": "휘경동 서쪽 1",
    "minutes": 9
@@ -6807,7 +6631,7 @@
    "officetel": 73.9,
    "officetel_count": 13,
    "multi": 53.3,
-   "name": "이문동 남쪽 1",
+   "name": "이문동 남동쪽",
    "minutes": 1
   },
   {
@@ -7187,7 +7011,7 @@
    "villa_count": 7,
    "officetel": null,
    "officetel_count": 7,
-   "multi": 57.3,
+   "multi": 57.2,
    "name": "마장동 북동쪽",
    "minutes": 13
   },
@@ -7237,7 +7061,7 @@
    "villa_count": 53,
    "officetel": null,
    "officetel_count": 0,
-   "multi": 57.3,
+   "multi": 57.2,
    "name": "마장동 남서쪽",
    "minutes": 8
   },
@@ -7771,31 +7595,6 @@
    "minutes": 3
   },
   {
-   "id": "b11902-32020",
-   "dong": [
-    "11440",
-    "상수동"
-   ],
-   "lat": 37.54697,
-   "lng": 126.92135,
-   "box": [
-    37.545741,
-    126.919592,
-    37.548896,
-    126.923556
-   ],
-   "monthly": 68.6,
-   "count": 22,
-   "per_pyeong": 9.3,
-   "villa": 68.6,
-   "villa_count": 22,
-   "officetel": null,
-   "officetel_count": 0,
-   "multi": 61.0,
-   "name": "상수동 남서쪽",
-   "minutes": 7
-  },
-  {
    "id": "b11903-32019",
    "dong": [
     "11440",
@@ -7844,6 +7643,31 @@
    "multi": 64.2,
    "name": "동교동",
    "minutes": 10
+  },
+  {
+   "id": "b11902-32020",
+   "dong": [
+    "11440",
+    "상수동"
+   ],
+   "lat": 37.54697,
+   "lng": 126.92139,
+   "box": [
+    37.545741,
+    126.919592,
+    37.548896,
+    126.923556
+   ],
+   "monthly": 69.5,
+   "count": 21,
+   "per_pyeong": 9.3,
+   "villa": 69.5,
+   "villa_count": 21,
+   "officetel": null,
+   "officetel_count": 0,
+   "multi": 61.0,
+   "name": "상수동 남서쪽",
+   "minutes": 6
   },
   {
    "id": "b11906-32021",
