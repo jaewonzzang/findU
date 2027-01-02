@@ -24,8 +24,7 @@ jobs:
       - run: python sim_ping.py
         working-directory: backend
       - run: |
-          git diff --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "chore: 월세 갱신"
+          git add -A backend/sim_points.json && git commit -m "sim: 좌표"
           git push
