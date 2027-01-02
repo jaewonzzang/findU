@@ -11,7 +11,7 @@ interface NearbyListProps {
     onSelect: (id: string) => void;
 }
 
-const stepName = ({ minutes }: Step) => (minutes === 0 ? "걸어서" : `${minutes}분`);
+const stepName = ({ minutes }: Step) => (minutes === 0 ? "도보" : `${minutes}분`);
 
 // 줄 위쪽 높이. 시트가 몇 줄까지 보일지 정할 때 쓴다: 손잡이, 탭, 제목, 슬라이더와 양 끝 글씨
 export const nearbyHeaderHeight = (steps: Step[], hasTabs: boolean) => 23 + (hasTabs ? 54 : 0) + 82 + (steps.length > 1 ? 78 : 0);

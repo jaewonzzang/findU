@@ -28,14 +28,14 @@ router = APIRouter(prefix="/api/me")
 def current_user_id(request: Request) -> str:
     user = request.session.get("user")
     if not user:
-        raise HTTPException(status_code=401, detail="로그인이 풀렸어요. 다시 로그인해 주세요.")
+        raise HTTPException(status_code=401, detail="로그인이 만료됐습니다. 다시 로그인해 주세요.")
     return str(user["id"])  # 카카오는 숫자, 구글과 네이버는 "google:", "naver:"로 시작
 
 
 async def _sb(method: str, table: str, params: dict, json: dict | list | None = None) -> list:
     """Supabase PostgREST 호출. 항상 row 리스트를 반환."""
     if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
-        raise HTTPException(status_code=503, detail="즐겨찾기 저장소가 설정되지 않았어요.")
+        raise HTTPException(status_code=503, detail="즐겨찾기 저장소가 설정되지 않았습니다.")
 
     headers = {
         "apikey": SUPABASE_SERVICE_ROLE_KEY,
@@ -49,7 +49,7 @@ async def _sb(method: str, table: str, params: dict, json: dict | list | None = 
         res.raise_for_status()
         return res.json() if res.content else []
     except (httpx.HTTPStatusError, httpx.RequestError) as e:
-        raise HTTPException(status_code=502, detail="즐겨찾기 저장소 요청에 실패했어요.") from e
+        raise HTTPException(status_code=502, detail="즐겨찾기 저장소 요청을 처리하지 못했습니다.") from e
 
 
 class SavedAddressIn(BaseModel):
@@ -75,7 +75,7 @@ async def list_addresses(user_id: str = Depends(current_user_id)):
 async def save_address(body: SavedAddressIn, user_id: str = Depends(current_user_id)):
     address = body.address.strip()
     if not address:
-        raise HTTPException(status_code=422, detail="주소가 비어 있어요.")
+        raise HTTPException(status_code=422, detail="주소를 입력해 주세요.")
     rows = await _sb(
         "POST",
         "saved_addresses",
@@ -114,7 +114,7 @@ async def list_favorite_universities(user_id: str = Depends(current_user_id)):
 @router.put("/universities/{university_id}")
 async def add_favorite_university(university_id: str, user_id: str = Depends(current_user_id)):
     if university_id not in _UNIVERSITY_IDS:
-        raise HTTPException(status_code=404, detail="없는 대학이에요.")
+        raise HTTPException(status_code=404, detail="지원하지 않는 대학입니다.")
     await _sb(
         "POST",
         "favorite_universities",

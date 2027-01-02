@@ -43,7 +43,7 @@ export const useSearch = () => {
             setError(
                 err instanceof Error
                     ? err.message
-                    : "통학 시간 계산에 실패했어요. 잠시 후 다시 시도해 주세요."
+                    : "통학 시간을 계산하지 못했습니다. 잠시 후 다시 시도해 주세요."
             );
             setResults(null);
             setHomeLocation(null);

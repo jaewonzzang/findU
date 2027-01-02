@@ -105,14 +105,14 @@ async def consume_search(request: Request) -> None:
     result = await _consume(request_subject(request), USER_DAILY_LIMIT if user else ANON_DAILY_LIMIT)
 
     if result == "global":
-        raise SearchLimitError("daily_total", "오늘 준비한 검색이 모두 끝났어요. 내일 다시 이용해 주세요.")
+        raise SearchLimitError("daily_total", "오늘 전체 검색 한도를 넘었습니다. 내일 다시 이용해 주세요.")
     if result == "subject" and user:
         raise SearchLimitError(
-            "daily_user", f"오늘 검색 {USER_DAILY_LIMIT}번을 모두 썼어요. 내일 다시 검색할 수 있어요."
+            "daily_user", f"하루 검색 한도({USER_DAILY_LIMIT}회)를 넘었습니다. 내일 다시 이용해 주세요."
         )
     if result == "subject":
         raise SearchLimitError(
             "login_required",
-            f"로그인 없이는 하루 {ANON_DAILY_LIMIT}번까지 검색할 수 있어요. "
-            f"로그인하면 {USER_DAILY_LIMIT}번까지 가능해요.",
+            f"비로그인 검색은 하루 {ANON_DAILY_LIMIT}회까지 가능합니다. "
+            f"로그인하면 {USER_DAILY_LIMIT}회까지 검색할 수 있습니다.",
         )

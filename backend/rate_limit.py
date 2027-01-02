@@ -29,7 +29,7 @@ def _check(bucket: str, request: Request, max_requests: int) -> None:
         hits.popleft()
     if len(hits) >= max_requests:
         raise HTTPException(
-            status_code=429, detail="요청이 너무 많아요. 잠시 후 다시 시도해 주세요."
+            status_code=429, detail="요청이 너무 많습니다. 잠시 후 다시 시도해 주세요."
         )
     hits.append(now)
 

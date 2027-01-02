@@ -45,7 +45,7 @@ const AuthButton: React.FC<{ onLogin?: (provider: LoginProvider) => void; inShee
                 {/* 왜 로그인하는지 먼저 말하고, 버튼은 그다음에 보여준다. */}
                 {open && (
                     <div className={menu}>
-                        <p className="text-small">로그인하면 집 주소와 관심 대학을 저장할 수 있어요.</p>
+                        <p className="text-small">로그인하면 집 주소와 관심 대학을 저장할 수 있습니다.</p>
                         <div className="mt-3">
                             <LoginButtons onLogin={onLogin ?? login} />
                         </div>
@@ -75,7 +75,7 @@ const AuthButton: React.FC<{ onLogin?: (provider: LoginProvider) => void; inShee
                 <div className={menu}>
                     <h3 className="text-small font-medium">저장한 주소</h3>
                     {addresses.length === 0 ? (
-                        <p className="mt-1 text-small text-sub">아직 없어요. 검색한 뒤 저장할 수 있어요.</p>
+                        <p className="mt-1 text-small text-sub">저장한 주소가 없습니다.</p>
                     ) : (
                         <ul className="mt-1 max-h-40 overflow-y-auto text-small">
                             {addresses.map((a) => (

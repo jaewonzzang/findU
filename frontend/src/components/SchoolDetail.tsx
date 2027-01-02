@@ -51,21 +51,21 @@ const SchoolDetail: React.FC<SchoolDetailProps> = ({ id, result, expanded, onClo
             )}
             {askLogin && !user && (
                 <div className="enter mt-3">
-                    <p className="mb-3">로그인하면 관심 대학을 저장할 수 있어요.</p>
+                    <p className="mb-3">로그인하면 관심 대학을 저장할 수 있습니다.</p>
                     <LoginButtons onLogin={onLogin} />
                 </div>
             )}
-            <h2 className="mb-1 mt-6 text-[20px] font-bold tracking-[-0.01em]">{onFoot ? "걸어 다닐 동네 월세" : "가까운 동네 월세"}</h2>
+            <h2 className="mb-1 mt-6 text-[20px] font-bold tracking-[-0.01em]">{onFoot ? "도보권 월세" : "근처 월세"}</h2>
             <ul>
                 {places.map((p) => (
                     <li key={p.name} className="fade flex h-14 items-center justify-between gap-3 border-b border-line text-title">
                         <span className="min-w-0 truncate">{p.name}</span>
-                        <span className="shrink-0 font-semibold tabular-nums">{p.rent ? `${formatRent(p.rent)}만 원` : "계약 적음"}</span>
+                        <span className="shrink-0 font-semibold tabular-nums">{p.rent ? `${formatRent(p.rent)}만 원` : "거래 적음"}</span>
                     </li>
                 ))}
             </ul>
             <button type="button" onClick={onShowPlaces} className="h-[52px] text-title font-semibold transition-opacity active:opacity-50">
-                {expanded ? "지도에서 보기" : "더 많은 동네 보기"}
+                {expanded ? "지도에서 보기" : "동네 더보기"}
             </button>
         </section>
     );

@@ -58,7 +58,7 @@ app.add_middleware(
 async def only_from_frontend(request: Request, call_next):
     """Railway 주소로 바로 들어온 요청을 막는다. IP를 꾸며 한도를 피하는 길이기 때문이다."""
     if not is_allowed_origin_request(request):
-        return JSONResponse(status_code=403, content={"detail": "허용되지 않은 접근이에요."})
+        return JSONResponse(status_code=403, content={"detail": "허용되지 않은 접근입니다."})
     return await call_next(request)
 
 
@@ -112,12 +112,12 @@ async def calculate_commute(request: CommuteRequest, http_request: Request):
     except AddressNotFoundError:
         raise HTTPException(
             status_code=404,
-            detail="주소를 찾을 수 없어요. 도로명 주소나 역 이름을 다시 확인해 주세요.",
+            detail="주소를 찾을 수 없습니다. 도로명 주소나 역 이름을 확인해 주세요.",
         )
     except GeocodingUnavailableError:
         raise HTTPException(
             status_code=503,
-            detail="지금은 주소를 찾을 수 없어요. 잠시 후 다시 시도하거나 목록에서 골라 주세요.",
+            detail="주소 검색에 일시적인 문제가 있습니다. 잠시 후 다시 시도해 주세요.",
         )
     return CommuteResponse(results=results, home_location=home_location)
 
