@@ -32,7 +32,7 @@ def clean(monkeypatch):
 
 
 def test_parses_amounts_with_commas():
-    deals, total = parse_deals(_xml([("대흥동", "29.7", " 1,000", "65")]), "excluUseAr")
+    deals, total = parse_deals(_xml([("대흥동", "29.7", " 1,000", "65")]), "빌라")
     assert deals == [Deal("대흥동", 29.7, 1000, 65)]
     assert total == 1
 
@@ -43,18 +43,32 @@ def test_key_error_is_reported():
         "<returnAuthMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</returnAuthMsg></cmmMsgHeader></OpenAPI_ServiceResponse>"
     )
     with pytest.raises(RentUnavailableError, match="NOT_REGISTERED"):
-        parse_deals(body, "excluUseAr")
+        parse_deals(body, "빌라")
 
 
 def test_recent_months_cross_new_year():
-    assert recent_months(datetime(2027, 1, 5)) == ["202610", "202611", "202612"]
-    assert recent_months(datetime(2026, 12, 23)) == ["202609", "202610", "202611"]
+    assert recent_months(datetime(2027, 1, 5)) == [f"2026{m:02d}" for m in range(1, 13)]
+    assert recent_months(datetime(2026, 12, 23))[::11] == ["202512", "202611"]
 
 
 def test_typical_rent_ignores_jeonse_big_homes_and_big_deposits():
     rooms = [Deal("a", 20, 1000, m) for m in (50, 55, 58, 60, 62, 62, 63, 65, 70, 90)]
     others = [Deal("a", 20, 20000, 0), Deal("a", 80, 1000, 200), Deal("a", 20, 9000, 10)]
-    assert typical_rent(rooms + others) == {"monthly": 61.7, "count": 10, "per_pyeong": 10.2}
+    assert _shown(typical_rent(rooms + others)) == (61.7, 10, 10.2)
+
+
+def _shown(rent):
+    return rent["monthly"], rent["count"], rent["per_pyeong"]
+
+
+def test_multi_family_homes_are_told_apart():
+    villas = [Deal("a", 20, 1000, 60)] * 10
+    offices = [Deal("a", 20, 1000, 90, "1-2", "오피스텔")] * 10
+    multi = [Deal("a", 20, 1000, 30, "", "다가구")] * 10
+    rent = typical_rent(villas + offices + multi)
+    assert (rent["monthly"], rent["count"]) == (75, 20)
+    assert (rent["villa"], rent["officetel"], rent["multi"]) == (60, 90, 30)
+    assert typical_rent(multi) is None
 
 
 def test_too_few_deals_give_no_rent():
@@ -81,9 +95,9 @@ def test_reads_every_page_once_and_decodes_key(monkeypatch):
         return await update_rents.rent_in(DAEHEUNG)
 
     _fake_http(monkeypatch, handler)
-    assert asyncio.run(twice()) == {"monthly": 51.5, "count": 24, "per_pyeong": 8.5}
+    assert _shown(asyncio.run(twice())) == (51.5, 96, 8.5)
     assert seen[0]["serviceKey"] == "a+b=="
-    assert len(seen) == 18  # 세 자료 × 석 달 × 두 쪽. 같은 구는 다시 받지 않는다
+    assert len(seen) == 72  # 세 자료 × 열두 달 × 두 쪽. 같은 구는 다시 받지 않는다
 
 
 def test_failure_never_shows_the_key(monkeypatch):
@@ -109,23 +123,28 @@ def test_slow_answer_is_asked_again(monkeypatch):
     assert asyncio.run(update_rents.rent_in(DAEHEUNG))["monthly"] == 60
 
 
-@pytest.mark.parametrize("rent, saved", [({"monthly": 60, "count": 20, "per_pyeong": None}, True), (None, False)])
+@pytest.mark.parametrize("rent, saved", [({"monthly": 60}, True), (None, False)])
 def test_saves_only_when_most_places_have_rent(monkeypatch, tmp_path, rent, saved):
     file = tmp_path / "rents.json"
-    file.write_text('{"months": [], "monthly": {"a": 1, "b": 2}}')
+    file.write_text('{"months": [], "stations": {"a": 1, "b": 2}}')
 
     async def fake(dongs):
         return rent
 
+    async def no_blocks():
+        return {"sogang": []}
+
     monkeypatch.setattr(update_rents, "RENTS_FILE", file)
+    monkeypatch.setattr(update_rents, "BLOCKS_FILE", tmp_path / "blocks.json")
+    monkeypatch.setattr(update_rents, "blocks_near_schools", no_blocks)
     monkeypatch.setattr(update_rents, "rent_in", fake)
     if saved:
         asyncio.run(update_rents.main())
-        assert set(json.loads(file.read_text(encoding="utf-8"))["monthly"].values()) == {60}
+        assert {r["monthly"] for r in json.loads(file.read_text(encoding="utf-8"))["stations"].values()} == {60}
     else:
         with pytest.raises(SystemExit):
             asyncio.run(update_rents.main())
-        assert json.loads(file.read_text(encoding="utf-8"))["monthly"] == {"a": 1, "b": 2}
+        assert json.loads(file.read_text(encoding="utf-8"))["stations"] == {"a": 1, "b": 2}
 
 
 def test_too_many_requests_is_asked_again(monkeypatch):
@@ -155,11 +174,20 @@ def test_dongs_use_current_district_codes():
     assert not used & {"28110", "28140", "28260", "41190", "41590"}
 
 
-def test_counts_multi_family_homes_and_villages(monkeypatch):
+def test_reads_multi_family_homes_and_villages(monkeypatch):
     def handler(request):
         # 단독·다가구는 면적 항목 이름이 다르고, 읍은 리까지 적혀 온다.
         body = _xml([("초월읍 쌍동리", 20, 500, 40)] * 4).replace("excluUseAr", "totalFloorAr")
         return httpx.Response(200, text=body if "SHRent" in request.url.path else _xml([]))
 
     _fake_http(monkeypatch, handler)
-    assert asyncio.run(update_rents.rent_in({("41610", "초월읍")})) == {"monthly": 40, "count": 12, "per_pyeong": None}
+    found = asyncio.run(update_rents.deals_near({("41610", "초월읍")}))
+    assert [(dong, d.kind, d.area_m2) for dong, d in found] == [(("41610", "초월읍"), "다가구", 20)] * 48
+
+
+def test_public_housing_is_left_out():
+    dong = ("11410", "홍은동")
+    formula = [(dong, Deal("홍은동", 16, deposit, 7, "8-541")) for deposit in (987, 470, 486, 500)]
+    youth = [(dong, Deal("홍은동", 16, 100, 21, "9"))] * 3
+    private = [(dong, Deal("홍은동", 20, 500, 45, "10"))] * 3 + [(dong, Deal("홍은동", 20, 200, 20, "11"))]
+    assert update_rents.without_public_housing(formula + youth + private) == private

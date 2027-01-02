@@ -12,13 +12,17 @@ interface PlaceDetailProps {
 }
 
 const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, all, metric, schoolName, onClose }) => {
-    const comparison = compareToWalking(place, all, metric);
-    const other: Metric = metric === "rent" ? "perPyeong" : "rent";
-    const otherPrice = priceOf(place, other);
+    const comparison = metric === "rent" || isWalk(place) ? compareToWalking(place, all) : null;
+    const rents: [string, number | null][] = [
+        ["빌라", place.villa],
+        ["오피스텔", place.officetel],
+        // 구획에서는 다가구만 동 전체 평균이라 밝혀 둔다
+        [isWalk(place) ? "다가구 (동 평균)" : "다가구", place.multi],
+    ];
     const facts = [
-        ...(otherPrice ? [[METRICS[other].tab, `${METRICS[other].prefix} ${formatRent(otherPrice)}만 원`]] : []),
         [`${schoolName}까지`, timeLabel(place)],
         ...(isWalk(place) ? [] : [["가는 길", place.route]]),
+        ...rents.flatMap(([kind, rent]) => (rent === null ? [] : [[kind, `월 ${formatRent(rent)}만 원`]])),
         ["실제 계약", `${dealMonths()} ${place.deals.toLocaleString()}건`],
     ];
 
@@ -35,7 +39,7 @@ const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, all, metric, schoolNam
             {comparison && <p className="mt-2 text-title">{comparison}</p>}
             <dl className="mt-3 text-title tabular-nums md:text-[16px]">
                 {facts.map(([term, value]) => (
-                    <div key={term} className="flex min-h-[56px] items-center justify-between gap-5 border-b border-line py-3 last:border-0">
+                    <div key={term} className="flex min-h-[48px] items-center justify-between gap-5 border-b border-line py-2.5 last:border-0">
                         <dt className="shrink-0">{term}</dt>
                         <dd className="text-right font-semibold">{value}</dd>
                     </div>

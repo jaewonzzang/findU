@@ -51,7 +51,7 @@ const Rents: React.FC = () => {
 
             <h2 className="mt-10 text-title font-semibold">순위는 이렇게 매겼어요</h2>
             <p className="mt-2 max-w-xl">
-                학교에서 가까운 역 5곳 근처 월세의 평균이에요. {monthsLabel()} 국토교통부에 신고된 빌라, 다가구, 오피스텔 계약
+                학교에서 가까운 역 5곳 근처 월세의 평균이에요. {monthsLabel()} 국토교통부에 신고된 빌라와 오피스텔 계약
                 가운데 40㎡, 보증금 2천만 원 이하만 봤어요. 계약이 적은 동네는 뺐어요. 매달 새 자료로 바뀌어요.
             </p>
         </div>

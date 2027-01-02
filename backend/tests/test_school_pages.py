@@ -38,5 +38,7 @@ def test_nearby_files_are_up_to_date():
 
 def test_nearby_reaches_past_walking_distance():
     sogang = {p["name"]: p for p in build_nearby()["sogang"]}
-    assert sogang["대흥역"]["route"] == WALK
+    walkable = [p for p in sogang.values() if p["route"] == WALK]
+    assert len(walkable) > 10
+    assert all("box" in p for p in walkable)  # 구획이 있으면 걸어 다닐 역은 쓰지 않는다
     assert 20 <= sogang["증산역"]["minutes"] <= 32

@@ -8,9 +8,15 @@ export interface NearbyPlace {
     lng: number;
     minutes: number;
     route: string;
-    rent: number; // 만 원
-    perPyeong: number | null; // 전용면적 한 평 월세. 빌라와 오피스텔 계약이 적은 동네는 없다
+    rent: number; // 만 원. 빌라와 오피스텔
+    perPyeong: number | null; // 전용면적 한 평 월세
     deals: number;
+    villa: number | null; // 계약이 10건보다 적으면 없다
+    villaDeals: number;
+    officetel: number | null;
+    officetelDeals: number;
+    multi: number | null; // 다가구. 번지가 없어 동 전체로 본다
+    box?: [number, number, number, number]; // 걸어 다닐 구획의 남서쪽과 북동쪽 끝 [위도, 경도, 위도, 경도]
     dongs: string[];
 }
 
@@ -67,7 +73,8 @@ export function buildSteps(found: NearbyPlace[], metric: Metric): Step[] {
         const reachable = all.filter((p) => isWalk(p) || p.minutes <= minutes);
         if (reachable.length === count) continue;
         count = reachable.length;
-        steps.push({ minutes, places: onePerDong(reachable) });
+        const places = [...walkable, ...onePerDong(reachable.filter((p) => !isWalk(p)))];
+        steps.push({ minutes, places: places.sort((a, b) => priceOf(a, metric) - priceOf(b, metric)) });
     }
     // 지하철이 먼 캠퍼스는 시간으로 나누지 않고 가까운 동네를 모두 보여준다.
     if (count < TOO_FEW) return [{ minutes: Infinity, places: all }];
@@ -79,15 +86,22 @@ export function stepTitle({ minutes }: Step): string {
     return minutes === Infinity ? "가까운 동네는" : `대중교통 ${minutes}분이면`;
 }
 
-// 걸어 다닐 동네 평균과 견준 한마디. 걸어 다닐 동네가 없으면 견줄 것이 없다.
-export function compareToWalking(place: NearbyPlace, all: NearbyPlace[], metric: Metric): string | null {
+// 걸어 다닐 동네와 견준 한마디. 학교 앞에는 오피스텔이 많아 그냥 견주면 차이가 부풀려진다. 그래서 같은 종류끼리 견준다.
+export function compareToWalking(place: NearbyPlace, all: NearbyPlace[]): string | null {
     if (isWalk(place)) return "학교까지 걸어 다닐 수 있어요.";
-    const prices = all.filter((p) => isWalk(p) && priceOf(p, metric)).map((p) => priceOf(p, metric));
-    if (!prices.length) return null;
-    // 평당 값은 작아서 소수점까지 견준다.
-    const digits = metric === "rent" ? 0 : 1;
-    const gap = prices.reduce((sum, p) => sum + p, 0) / prices.length - priceOf(place, metric);
-    const shown = Math.abs(gap).toFixed(digits);
-    if (Number(shown) === 0) return "걸어 다닐 동네와 비슷해요.";
-    return `걸어 다닐 동네보다 ${METRICS[metric].prefix} ${shown}만 원 ${gap > 0 ? "싸요" : "비싸요"}.`;
+    const walkable = all.filter(isWalk);
+    let total = 0;
+    let weight = 0;
+    for (const [price, deals] of [["villa", "villaDeals"], ["officetel", "officetelDeals"]] as const) {
+        const near = walkable.filter((p) => p[price] !== null);
+        if (place[price] === null || !near.length) continue;
+        const nearDeals = near.reduce((sum, p) => sum + p[deals], 0);
+        const average = near.reduce((sum, p) => sum + p[price]! * p[deals], 0) / nearDeals;
+        total += (average - place[price]) * place[deals];
+        weight += place[deals];
+    }
+    if (!weight) return null;
+    const gap = Math.round(total / weight);
+    if (gap === 0) return "걸어 다닐 동네와 월세가 비슷해요.";
+    return `걸어 다닐 동네보다 월 ${Math.abs(gap)}만 원 ${gap > 0 ? "싸요" : "비싸요"}.`;
 }

@@ -82,11 +82,8 @@ export function monthsLabel(): string {
     return `${year(first)}${month(first)}부터 ${year(first) === year(last) ? "" : year(last)}${month(last)}까지`;
 }
 
-// "10~12월"처럼 월세를 본 기간을 짧게 적는다.
-export function dealMonths(): string {
-    const [first, last] = [data.months[0], data.months[data.months.length - 1]].map((m) => Number(m.slice(4)));
-    return `${first}~${last}월`;
-}
+// 월세를 본 기간을 짧게 적는다.
+export const dealMonths = () => (data.months.length === 12 ? "지난 1년" : `최근 ${data.months.length}달`);
 
 // 순서만 정하면 되므로 위도와 경도 차이로 어림한다.
 export function nearbySchools(id: string, count: number): SchoolPageData[] {
