@@ -2,9 +2,9 @@ import csv, io, json, zipfile, collections, httpx
 c = httpx.Client(timeout=httpx.Timeout(300, connect=15), follow_redirects=True, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.data.go.kr/data/15083033/fileData.do"})
 import time
 def get(u, **k):
-    for i in range(10):
+    for i in range(3):
         try: return c.get(u, **k)
-        except httpx.TransportError as e: print(type(e).__name__, flush=True); time.sleep(20)
+        except httpx.TransportError as e: print(type(e).__name__, flush=True); time.sleep(5)
     raise SystemExit("접속 실패")
 B = "https://www.data.go.kr"
 j = get(B + "/tcs/dss/selectFileDataDownload.do", params={"publicDataPk": "15083033", "publicDataDetailPk": "uddi:86f46f63-829a-46c1-abdd-d8e66846b6da", "fileDetailSn": "1"})
@@ -29,3 +29,4 @@ for i in z.infolist():
 pts = {d: {k: [round(sum(x) / len(v), 6) for x in zip(*v)] for k, v in ks.items()} for d, ks in out.items()}
 json.dump(pts, open("sim_points.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print("행", n, "동", len(pts), "번지", sum(map(len, pts.values())), "없는 구", [g for g in D if g not in codes])
+# 1
