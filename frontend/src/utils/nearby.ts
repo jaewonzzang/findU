@@ -40,7 +40,7 @@ const TOO_FEW = 3;
 
 export const isWalk = (place: NearbyPlace) => place.route === "걸어서";
 
-export const timeLabel = (place: NearbyPlace) => `${isWalk(place) ? "걸어서 " : ""}${place.minutes}분`;
+export const timeLabel = (place: NearbyPlace) => `${isWalk(place) ? "도보 " : ""}${place.minutes}분`;
 
 export async function fetchNearby(schoolId: string): Promise<NearbyPlace[]> {
     if (!UNIVERSITIES.some((u) => u.id === schoolId)) return [];
@@ -82,13 +82,13 @@ export function buildSteps(found: NearbyPlace[], metric: Metric): Step[] {
 }
 
 export function stepTitle({ minutes }: Step): string {
-    if (minutes === 0) return "걸어 다니면";
-    return minutes === Infinity ? "가까운 동네는" : `대중교통 ${minutes}분이면`;
+    if (minutes === 0) return "도보 15분 이내";
+    return minutes === Infinity ? "가까운 동네" : `대중교통 ${minutes}분 이내`;
 }
 
 // 걸어 다닐 동네와 견준 한마디. 학교 앞에는 오피스텔이 많아 그냥 견주면 차이가 부풀려진다. 그래서 같은 종류끼리 견준다.
 export function compareToWalking(place: NearbyPlace, all: NearbyPlace[]): string | null {
-    if (isWalk(place)) return "학교까지 걸어 다닐 수 있어요.";
+    if (isWalk(place)) return null;
     const walkable = all.filter(isWalk);
     let total = 0;
     let weight = 0;
@@ -102,6 +102,6 @@ export function compareToWalking(place: NearbyPlace, all: NearbyPlace[]): string
     }
     if (!weight) return null;
     const gap = Math.round(total / weight);
-    if (gap === 0) return "걸어 다닐 동네와 월세가 비슷해요.";
-    return `걸어 다닐 동네보다 월 ${Math.abs(gap)}만 원 ${gap > 0 ? "싸요" : "비싸요"}.`;
+    if (gap === 0) return "도보권과 비슷한 월세";
+    return `도보권보다 월 ${Math.abs(gap)}만 원 ${gap > 0 ? "저렴" : "비쌈"}`;
 }

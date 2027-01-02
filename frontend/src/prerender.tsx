@@ -34,7 +34,7 @@ export function render(path: string): string {
     if (path === "/") {
         return renderToStaticMarkup(
             <noscript>
-                <h1>대학 근처 자취방, 실제로 계약된 월세</h1>
+                <h1>대학가 자취방 월세</h1>
                 <a href="/commute">집에서 가까운 대학</a>
                 <a href="/rents">서울 대학가 월세 순위</a>
                 <ul>

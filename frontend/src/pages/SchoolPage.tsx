@@ -12,17 +12,17 @@ import {
 
 function rentSummary(school: SchoolPageData): string {
     const { places, low, high } = school;
-    if (low === high) return `가까운 동네 월세는 모두 ${formatRent(low)}만 원 정도예요.`;
+    if (low === high) return `근처 월세는 평균 ${formatRent(low)}만 원입니다.`;
     const cheapest = places.filter((p) => p.rent === low).map((p) => p.name);
-    return `가까운 동네 월세는 ${rentRange(school)} 정도이고, 가장 낮은 곳은 ${cheapest.join(", ")} 근처예요.`;
+    return `근처 월세는 ${rentRange(school)}이며 ${cheapest.join(", ")} 근처가 가장 저렴합니다.`;
 }
 
 function regionSummary({ average, inSeoul }: SchoolPageData): string {
     const usual = regionAverage(inSeoul);
     const gap = average - usual;
-    const compared = Math.abs(gap) < 3 ? "비슷해요" : gap > 0 ? `${formatRent(gap)}만 원 높아요` : `${formatRent(-gap)}만 원 낮아요`;
+    const compared = Math.abs(gap) < 3 ? "비슷합니다" : gap > 0 ? `${formatRent(gap)}만 원 높습니다` : `${formatRent(-gap)}만 원 낮습니다`;
     return `평균은 ${formatRent(average)}만 원으로, ${inSeoul ? "서울" : "경기·인천"} 대학가 평균 ${formatRent(usual)}만 원${
-        compared === "비슷해요" ? "과" : "보다"
+        compared === "비슷합니다" ? "과" : "보다"
     } ${compared}.`;
 }
 
@@ -31,9 +31,9 @@ const SchoolPage: React.FC = () => {
     if (!school) {
         return (
             <div className="mx-auto max-w-3xl px-5 py-8">
-                <h1 className="mb-4 text-display font-semibold">findU에 없는 학교예요</h1>
+                <h1 className="mb-4 text-display font-semibold">지원하지 않는 학교입니다</h1>
                 <Link to="/universities" className="underline">
-                    대학 목록에서 고르기
+                    대학 목록
                 </Link>
             </div>
         );
@@ -45,8 +45,8 @@ const SchoolPage: React.FC = () => {
         <div className="mx-auto max-w-3xl px-5 py-8">
             <h1 className="text-display font-semibold">{short} 근처 자취방 월세</h1>
             <p className="mt-3 max-w-xl">
-                {name}에서 {rentSummary(school)} {regionSummary(school)}{" "}
-                {walkable.length > 0 && `학교까지 걸어갈 만한 곳은 ${walkable.join(", ")} 근처예요.`}
+                {name} {rentSummary(school)} {regionSummary(school)}{" "}
+                {walkable.length > 0 && `걸어서 통학할 수 있는 곳은 ${walkable.join(", ")} 근처입니다.`}
             </p>
 
             <table className="mt-6 w-full border-t border-line text-left">
@@ -64,7 +64,7 @@ const SchoolPage: React.FC = () => {
                                 <span className="font-medium">{p.name}</span>
                                 <span className="block text-small text-sub">{p.dongs.join(", ")}</span>
                             </td>
-                            <td className="px-0 py-3 text-right tabular-nums">{p.rent ? `${formatRent(p.rent)}만 원` : "계약 적음"}</td>
+                            <td className="px-0 py-3 text-right tabular-nums">{p.rent ? `${formatRent(p.rent)}만 원` : "거래 적음"}</td>
                             <td className="px-0 py-3 text-right font-medium tabular-nums">{p.minutes}분</td>
                         </tr>
                     ))}
@@ -78,12 +78,12 @@ const SchoolPage: React.FC = () => {
                 지도에서 보기
             </Link>
 
-            <h2 className="mt-10 text-title font-semibold">월세는 이렇게 구했어요</h2>
+            <h2 className="mt-10 text-title font-semibold">월세 산정 기준</h2>
             <p className="mt-2 max-w-xl">
-                {monthsLabel()} 국토교통부에 신고된 빌라와 오피스텔 계약 가운데 40㎡, 보증금 2천만 원 이하인 월세를
-                봤어요. 비싼 쪽과 싼 쪽을 4분의 1씩 빼고 평균을 냈어요. 월세가 적힌 동네는 모두{" "}
-                {Math.min(...places.flatMap((p) => p.deals ?? [])).toLocaleString()}건 이상을 봤어요. 방마다 값이 다르니 대략적인
-                시세로 봐 주세요.
+                {monthsLabel()} 국토교통부에 신고된 전용면적 40㎡, 보증금 2천만 원 이하 빌라·오피스텔 월세 계약의 평균입니다.
+                상위와 하위 25%는 제외했습니다. 동네마다{" "}
+                {Math.min(...places.flatMap((p) => p.deals ?? [])).toLocaleString()}건 이상의 계약을 반영했으며, 실제 월세는 방에
+                따라 다를 수 있습니다.
             </p>
 
             <Link to="/rents" className="mt-2 inline-flex h-11 items-center font-medium underline-offset-4 hover:underline">

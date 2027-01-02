@@ -23,7 +23,7 @@ export const useNearby = () => {
         const picked = SCHOOLS.find((s) => s.name === name);
         if (!picked) {
             reset();
-            setError("findU에 없는 학교예요. 목록에서 골라 주세요.");
+            setError("지원하지 않는 학교입니다.");
             return;
         }
         if (picked.id === school?.id && places) return;
@@ -39,7 +39,7 @@ export const useNearby = () => {
         } catch {
             if (seq !== seqRef.current) return;
             setSchool(null);
-            setError("동네를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
+            setError("월세를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
         } finally {
             if (seq === seqRef.current) setLoading(false);
         }

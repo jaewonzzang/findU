@@ -116,7 +116,7 @@ NAVER = Provider(
 def _start(request: Request, provider: Provider) -> RedirectResponse:
     """로그인 시작: 동의 화면으로 보낸다."""
     if not provider.client_id:
-        raise HTTPException(status_code=503, detail="아직 쓸 수 없는 로그인 방법이에요.")
+        raise HTTPException(status_code=503, detail="지원하지 않는 로그인 방법입니다.")
 
     state = secrets.token_urlsafe(16)
     request.session["oauth_state"] = f"{provider.name}:{state}"

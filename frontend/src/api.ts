@@ -35,8 +35,8 @@ export async function fetchCommute(
   if (!res.ok) {
     const body = await res.json().catch(() => null);
     const detail = typeof body?.detail === "string" ? body.detail : null;
-    if (body?.code === "login_required") throw new LoginRequiredError(detail ?? "로그인이 필요해요.");
-    throw new Error(detail ?? "통학 시간 계산에 실패했어요. 잠시 후 다시 시도해 주세요.");
+    if (body?.code === "login_required") throw new LoginRequiredError(detail ?? "로그인이 필요합니다.");
+    throw new Error(detail ?? "통학 시간을 계산하지 못했습니다. 잠시 후 다시 시도해 주세요.");
   }
 
   return res.json();
@@ -117,7 +117,7 @@ async function jsonOrThrow(res: Response) {
       .json()
       .then((body) => (typeof body?.detail === "string" ? body.detail : null))
       .catch(() => null);
-    throw new Error(detail ?? "요청에 실패했어요. 잠시 후 다시 시도해 주세요.");
+    throw new Error(detail ?? "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.");
   }
   return res.status === 204 ? null : res.json();
 }

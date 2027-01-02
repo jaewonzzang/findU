@@ -354,7 +354,7 @@ const MapContainer = (props: MapContainerProps) => {
     if (loadError) {
         return (
             <div className="flex h-full w-full flex-col items-center gap-3 bg-fill px-6 pt-[25dvh] text-center md:pl-[384px]">
-                <p>지도를 불러오지 못했어요. ({loadError})</p>
+                <p>지도를 불러오지 못했습니다. ({loadError})</p>
                 <button
                     type="button"
                     onClick={() => window.location.reload()}
@@ -378,8 +378,8 @@ const MapContainer = (props: MapContainerProps) => {
             />
             {imageBlocked && (
                 <p role="status" className="enter absolute inset-x-4 top-[84px] z-10 rounded-2xl bg-white px-4 py-3 shadow-lg md:left-[376px] md:right-auto md:top-4">
-                    브라우저가 배경 지도를 막고 있어요.
-                    <br />이 사이트만 추적 방지를 끄고 새로고침해 주세요.
+                    브라우저 추적 방지 때문에 지도가 차단됐습니다.
+                    <br />이 사이트에서만 끄고 새로고침해 주세요.
                 </p>
             )}
         </div>

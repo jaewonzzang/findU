@@ -78,8 +78,8 @@ const ResultsList: React.FC<ResultsListProps> = ({
                     </ul>
                 ) : results.length === 0 ? (
                     <p className="py-4 md:px-3">
-                        {minutes}분 안에 갈 수 있는 대학이 없어요.{" "}
-                        {minutes < 120 ? "시간을 늘려 보세요." : "서울·수도권 대학만 있어서 먼 곳은 나오지 않아요."}
+                        {minutes}분 이내인 대학이 없습니다.{" "}
+                        {minutes < 120 ? "시간을 늘려 주세요." : "서울·수도권 대학만 검색됩니다."}
                     </p>
                 ) : (
                     <div className="enter">

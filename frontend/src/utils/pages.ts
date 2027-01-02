@@ -85,7 +85,7 @@ export function monthsLabel(): string {
 }
 
 // 월세를 본 기간을 짧게 적는다.
-export const dealMonths = () => (data.months.length === 12 ? "지난 1년" : `최근 ${data.months.length}달`);
+export const dealMonths = () => (data.months.length === 12 ? "최근 1년" : `최근 ${data.months.length}달`);
 
 // 순서만 정하면 되므로 위도와 경도 차이로 어림한다.
 export function nearbySchools(id: string, count: number): SchoolPageData[] {
@@ -106,13 +106,13 @@ export interface PageMeta {
 
 const HOME: PageMeta = {
     path: "/",
-    title: "findU · 대학 근처 자취방, 실제로 계약된 월세",
-    description: "학교를 고르면 근처 동네 월세를 싼 순으로 보여줘요. 호가가 아니라 국토교통부에 신고된 실제 계약이에요. 서울·수도권 대학 38곳.",
+    title: "대학가 자취방 월세 | findU",
+    description: "서울·수도권 38개 대학 근처 원룸·오피스텔 월세를 지도에서 비교할 수 있습니다. 국토교통부 실거래가 기준.",
 };
 const COMMUTE: PageMeta = {
     path: "/commute",
-    title: "집에서 가까운 대학 찾기, 통학 시간 비교 | findU",
-    description: "집 주소나 가까운 역을 넣으면 서울·수도권 대학 38곳까지 걸리는 시간을 가까운 순으로 보여줘요.",
+    title: "집에서 가까운 대학 찾기 | findU",
+    description: "집 주소나 역 이름으로 서울·수도권 38개 대학까지의 통학 시간을 검색할 수 있습니다.",
 };
 
 function schoolMeta(school: SchoolPageData): PageMeta {
@@ -121,8 +121,8 @@ function schoolMeta(school: SchoolPageData): PageMeta {
     const rents = places.flatMap((p) => (p.rent ? [`${p.name} ${formatRent(p.rent)}만 원`] : [])).slice(0, 3);
     return {
         path,
-        title: `${short}${nickname} 자취방 월세 시세, 근처 동네 비교 | findU`,
-        description: `${name} 근처 원룸·오피스텔 월세는 ${rents.join(", ")} 정도예요. 실거래가로 본 동네별 월세와 학교까지 걸리는 시간을 비교해 보세요.`,
+        title: `${short}${nickname} 자취방 월세 시세 | findU`,
+        description: `${name} 근처 원룸·오피스텔 월세: ${rents.join(", ")}. 국토교통부 실거래가 기준 동네별 월세와 통학 시간.`,
     };
 }
 
@@ -132,18 +132,18 @@ export const PAGE_METAS: PageMeta[] = [
     ...SCHOOL_PAGES.map(schoolMeta),
     {
         path: "/rents",
-        title: "서울 대학가 월세 순위와 평균, 대학 38곳 비교 | findU",
-        description: `서울 대학가 자취방 월세는 평균 ${formatRent(regionAverage(true))}만 원 정도예요. 가장 비싼 곳은 ${rankSchools(true)[0].short} 근처예요. 실거래가로 본 대학별 월세를 비교해 보세요.`,
+        title: "서울 대학가 월세 순위 | findU",
+        description: `서울 대학가 자취방 평균 월세는 ${formatRent(regionAverage(true))}만 원, 가장 비싼 곳은 ${rankSchools(true)[0].short} 근처입니다. 서울·수도권 38개 대학 월세 순위.`,
     },
     {
         path: "/universities",
         title: "대학 목록 | findU",
-        description: "학교를 고르면 근처 동네 월세와 통학 시간을 볼 수 있어요. 서울·수도권 대학 38곳이 있어요.",
+        description: "서울·수도권 38개 대학의 근처 월세와 통학 시간.",
     },
     {
         path: "/about",
         title: "소개 | findU",
-        description: "findU가 학교 근처 월세와 통학 시간을 어떻게 구하는지 알려줘요.",
+        description: "findU 서비스 소개와 월세, 통학 시간 산정 기준.",
     },
     { path: "/privacy", title: "개인정보처리방침 | findU", description: "findU 개인정보처리방침" },
 ];

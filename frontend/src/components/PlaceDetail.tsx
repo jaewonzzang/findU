@@ -12,7 +12,7 @@ interface PlaceDetailProps {
 }
 
 const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, all, metric, schoolName, onClose }) => {
-    const comparison = metric === "rent" || isWalk(place) ? compareToWalking(place, all) : null;
+    const comparison = metric === "rent" ? compareToWalking(place, all) : null;
     const rents: [string, number | null][] = [
         ["빌라", place.villa],
         ["오피스텔", place.officetel],
@@ -23,7 +23,7 @@ const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, all, metric, schoolNam
         [`${schoolName}까지`, timeLabel(place)],
         ...(isWalk(place) ? [] : [["가는 길", place.route]]),
         ...rents.flatMap(([kind, rent]) => (rent === null ? [] : [[kind, `월 ${formatRent(rent)}만 원`]])),
-        ["실제 계약", `${dealMonths()} ${place.deals.toLocaleString()}건`],
+        ["실거래", `${dealMonths()} ${place.deals.toLocaleString()}건`],
     ];
 
     return (

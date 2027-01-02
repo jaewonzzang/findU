@@ -191,7 +191,7 @@ const Home = () => {
     const handleSaveCurrent = () => {
         if (!origin || !homeLocation) return;
         save(origin.label, homeLocation.lat, homeLocation.lng).catch((err) =>
-            showActionError(err instanceof Error ? err.message : "주소 저장에 실패했어요.")
+            showActionError(err instanceof Error ? err.message : "주소를 저장하지 못했습니다.")
         );
     };
 
@@ -289,7 +289,7 @@ const Home = () => {
               foldedHeight: nearby.hasPerPyeong ? 158 : 104,
           };
     const canShowAll = commuting && showList && !loading && !showAll && rankedResults.length > TOP_COUNT;
-    const loginError = loginFailed ? "로그인에 실패했어요. 다시 시도해 주세요." : null;
+    const loginError = loginFailed ? "로그인하지 못했습니다. 다시 시도해 주세요." : null;
 
     return (
         <div className="relative h-[100dvh] overflow-hidden">
@@ -350,9 +350,8 @@ const Home = () => {
                             "집에서 가까운 대학"
                         ) : (
                             <>
-                                대학 근처 자취방,
-                                <br />
-                                실제로 계약된 월세
+                                대학가 자취방 월세
+                                <span className="mt-1.5 block text-title font-medium tracking-normal">국토교통부 실거래가 기준</span>
                             </>
                         )}
                     </h1>
@@ -424,7 +423,7 @@ const Home = () => {
                     <ResultsList
                         results={rankedResults}
                         loading={loading}
-                        title={loading ? "통학 시간 계산 중" : `${maxMinutes}분 안에 ${rankedResults.length}곳`}
+                        title={loading ? "통학 시간 계산 중" : `${maxMinutes}분 이내 ${rankedResults.length}곳`}
                         minutes={maxMinutes}
                         onMinutesChange={setMaxMinutes}
                         selectedId={selectedId}
