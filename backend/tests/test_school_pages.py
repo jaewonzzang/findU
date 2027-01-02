@@ -1,6 +1,6 @@
 import re
 
-from school_pages import NEARBY_DIR, PAGES_FILE, WALK, build, build_nearby, dump, dump_nearby
+from school_pages import NEARBY_DIR, PAGES_FILE, WALK, build, build_nearby, dump, dump_nearby, lowest_rent
 from universities import UNIVERSITIES
 
 
@@ -42,3 +42,11 @@ def test_nearby_reaches_past_walking_distance():
     assert len(walkable) > 10
     assert all("box" in p for p in walkable)  # 구획이 있으면 걸어 다닐 역은 쓰지 않는다
     assert 20 <= sogang["증산역"]["minutes"] <= 32
+
+
+def test_lowest_rent_matches_the_first_step():
+    walk = {"route": WALK, "minutes": 5, "rent": 60}
+    far = [{"route": "버스", "minutes": m, "rent": r} for m, r in ((18, 50), (19, 48), (35, 30))]
+    assert lowest_rent([walk, *far]) == 60  # 걸어 다닐 곳이 있으면 그중에서
+    assert lowest_rent(far) == 48  # 없으면 가장 가까운 시간에서
+    assert lowest_rent(far[1:]) == 30  # 너무 적으면 나누지 않는다

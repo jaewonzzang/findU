@@ -20,6 +20,7 @@ export interface SchoolPageData {
     short: string; // 사람들이 검색할 때 쓰는 이름
     inSeoul: boolean;
     places: Place[];
+    from: number; // 지도에서 학교를 고르면 처음 나오는 가장 싼 월세 (만 원)
     average: number; // 동네 월세 평균 (만 원)
     low: number;
     high: number;
@@ -58,6 +59,7 @@ export const SCHOOL_PAGES: SchoolPageData[] = UNIVERSITIES.map((u) => {
         short: SEARCH_NAMES[u.id] ?? shortUniversityName(u.id, u.name),
         inSeoul: u.address.startsWith("서울"),
         places,
+        from: (data.from as Record<string, number>)[u.id],
         average: mean(rents),
         low: Math.min(...rents),
         high: Math.max(...rents),
