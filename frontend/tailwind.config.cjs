@@ -21,7 +21,7 @@ module.exports = {
             body: ["15px", "1.5"],
             title: ["17px", "1.4"],
             display: ["22px", "1.3"],
-            large: ["24px", "1.3"], // 시트 제목
+            large: ["26px", "1.32"], // 시트 제목
             place: ["28px", "1.25"], // 시트에 뜬 학교 이름
         },
         extend: {

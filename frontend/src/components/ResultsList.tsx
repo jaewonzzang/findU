@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from "react";
 import type { CommuteResult } from "../types/university";
-import { formatRent } from "../utils/pages";
 import { fullUniversityName } from "../utils/universityName";
 
 // 처음에는 가까운 몇 곳만 보여준다. 지도에서도 같은 학교에만 숫자가 붙는다.
@@ -10,8 +9,8 @@ interface ResultsListProps {
     results: CommuteResult[]; // maxMinutes 이내로 이미 걸러지고 시간순 정렬된 결과
     loading: boolean;
     title: string;
-    slider?: { minutes: number; onChange: (v: number) => void }; // 없으면 시간으로 거르지 않는다
-    rents?: Map<string, number>; // 동네 id → 월세(만 원)
+    minutes: number; // 최대 통학 시간
+    onMinutesChange: (minutes: number) => void;
     selectedId: string | null;
     onSelect: (id: string) => void;
     showAll: boolean; // false면 가까운 몇 곳만 보여준다
@@ -28,8 +27,8 @@ const ResultsList: React.FC<ResultsListProps> = ({
     results,
     loading,
     title,
-    slider,
-    rents,
+    minutes,
+    onMinutesChange,
     selectedId,
     onSelect,
     showAll,
@@ -51,22 +50,20 @@ const ResultsList: React.FC<ResultsListProps> = ({
     return (
         <section aria-label="통학시간 순위" className="flex min-h-0 flex-1 flex-col md:mt-3">
             <div className="shrink-0 px-5 md:px-6">
-                <h2 aria-live="polite" className="flex h-11 items-center text-large font-bold tracking-[-0.02em]">
+                <h1 aria-live="polite" className="flex h-11 items-center text-large font-bold tracking-[-0.02em]">
                     {title}
-                </h2>
-                {slider && (
-                    <input
-                        type="range"
-                        min={10}
-                        max={120}
-                        value={slider.minutes}
-                        onChange={(e) => slider.onChange(Number(e.target.value))}
-                        style={{ "--fill": `${((slider.minutes - 10) / 110) * 100}%` } as React.CSSProperties}
-                        className="range my-1 h-11 w-full cursor-pointer"
-                        aria-label="최대 통학 시간"
-                        aria-valuetext={`${slider.minutes}분`}
-                    />
-                )}
+                </h1>
+                <input
+                    type="range"
+                    min={10}
+                    max={120}
+                    value={minutes}
+                    onChange={(e) => onMinutesChange(Number(e.target.value))}
+                    style={{ "--fill": `${((minutes - 10) / 110) * 100}%` } as React.CSSProperties}
+                    className="range my-1 h-11 w-full cursor-pointer"
+                    aria-label="최대 통학 시간"
+                    aria-valuetext={`${minutes}분`}
+                />
             </div>
 
             <div data-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5 md:px-3 md:pb-3">
@@ -79,10 +76,10 @@ const ResultsList: React.FC<ResultsListProps> = ({
                             </li>
                         ))}
                     </ul>
-                ) : results.length === 0 && slider ? (
+                ) : results.length === 0 ? (
                     <p className="py-4 md:px-3">
-                        {slider.minutes}분 안에 갈 수 있는 대학이 없어요.{" "}
-                        {slider.minutes < 120 ? "시간을 늘려 보세요." : "서울·수도권 대학만 있어서 먼 곳은 나오지 않아요."}
+                        {minutes}분 안에 갈 수 있는 대학이 없어요.{" "}
+                        {minutes < 120 ? "시간을 늘려 보세요." : "서울·수도권 대학만 있어서 먼 곳은 나오지 않아요."}
                     </p>
                 ) : (
                     <div className="enter">
@@ -109,12 +106,7 @@ const ResultsList: React.FC<ResultsListProps> = ({
                                             <span className="min-w-0 truncate">
                                                 {fullUniversityName(r.university_id, r.university_name)}
                                             </span>
-                                            <span className="flex shrink-0 tabular-nums">
-                                                {rents?.has(r.university_id) && (
-                                                    <span>{formatRent(rents.get(r.university_id)!)}만 원</span>
-                                                )}
-                                                <span className="w-16 text-right font-semibold">{r.duration_minutes}분</span>
-                                            </span>
+                                            <span className="shrink-0 font-semibold tabular-nums">{r.duration_minutes}분</span>
                                         </button>
                                     </li>
                                 );

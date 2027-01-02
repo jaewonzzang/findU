@@ -24,16 +24,6 @@ class University(BaseModel):
     lng: float
 
 
-class Neighborhood(BaseModel):
-    id: str
-    name: str
-    lat: float
-    lng: float
-    duration_minutes: int
-    route_summary: str
-    monthly_rent: float | None  # 만 원. 계약이 적은 동네는 없다
-
-
 class CommuteResult(BaseModel):
     university_id: str
     university_name: str

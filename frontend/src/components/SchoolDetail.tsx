@@ -33,7 +33,7 @@ const SchoolDetail: React.FC<SchoolDetailProps> = ({ id, result, expanded, onClo
     return (
         <section aria-label="고른 학교" className="enter px-5 pb-6">
             <div className="-mx-5 flex items-center pl-5 pr-3.5">
-                <h2 className="min-w-0 flex-1 text-place font-bold tracking-[-0.02em]">{fullUniversityName(id, school.name)}</h2>
+                <h1 className="min-w-0 flex-1 text-place font-bold tracking-[-0.02em]">{fullUniversityName(id, school.name)}</h1>
                 <RoundButton
                     icon="heart"
                     label="관심 대학"
@@ -55,7 +55,7 @@ const SchoolDetail: React.FC<SchoolDetailProps> = ({ id, result, expanded, onClo
                     <LoginButtons onLogin={onLogin} />
                 </div>
             )}
-            <h3 className="mb-1 mt-6 text-[20px] font-bold tracking-[-0.01em]">{onFoot ? "걸어 다닐 동네 월세" : "가까운 동네 월세"}</h3>
+            <h2 className="mb-1 mt-6 text-[20px] font-bold tracking-[-0.01em]">{onFoot ? "걸어 다닐 동네 월세" : "가까운 동네 월세"}</h2>
             <ul>
                 {places.map((p) => (
                     <li key={p.name} className="fade flex h-14 items-center justify-between gap-3 border-b border-line text-title">

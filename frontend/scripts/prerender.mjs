@@ -16,8 +16,10 @@ for (const { path, title, description } of PAGE_METAS) {
     html = put(html, /(<link rel="canonical" href=")[^"]*(")/, SITE + path);
     // 첫 화면은 index.html에 적어 둔 문구를 그대로 쓴다.
     if (path !== "/") {
-        html = put(html, /()<link rel="preload" as="script"[^>]*>()/, "");
-        html = put(html, /()(?:<link rel="preconnect"[^>]*>\s*)+()/, "");
+        if (path !== "/commute") {
+            html = put(html, /()<link rel="preload" as="script"[^>]*>()/, "");
+            html = put(html, /()(?:<link rel="preconnect"[^>]*>\s*)+()/, "");
+        }
         html = put(html, /(<title>)[^<]*(<\/title>)/, escape(title));
         html = put(html, /(<meta name="description" content=")[^"]*(")/, escape(description));
         html = put(html, /(<meta property="og:title" content=")[^"]*(")/, escape(title.replace(" | findU", "")));
