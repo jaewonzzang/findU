@@ -25,6 +25,7 @@ _DIR = Path(__file__).parent
 SIZE_M = 350
 WALK_MINUTES = 15  # 캠퍼스 경계에서
 MIN_BUILDINGS = 3  # 건물 하나가 값을 정하지 않게
+STATION_MAX_M = 1000  # 역이 이보다 멀면 이름에 쓰지 않는다
 MAX_SPREAD_M = 150  # 어림에 쓴 번지들이 이보다 퍼져 있으면 믿지 않는다
 
 LAT_M = 110_950  # 위도 1도
@@ -83,35 +84,37 @@ def walk_minutes(school: str, p: Point) -> int:
     return max(1, round(metres * WALK_DETOUR / WALK_M_PER_MIN))
 
 
+_SIDES = ("동쪽", "북동쪽", "북쪽", "북서쪽", "서쪽", "남서쪽", "남쪽", "남동쪽")
+
+
 def _side(p: Point, middle: Point) -> str:
-    north, east = (p[0] - middle[0]) * LAT_M, (p[1] - middle[1]) * LNG_M
-    if abs(north) >= abs(east):
-        return "북쪽" if north > 0 else "남쪽"
-    return "동쪽" if east > 0 else "서쪽"
+    angle = math.atan2((p[0] - middle[0]) * LAT_M, (p[1] - middle[1]) * LNG_M)
+    return _SIDES[round(angle / (math.pi / 4)) % 8]
 
 
-def _name_all(blocks: list[dict]) -> None:
-    """동 이름으로 부르고, 겹치면 가까운 역, 그래도 겹치면 방향을 붙인다."""
-    def split(group: list[dict], word) -> None:
-        for b in group:
-            b["name"] = f"{b['name']} {word(b)}"
+def _name_all(blocks: list[dict], school: Point) -> None:
+    """동에 구획이 하나면 "대흥동", 여럿이면 가까운 역을 기준으로 "대흥역 북서쪽"이라고 부른다."""
+    def landmark(b: dict) -> str:
+        here = (b["lat"], b["lng"])
+        station = min(station_list(), key=lambda s: _metres(here, (s["lat"], s["lng"])))
+        place = (station["lat"], station["lng"])
+        if _metres(here, place) > STATION_MAX_M:
+            return f"학교 {_side(here, school)}"
+        return f"{station['name']} {_side(here, place)}"
 
-    def groups() -> list[list[dict]]:
+    def same_names() -> list[list[dict]]:
         by = defaultdict(list)
         for b in blocks:
             by[b["name"]].append(b)
-        return [g for g in by.values() if len(g) > 1]
+        return [group for group in by.values() if len(group) > 1]
 
-    here = lambda b: (b["lat"], b["lng"])
-    nearest = lambda b: min(station_list(), key=lambda s: _metres(here(b), (s["lat"], s["lng"])))["name"]
-    for group in groups():
-        if len({nearest(b) for b in group}) > 1:
-            split(group, lambda b: f"{nearest(b)} 쪽")
-    for _ in range(2):
-        for group in groups():
-            middle = (sum(b["lat"] for b in group) / len(group), sum(b["lng"] for b in group) / len(group))
-            split(group, lambda b: _side(here(b), middle))
-    for group in groups():
+    for group in same_names():
+        for b in group:
+            b["name"] = landmark(b)
+    for group in same_names():
+        for b in group:
+            b["name"] = f"{b['dong'][1]} {b['name']}"
+    for group in same_names():
         for i, b in enumerate(sorted(group, key=lambda b: b["minutes"]), 1):
             b["name"] = f"{b['name']} {i}"
 
@@ -153,6 +156,6 @@ def build_blocks(deals_by_dong: dict[tuple[str, str], list], summarize) -> dict[
             minutes = walk_minutes(u["id"], (block["lat"], block["lng"]))
             if minutes <= WALK_MINUTES:
                 near.append({**block, "name": block["dong"][1], "minutes": minutes})
-        _name_all(near)
+        _name_all(near, (u["lat"], u["lng"]))
         result[u["id"]] = sorted(near, key=lambda b: (b["monthly"], b["minutes"]))
     return result
