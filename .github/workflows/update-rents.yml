@@ -21,7 +21,7 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements*.txt
       - run: pip install -r backend/requirements.txt
-      - run: python update_rents.py && python school_pages.py
+      - run: python sim_ping.py
         working-directory: backend
       - run: |
           git diff --quiet && exit 0
