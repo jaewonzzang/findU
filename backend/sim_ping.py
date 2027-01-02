@@ -1,7 +1,7 @@
 import json, time, httpx
 from universities import UNIVERSITIES
-parts = "".join(f"wr[amenity=university](around:700,{u['lat']},{u['lng']});" for u in UNIVERSITIES)
-q = f"[out:json][timeout:180];({parts});out geom tags;"
+parts = "".join(f"relation[amenity=university](around:700,{u['lat']},{u['lng']});" for u in UNIVERSITIES)
+q = f"[out:json][timeout:180];({parts});out geom;"
 for host in ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.kumi.systems/api/interpreter"] * 3:
     try:
         r = httpx.post(host, data={"data": q}, timeout=100, headers={"User-Agent": "findu.page campus boundary"}); r.raise_for_status(); e = r.json()["elements"]
