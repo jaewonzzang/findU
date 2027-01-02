@@ -1,10 +1,16 @@
 import csv, io, json, zipfile, collections, httpx
-c = httpx.Client(timeout=600, follow_redirects=True, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.data.go.kr/data/15083033/fileData.do"})
+c = httpx.Client(timeout=httpx.Timeout(300, connect=15), follow_redirects=True, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.data.go.kr/data/15083033/fileData.do"})
+import time
+def get(u, **k):
+    for i in range(10):
+        try: return c.get(u, **k)
+        except httpx.TransportError as e: print(type(e).__name__, flush=True); time.sleep(20)
+    raise SystemExit("접속 실패")
 B = "https://www.data.go.kr"
-j = c.get(B + "/tcs/dss/selectFileDataDownload.do", params={"publicDataPk": "15083033", "publicDataDetailPk": "uddi:86f46f63-829a-46c1-abdd-d8e66846b6da", "fileDetailSn": "1"})
+j = get(B + "/tcs/dss/selectFileDataDownload.do", params={"publicDataPk": "15083033", "publicDataDetailPk": "uddi:86f46f63-829a-46c1-abdd-d8e66846b6da", "fileDetailSn": "1"})
 print(j.status_code, j.text[:300])
 d = j.json()
-r = c.get(B + "/cmm/cmm/fileDownload.do", params={"atchFileId": d["atchFileId"], "fileDetailSn": d.get("fileDetailSn", "1")})
+r = get(B + "/cmm/cmm/fileDownload.do", params={"atchFileId": d["atchFileId"], "fileDetailSn": d.get("fileDetailSn", "1")})
 print(r.status_code, len(r.content), r.headers.get("content-disposition"))
 z = zipfile.ZipFile(io.BytesIO(r.content)); D = json.load(open("sim_dongs.json"))["dongs"]
 out = collections.defaultdict(lambda: collections.defaultdict(list)); n = 0; first = True; codes = collections.Counter()
