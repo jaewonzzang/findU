@@ -152,6 +152,7 @@ const Home = () => {
     const { school, places, steps, metric } = nearby;
     const schoolOrigin = useMemo<Origin | null>(() => school && { label: school.name }, [school]);
     const stepPlaces = steps[nearby.stepIndex]?.places ?? null;
+    const walking = steps[nearby.stepIndex]?.minutes === 0;
     const place = places?.find((p) => p.id === selectedId) ?? null;
 
     const handlePickSchool = (name: string) => {
@@ -220,8 +221,8 @@ const Home = () => {
             return priced.map((p) => ({
                 ...p,
                 title: p.name,
-                // "서강대"로 줄이면 학교처럼 보여서 그런 역은 그대로 둔다
-                name: p.name.endsWith("대역") ? p.name : p.name.replace(/역(?= |$)/, ""),
+                // 구획은 작고 많아서 값만 적는다. "서강대"로 줄이면 학교처럼 보여서 그런 역은 그대로 둔다
+                name: p.box ? "" : p.name.endsWith("대역") ? p.name : p.name.replace(/역(?= |$)/, ""),
                 value: `${formatRent(priceOf(p, metric))}만`,
             }));
         }
@@ -246,7 +247,8 @@ const Home = () => {
         if (!commuting) {
             if (!school) return SEOUL;
             if (place) return { points: [school, place], maxZoom: CLOSE_UP };
-            return stepPlaces && { points: [school, ...stepPlaces.slice(0, PLACE_ROWS)], maxZoom: CLOSE_UP };
+            const shown = walking ? stepPlaces : stepPlaces?.slice(0, PLACE_ROWS);
+            return shown && { points: [school, ...shown], maxZoom: CLOSE_UP };
         }
         const picked = SCHOOLS.find((s) => s.id === selectedId);
         if (picked) return { points: [picked], maxZoom: CLOSE_UP };
@@ -258,7 +260,10 @@ const Home = () => {
         return { points: [homeLocation, ...listed], maxZoom: 14 };
         // 통학 시간 슬라이더는 1분마다 바뀌어서, 움직일 때마다 지도가 따라가면 어지럽다.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [commuting, school, place, stepPlaces, selectedId, results, loading, homeLocation, showAll]);
+    }, [commuting, school, place, stepPlaces, walking, selectedId, results, loading, homeLocation, showAll]);
+
+    const litId = selectedId ?? (commuting ? null : (stepPlaces?.[0].id ?? null));
+    const litArea = (!commuting && places?.find((p) => p.id === litId)?.box) || null;
 
     // ---- 시트 ----
     const showResults = commuting ? loading || results !== null : nearby.loading || places !== null;
@@ -291,9 +296,10 @@ const Home = () => {
                 <MapContainer
                     pins={pins}
                     labeled={labeled}
-                    maxLabels={!commuting && school ? PLACE_LABELS : Infinity}
+                    maxLabels={!commuting && school && !walking ? PLACE_LABELS : Infinity}
                     dots={dots}
-                    litId={selectedId ?? (commuting ? null : (stepPlaces?.[0].id ?? null))}
+                    litId={litId}
+                    area={litArea}
                     nameLit={commuting && !detailId}
                     home={commuting ? homeLocation : null}
                     school={commuting ? null : school}

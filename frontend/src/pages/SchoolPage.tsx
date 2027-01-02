@@ -80,7 +80,7 @@ const SchoolPage: React.FC = () => {
 
             <h2 className="mt-10 text-title font-semibold">월세는 이렇게 구했어요</h2>
             <p className="mt-2 max-w-xl">
-                {monthsLabel()} 국토교통부에 신고된 빌라, 다가구, 오피스텔 계약 가운데 40㎡, 보증금 2천만 원 이하인 월세를
+                {monthsLabel()} 국토교통부에 신고된 빌라와 오피스텔 계약 가운데 40㎡, 보증금 2천만 원 이하인 월세를
                 봤어요. 비싼 쪽과 싼 쪽을 4분의 1씩 빼고 평균을 냈어요. 월세가 적힌 동네는 모두{" "}
                 {Math.min(...places.flatMap((p) => p.deals ?? [])).toLocaleString()}건 이상을 봤어요. 방마다 값이 다르니 대략적인
                 시세로 봐 주세요.

@@ -18,7 +18,7 @@ const mapsAvailable = () => !!window.naver?.maps;
 export interface MapPin extends Coords {
     id: string;
     title: string;
-    name?: string; // 있으면 "증산 48.3만"처럼 이름까지 적는다
+    name?: string; // 있으면 "증산 48.3만"처럼 이름까지 적는다. 빈 글이면 값만 적는다
     value?: string; // 없으면 학사모를 넣는다
 }
 
@@ -35,6 +35,7 @@ interface MapContainerProps {
     dots: string[]; // 글씨를 못 적을 때 작은 점으로 남길 핀
     litId: string | null; // 크고 초록으로 보일 핀
     nameLit: boolean; // 고른 핀 아래에 이름을 적는다. 시트에 이름이 있으면 필요 없다
+    area: [number, number, number, number] | null; // 옅게 칠할 구획
     home: Coords | null;
     school: Coords | null;
     savedAddresses: SavedAddress[];
@@ -103,7 +104,7 @@ function arrangePins(map: any, root: HTMLElement, drawn: Map<string, Drawn>, pro
         const size = lit ? { w: found.width * 1.16, h: 34 } : { w: found.width, h: 28 };
         // 맨 앞 몇 곳은 목록에도 있으니, 가려지면 옆으로 비켜서라도 보여준다.
         const side = size.w / 2 + 14;
-        const shifts = i < 5 && found.pin.name ? [[0, 0], [0, -32], [0, 32], [-side, 0], [side, 0]] : [[0, 0]];
+        const shifts = i < 5 && found.pin.name !== undefined ? [[0, 0], [0, -32], [0, 32], [-side, 0], [side, 0]] : [[0, 0]];
         const shift = shifts.find(([dx, dy]) => {
             const box = { x: x + dx, y: y + dy, ...size };
             return inView(box) && !taken.some((t) => overlaps(t, box));
@@ -130,7 +131,7 @@ const CAP =
     '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M12 4 1.5 9.2 12 14.4l8-4V16h2V9.2z"/><path d="M5.5 13v3.6c0 1.5 2.9 2.9 6.5 2.9s6.5-1.4 6.5-2.9V13L12 16.3z"/></svg>';
 
 const MapContainer = (props: MapContainerProps) => {
-    const { pins, labeled, maxLabels, dots, litId, nameLit, home, school, savedAddresses, frame } = props;
+    const { pins, labeled, maxLabels, dots, litId, nameLit, area, home, school, savedAddresses, frame } = props;
     const mapElement = useRef<HTMLDivElement | null>(null);
     const mapRef = useRef<any>(null);
     const drawnRef = useRef(new Map<string, Drawn>());
@@ -246,7 +247,7 @@ const MapContainer = (props: MapContainerProps) => {
         const order = new Map(latest.current.labeled.map((id, i) => [id, i]));
 
         pins.forEach((pin) => {
-            const text = pin.name ? `<i>${pin.name}</i><b>${pin.value}</b>` : `<b>${pin.value ?? CAP}</b>`;
+            const text = pin.name !== undefined ? `<i ${pin.name ? "" : "hidden"}>${pin.name}</i><b>${pin.value}</b>` : `<b>${pin.value ?? CAP}</b>`;
             const delay = Math.min(order.get(pin.id) ?? 0, 12) * 40;
             const marker = new Marker({
                 position: new LatLng(pin.lat, pin.lng),
@@ -254,7 +255,7 @@ const MapContainer = (props: MapContainerProps) => {
                 title: pin.title,
                 icon: {
                     content: `<div class="pin ${motion}" data-pin="${pin.id}"><span style="animation-delay:${delay}ms">${text}</span>${
-                        pin.name ? "" : `<div class="pin-name">${pin.title}</div>`
+                        pin.name !== undefined ? "" : `<div class="pin-name">${pin.title}</div>`
                     }</div>`,
                     anchor: new Point(0, 0),
                 },
@@ -262,7 +263,7 @@ const MapContainer = (props: MapContainerProps) => {
             });
             listeners.push(Event.addListener(marker, "click", () => latest.current.onSelect(pin.id)));
             // 마우스를 올리면 이름을 보여준다. 손가락으로 누를 때는 필요 없다.
-            if (hoverable && !pin.name) {
+            if (hoverable && pin.name === undefined) {
                 const label = pin.title + (pin.value ? ` ${pin.value}분` : "");
                 listeners.push(
                     Event.addListener(marker, "mouseover", () => {
@@ -285,6 +286,21 @@ const MapContainer = (props: MapContainerProps) => {
             infoWindowRef.current?.close();
         };
     }, [mapReady, pins]);
+
+    useEffect(() => {
+        if (!mapReady || !area || !mapsAvailable()) return;
+        const { Rectangle, LatLng, LatLngBounds } = window.naver.maps;
+        const [south, west, north, east] = area;
+        const shade = new Rectangle({
+            map: mapRef.current,
+            bounds: new LatLngBounds(new LatLng(south, west), new LatLng(north, east)),
+            fillColor: "#00804A",
+            fillOpacity: 0.16,
+            strokeWeight: 0,
+            clickable: false,
+        });
+        return () => shade.setMap(null);
+    }, [mapReady, area]);
 
     useEffect(() => {
         if (!mapReady) return;

@@ -1,9 +1,12 @@
 # backend/update_rents.py
 """
-국토교통부 전월세 실거래가로 역 근처 원룸 월세 시세를 어림한다. 연립다세대(빌라), 단독·다가구, 오피스텔을 함께 본다.
+국토교통부 전월세 실거래가로 원룸 월세 시세를 어림한다. 걸어 다닐 거리는 구획으로(blocks.py), 그 밖은 역으로 본다.
 
-자료에는 좌표가 없고 법정동까지만 나온다. 그래서 역과 동서남북 400m 네 점이 속한 법정동(station_dongs.json)의
-최근 계약을 모은다. 실거래 신고라서 부르는 값이 아니라 실제로 계약한 금액이다.
+월세는 연립다세대(빌라)와 오피스텔로 낸다. 단독·다가구는 번지가 없어 구획에 넣을 수 없어서, 견주는 기준이 같도록
+역에서도 빼고 동네 평균을 따로 적는다.
+
+역은 역과 동서남북 400m 네 점이 속한 법정동(station_dongs.json)의
+지난 1년 계약을 모은다. 실거래 신고라서 부르는 값이 아니라 실제로 계약한 금액이다.
 
 station_dongs.json은 국가공간정보포털 법정동 경계(2023-07-29, github.com/KnellBalm/kr-admin-geojson)로 만들었다.
 한 대학이라도 40분 안에 갈 수 있는 역이 모두 들어 있다.
@@ -12,7 +15,7 @@ station_dongs.json은 국가공간정보포털 법정동 경계(2023-07-29, gith
 - 화성(2026년 2월): 효행구 41593, 병점구 41595, 동탄구 41597
 - 부천(2024년 1월): 원미구 41192, 소사구 41194, 오정구 41196. 동이 어느 구인지 몰라도 되게 셋 다 적었다.
 
-한 달에 한 번 GitHub Actions가 실행해 rents.json을 고친다. 서버는 그 파일만 읽는다.
+한 달에 한 번 GitHub Actions가 실행해 rents.json과 blocks.json을 고친다. 서버는 그 파일만 읽는다.
 """
 
 import asyncio
@@ -20,7 +23,7 @@ import json
 import os
 import statistics
 import xml.etree.ElementTree as ET
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -28,9 +31,11 @@ from urllib.parse import unquote
 
 import httpx
 
+from blocks import build_blocks, campus_dongs
 from http_client import http_client
 
 RENTS_FILE = Path(__file__).with_name("rents.json")
+BLOCKS_FILE = Path(__file__).with_name("blocks.json")
 DONGS_FILE = Path(__file__).with_name("station_dongs.json")
 
 BASE_URL = "https://apis.data.go.kr/1613000"
@@ -41,7 +46,7 @@ SOURCES = {
     "오피스텔": (f"{BASE_URL}/RTMSDataSvcOffiRent/getRTMSDataSvcOffiRent", "excluUseAr"),
 }
 PAGE_SIZE = 1000
-MONTHS = 3
+MONTHS = 12  # 구획은 계약이 적어 석 달로는 모자라고, 계절을 타지 않게 한 해를 본다
 ROOM_MAX_M2 = 40  # 혼자 사는 집으로 볼 크기
 DEPOSIT_MAX = 2000  # 만 원
 MIN_DEALS = 10
@@ -64,7 +69,8 @@ class Deal:
     area_m2: float
     deposit: int  # 만 원
     monthly: int  # 만 원
-    exclusive: bool = True  # 전용면적인지. 다가구는 복도까지 들어간 계약면적이라 평당 값을 낼 때 뺀다
+    jibun: str = ""  # 다가구는 비어 있다
+    kind: str = "빌라"
 
 
 def rent_key() -> str:
@@ -83,7 +89,7 @@ def _number(text: str | None) -> float:
     return float((text or "0").replace(",", "").strip() or 0)
 
 
-def parse_deals(body: str, area_field: str) -> tuple[list[Deal], int]:
+def parse_deals(body: str, source: str) -> tuple[list[Deal], int]:
     try:
         root = ET.fromstring(body)
     except ET.ParseError:
@@ -95,10 +101,11 @@ def parse_deals(body: str, area_field: str) -> tuple[list[Deal], int]:
     deals = [
         Deal(
             dong=(item.findtext("umdNm") or "").strip(),
-            area_m2=_number(item.findtext(area_field)),
+            area_m2=_number(item.findtext(SOURCES[source][1])),
             deposit=int(_number(item.findtext("deposit"))),
             monthly=int(_number(item.findtext("monthlyRent"))),
-            exclusive=area_field == "excluUseAr",
+            jibun=(item.findtext("jibun") or "").strip(),
+            kind=source,
         )
         for item in root.iter("item")
     ]
@@ -125,7 +132,7 @@ async def deals_in(source: str, district: str, month: str) -> list[Deal]:
     key = (source, district, month)
     if key in _deals:
         return _deals[key]
-    url, area_field = SOURCES[source]
+    url = SOURCES[source][0]
     if not rent_key():
         raise RentUnavailableError("DATA_GO_KR_KEY가 없음")
     found: list[Deal] = []
@@ -141,7 +148,7 @@ async def deals_in(source: str, district: str, month: str) -> list[Deal]:
         res = await _get(url, params)
         if res.status_code != 200:
             raise RentUnavailableError(f"{source} HTTP {res.status_code}")
-        deals, total = parse_deals(res.text, area_field)
+        deals, total = parse_deals(res.text, source)
         found += deals
         if not deals or len(found) >= total:
             break
@@ -161,12 +168,24 @@ def typical_rent(deals: list[Deal]) -> dict | None:
     보증금이 크면 월세가 작아 그냥 섞으면 싸 보인다. 그래서 보증금이 작은 계약만 본다.
     유난히 싸거나 비싼 방에 끌려가지 않게 양쪽 4분의 1씩 빼고 평균을 낸다.
     """
-    rooms = [d for d in deals if is_room(d)]
+    by_kind = {s: [d for d in deals if is_room(d) and d.kind == s] for s in SOURCES}
+    villas, officetels = by_kind["빌라"], by_kind["오피스텔"]
+    rooms = villas + officetels
     monthly = _middle_mean([d.monthly for d in rooms])
     if monthly is None:
         return None
-    per_pyeong = _middle_mean([d.monthly / d.area_m2 * M2_PER_PYEONG for d in rooms if d.exclusive])
-    return {"monthly": monthly, "count": len(rooms), "per_pyeong": per_pyeong}
+    return {
+        "monthly": monthly,
+        "count": len(rooms),
+        # 평당 월세 (만 원, 전용면적)
+        "per_pyeong": _middle_mean([d.monthly / d.area_m2 * M2_PER_PYEONG for d in rooms]),
+        # 집 종류가 월세를 가장 크게 가른다
+        "villa": _middle_mean([d.monthly for d in villas]),
+        "villa_count": len(villas),
+        "officetel": _middle_mean([d.monthly for d in officetels]),
+        "officetel_count": len(officetels),
+        "multi": _middle_mean([d.monthly for d in by_kind["다가구"]]),
+    }
 
 
 def _middle_mean(values: list[float]) -> float | None:
@@ -177,16 +196,31 @@ def _middle_mean(values: list[float]) -> float | None:
     return round(statistics.fmean(values[cut : len(values) - cut]), 1)
 
 
-async def rent_in(dongs: set[tuple[str, str]]) -> dict | None:
+async def deals_near(dongs: set[tuple[str, str]]) -> list[tuple[tuple[str, str], Deal]]:
     districts = sorted({district for district, _ in dongs})
     keys = [(s, d, m) for s in SOURCES for d in districts for m in recent_months()]
     fetched = await asyncio.gather(*(deals_in(*k) for k in keys))
     # 읍·면은 자료에 "초월읍 쌍동리"처럼 리까지 적혀 있어 앞부분만 견준다.
-    nearby = [
-        deal for (_, district, _), deals in zip(keys, fetched) for deal in deals
-        if (district, deal.dong.split(" ")[0]) in dongs
+    return [
+        ((district, name), deal) for (_, district, _), deals in zip(keys, fetched) for deal in deals
+        if (name := deal.dong.split(" ")[0]) and (district, name) in dongs
     ]
-    return typical_rent(nearby)
+
+
+async def rent_in(dongs: set[tuple[str, str]]) -> dict | None:
+    return typical_rent([deal for _, deal in await deals_near(dongs)])
+
+
+async def blocks_near_schools() -> dict[str, list[dict]]:
+    dongs = {(district, dong) for pairs in campus_dongs().values() for district, dong in pairs}
+    by_dong = defaultdict(list)
+    for dong, deal in await deals_near(dongs):
+        by_dong[dong].append(deal)
+    found = build_blocks(by_dong, typical_rent)
+    # 다가구는 구획을 알 수 없어 동 전체로 적는다.
+    for block in (b for blocks in found.values() for b in blocks):
+        block["multi"] = _middle_mean([d.monthly for d in by_dong[tuple(block["dong"])] if d.kind == "다가구"])
+    return found
 
 
 async def main() -> None:
@@ -196,20 +230,20 @@ async def main() -> None:
         rent = await rent_in({(district, dong) for district, dong in dongs})
         if rent:
             found[id] = rent
-    before = json.loads(RENTS_FILE.read_text(encoding="utf-8"))["monthly"]
+    before = json.loads(RENTS_FILE.read_text(encoding="utf-8"))["stations"]
     # 자료가 덜 왔을 때 멀쩡한 월세를 지우지 않는다.
     if len(found) < len(before) * 0.8:
         raise SystemExit(f"월세가 있는 동네가 {len(before)}곳에서 {len(found)}곳으로 줄어 저장하지 않음")
     data = {
         "months": recent_months(),
         "rooms": {s: sum(len(v) for k, v in _deals.items() if k[0] == s) for s in SOURCES},
-        "monthly": {id: rent["monthly"] for id, rent in found.items()},
-        "count": {id: rent["count"] for id, rent in found.items()},
-        # 평당 월세 (만 원, 전용면적). 빌라와 오피스텔 계약이 적은 동네는 없다.
-        "per_pyeong": {id: rent["per_pyeong"] for id, rent in found.items() if rent["per_pyeong"]},
+        "stations": found,
     }
+    blocks = await blocks_near_schools()
     RENTS_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    BLOCKS_FILE.write_text(json.dumps(blocks, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{len(station_dongs)}곳 중 {len(found)}곳 저장, 본 계약 {data['rooms']}")
+    print(f"구획 {sum(map(len, blocks.values()))}곳, 없는 학교 {[id for id, b in blocks.items() if not b]}")
     counts = Counter()
     for (_, district, _), deals in _deals.items():
         counts[district] += len(deals)
