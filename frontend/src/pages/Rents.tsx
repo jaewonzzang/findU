@@ -51,7 +51,7 @@ const Rents: React.FC = () => {
 
             <h2 className="mt-10 text-title font-semibold">순위 산정 기준</h2>
             <p className="mt-2 max-w-xl">
-                학교에서 가까운 역 5곳 근처 월세의 평균입니다. {monthsLabel()} 국토교통부에 신고된 전용면적 40㎡, 보증금 2천만 원
+                학교에서 가까운 역 5곳 근처 월세의 평균입니다. {monthsLabel()} 계약된 전용면적 40㎡, 보증금 2천만 원
                 이하 빌라·오피스텔 월세 계약이 기준이며, 거래가 적은 동네는 제외했습니다. 매달 갱신됩니다.
             </p>
         </div>

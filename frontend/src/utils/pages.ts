@@ -107,7 +107,7 @@ export interface PageMeta {
 const HOME: PageMeta = {
     path: "/",
     title: "대학가 자취방 월세 | findU",
-    description: "서울·수도권 38개 대학 근처 원룸·오피스텔 월세를 지도에서 비교할 수 있습니다. 국토교통부 실거래가 기준.",
+    description: "서울·수도권 38개 대학 근처 원룸·오피스텔 월세를 지도에서 비교할 수 있습니다.",
 };
 const COMMUTE: PageMeta = {
     path: "/commute",
@@ -122,7 +122,7 @@ function schoolMeta(school: SchoolPageData): PageMeta {
     return {
         path,
         title: `${short}${nickname} 자취방 월세 시세 | findU`,
-        description: `${name} 근처 원룸·오피스텔 월세: ${rents.join(", ")}. 국토교통부 실거래가 기준 동네별 월세와 통학 시간.`,
+        description: `${name} 근처 원룸·오피스텔 월세: ${rents.join(", ")}. 동네별 월세와 통학 시간.`,
     };
 }
 

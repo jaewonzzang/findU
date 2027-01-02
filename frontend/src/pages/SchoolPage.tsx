@@ -80,7 +80,7 @@ const SchoolPage: React.FC = () => {
 
             <h2 className="mt-10 text-title font-semibold">월세 산정 기준</h2>
             <p className="mt-2 max-w-xl">
-                {monthsLabel()} 국토교통부에 신고된 전용면적 40㎡, 보증금 2천만 원 이하 빌라·오피스텔 월세 계약의 평균입니다.
+                {monthsLabel()} 계약된 전용면적 40㎡, 보증금 2천만 원 이하 빌라·오피스텔 월세 계약의 평균입니다.
                 상위와 하위 25%는 제외했습니다. 동네마다{" "}
                 {Math.min(...places.flatMap((p) => p.deals ?? [])).toLocaleString()}건 이상의 계약을 반영했으며, 실제 월세는 방에
                 따라 다를 수 있습니다.

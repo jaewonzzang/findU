@@ -11,7 +11,7 @@ const About: React.FC = () => {
                 </p>
                 <h2 className="pt-4 text-title font-semibold">월세 산정 기준</h2>
                 <p>
-                    최근 1년간 국토교통부에 신고된 전용면적 40㎡, 보증금 2천만 원 이하 빌라·오피스텔 월세 계약의 평균입니다. 상위와
+                    최근 1년간 계약된 전용면적 40㎡, 보증금 2천만 원 이하 빌라·오피스텔 월세 계약의 평균입니다. 상위와
                     하위 25%, 공공임대로 추정되는 건물, 거래가 적은 동네는 제외했습니다.
                 </p>
                 <p>
@@ -25,7 +25,7 @@ const About: React.FC = () => {
                 </p>
                 <h2 className="pt-4 text-title font-semibold">자료 출처</h2>
                 <p>
-                    서울교통공사와 행정안전부가 공공누리 제1유형으로 개방한 지하철 시간표와 역 정보를{" "}
+                    월세는 국토교통부 실거래가 자료입니다. 지하철은 서울교통공사와 행정안전부가 공공누리 제1유형으로 개방한 시간표와 역 정보를{" "}
                     <a
                         href="https://github.com/minseok852/subway-etl"
                         target="_blank"

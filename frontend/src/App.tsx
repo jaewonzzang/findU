@@ -346,14 +346,7 @@ const Home = () => {
 
                 {!searching && (
                     <h1 className="enter px-5 pb-5 pt-5 text-large font-bold tracking-[-0.02em] md:px-6 md:pb-4 md:pt-0">
-                        {commuting ? (
-                            "집에서 가까운 대학"
-                        ) : (
-                            <>
-                                대학가 자취방 월세
-                                <span className="mt-1.5 block text-title font-medium tracking-normal">국토교통부 실거래가 기준</span>
-                            </>
-                        )}
+                        {commuting ? "집에서 가까운 대학" : "대학가 자취방 월세"}
                     </h1>
                 )}
 
