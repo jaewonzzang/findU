@@ -9,3 +9,4 @@ for u in UNIVERSITIES:
         except Exception as e: print(u["id"], type(e).__name__, flush=True); time.sleep(8)
     print(u["id"], [(e["type"], e["tags"].get("name")) for e in out.get(u["id"], [])], flush=True); time.sleep(3)
 json.dump(out, open("sim_points.json", "w"), ensure_ascii=False)
+#
