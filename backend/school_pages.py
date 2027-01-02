@@ -27,10 +27,23 @@ def _read(name: str) -> dict:
     return json.loads((_DIR / name).read_text(encoding="utf-8"))
 
 
+def lowest_rent(places: list[dict]) -> float:
+    """학교를 눌렀을 때 처음 나오는 "월 …만 원부터". 나누는 순서는 프론트 utils/nearby.ts의 buildSteps와 같다."""
+    walkable = [p["rent"] for p in places if p["route"] == WALK]
+    reachable = [p for p in places if p["route"] == WALK or p["minutes"] <= NEARBY_MAX_MINUTES]
+    if len(reachable) < 3:
+        return min(p["rent"] for p in places)
+    if walkable:
+        return min(walkable)
+    first = next(m for m in range(15, NEARBY_MAX_MINUTES + 1, 5) if any(p["minutes"] <= m for p in places))
+    return min(p["rent"] for p in places if p["minutes"] <= first)
+
+
 def build() -> dict:
     rents, dongs = _read("rents.json"), _read("station_dongs.json")
     return {
         "months": rents["months"],
+        "from": {id: lowest_rent(places) for id, places in build_nearby().items()},
         "schools": {
             u["id"]: [
                 {

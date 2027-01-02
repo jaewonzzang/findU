@@ -32,9 +32,9 @@ import { SCHOOLS, matchSchools } from "./utils/schools";
 import { shortUniversityName } from "./utils/universityName";
 import "./index.css";
 
-const schoolPins: MapPin[] = SCHOOL_PAGES.map(({ id, short, average }) => {
+const schoolPins: MapPin[] = SCHOOL_PAGES.map(({ id, short, from }) => {
     const { lat, lng, name } = SCHOOLS.find((s) => s.id === id)!;
-    return { id, lat, lng, title: name, name: short, value: `${formatRent(average)}만` };
+    return { id, lat, lng, title: name, name: short, value: `${formatRent(from)}만~` };
 });
 const NONE: string[] = [];
 const NO_ADDRESSES: SavedAddress[] = [];
