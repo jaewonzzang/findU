@@ -87,6 +87,16 @@
     white-space: nowrap;
     transition: opacity 0.2s, transform 0.3s var(--ease), background-color 0.2s;
 }
+/* 걸어 다닐 구획. 350m 네모 안에 들어가게 작게 적는다 */
+.pin-block span {
+    min-width: 0;
+    height: 26px;
+    padding: 0 6px;
+    font-size: 13px;
+}
+.pin-block b:nth-child(2) {
+    margin: 0;
+}
 .pin b {
     font-weight: 700;
 }

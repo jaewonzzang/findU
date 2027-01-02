@@ -221,9 +221,10 @@ const Home = () => {
             return priced.map((p) => ({
                 ...p,
                 title: p.name,
-                // 구획은 작고 많아서 값만 적는다. "서강대"로 줄이면 학교처럼 보여서 그런 역은 그대로 둔다
+                // 구획은 작고 많아서 네모 가운데에 값만 짧게 적는다. "서강대"로 줄이면 학교처럼 보여서 그런 역은 그대로 둔다
                 name: p.box ? "" : p.name.endsWith("대역") ? p.name : p.name.replace(/역(?= |$)/, ""),
-                value: `${formatRent(priceOf(p, metric))}만`,
+                value: `${p.box && metric === "rent" ? Math.round(p.rent) : formatRent(priceOf(p, metric))}만`,
+                ...(p.box && { lat: (p.box[0] + p.box[2]) / 2, lng: (p.box[1] + p.box[3]) / 2 }),
             }));
         }
         const minutes = new Map(results?.map((r) => [r.university_id, r.duration_minutes]));
@@ -239,16 +240,17 @@ const Home = () => {
     }, [commuting, stepPlaces, favoriteIds, rankedResults, showAll]);
 
     const dots = useMemo(() => {
-        if (!commuting) return NONE; // 확대하면 글씨가 나타난다
+        if (!commuting) return walking ? stepPlaces!.map((p) => p.id) : NONE; // 확대하면 글씨가 나타난다
         return results ? rankedResults.map((r) => r.university_id) : ALL_SCHOOLS;
-    }, [commuting, results, rankedResults]);
+    }, [commuting, walking, stepPlaces, results, rankedResults]);
 
     const frame = useMemo<Frame | null>(() => {
         if (!commuting) {
             if (!school) return SEOUL;
             if (place) return { points: [school, place], maxZoom: CLOSE_UP };
-            const shown = walking ? stepPlaces : stepPlaces?.slice(0, PLACE_ROWS);
-            return shown && { points: [school, ...shown], maxZoom: CLOSE_UP };
+            // 이만큼 가까우면 걸어 다닐 구획이 다 들어오면서 글씨도 읽힌다.
+            if (walking) return { points: [school], maxZoom: 14 };
+            return stepPlaces && { points: [school, ...stepPlaces.slice(0, PLACE_ROWS)], maxZoom: CLOSE_UP };
         }
         const picked = SCHOOLS.find((s) => s.id === selectedId);
         if (picked) return { points: [picked], maxZoom: CLOSE_UP };

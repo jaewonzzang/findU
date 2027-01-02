@@ -23,7 +23,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 54.6,
-   "name": "자양동 구의역 쪽 남쪽",
+   "name": "자양동 남동쪽 2",
    "minutes": 14
   },
   {
@@ -48,7 +48,7 @@
    "officetel": null,
    "officetel_count": 5,
    "multi": 56.9,
-   "name": "화양동 건대입구역 쪽 남쪽",
+   "name": "화양동 남서쪽",
    "minutes": 7
   },
   {
@@ -73,7 +73,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 56.9,
-   "name": "화양동 건대입구역 쪽 북쪽",
+   "name": "화양동 서쪽",
    "minutes": 7
   },
   {
@@ -98,7 +98,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 55.1,
-   "name": "구의동 구의역 쪽 동쪽 서쪽",
+   "name": "구의동 북동쪽",
    "minutes": 9
   },
   {
@@ -123,7 +123,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 54.6,
-   "name": "자양동 구의역 쪽 서쪽",
+   "name": "자양동 남동쪽 1",
    "minutes": 8
   },
   {
@@ -148,7 +148,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 55.1,
-   "name": "구의동 구의역 쪽 동쪽 동쪽",
+   "name": "구의동 동쪽 1",
    "minutes": 14
   },
   {
@@ -173,7 +173,7 @@
    "officetel": null,
    "officetel_count": 6,
    "multi": 54.6,
-   "name": "자양동 구의역 쪽 동쪽",
+   "name": "자양동 동쪽 2",
    "minutes": 8
   },
   {
@@ -198,7 +198,7 @@
    "officetel": null,
    "officetel_count": 4,
    "multi": 54.6,
-   "name": "자양동 구의역 쪽 북쪽",
+   "name": "자양동 동쪽 1",
    "minutes": 2
   },
   {
@@ -223,7 +223,7 @@
    "officetel": null,
    "officetel_count": 7,
    "multi": 54.6,
-   "name": "자양동 건대입구역 쪽 동쪽",
+   "name": "자양동 북동쪽",
    "minutes": 3
   },
   {
@@ -248,7 +248,7 @@
    "officetel": 69.6,
    "officetel_count": 73,
    "multi": 55.1,
-   "name": "구의동 구의역 쪽 서쪽",
+   "name": "구의동 서쪽",
    "minutes": 2
   },
   {
@@ -298,7 +298,7 @@
    "officetel": 73.8,
    "officetel_count": 27,
    "multi": 55.1,
-   "name": "구의동 구의역 쪽 북쪽",
+   "name": "구의동 북서쪽",
    "minutes": 5
   },
   {
@@ -323,7 +323,7 @@
    "officetel": 77.3,
    "officetel_count": 227,
    "multi": 56.9,
-   "name": "화양동 어린이대공원역 쪽 서쪽",
+   "name": "화양동 북서쪽",
    "minutes": 9
   },
   {
@@ -348,7 +348,7 @@
    "officetel": 81.5,
    "officetel_count": 42,
    "multi": 55.1,
-   "name": "구의동 강변역 쪽",
+   "name": "구의동 동쪽 2",
    "minutes": 15
   },
   {
@@ -373,7 +373,7 @@
    "officetel": 80.5,
    "officetel_count": 18,
    "multi": 56.9,
-   "name": "화양동 어린이대공원역 쪽 동쪽",
+   "name": "화양동 동쪽 2",
    "minutes": 4
   },
   {
@@ -398,7 +398,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 54.6,
-   "name": "자양동 건대입구역 쪽 서쪽 남쪽",
+   "name": "자양동 서쪽 2",
    "minutes": 12
   },
   {
@@ -448,7 +448,7 @@
    "officetel": 87.9,
    "officetel_count": 175,
    "multi": 55.1,
-   "name": "구의동 구의역 쪽 남쪽 서쪽",
+   "name": "구의동 남서쪽",
    "minutes": 5
   },
   {
@@ -498,7 +498,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 54.6,
-   "name": "자양동 건대입구역 쪽 서쪽 북쪽",
+   "name": "자양동 북서쪽",
    "minutes": 11
   },
   {
@@ -523,7 +523,7 @@
    "officetel": 97.7,
    "officetel_count": 21,
    "multi": 56.9,
-   "name": "화양동 어린이대공원역 쪽 남쪽",
+   "name": "화양동 동쪽 1",
    "minutes": 1
   },
   {
@@ -548,7 +548,7 @@
    "officetel": 99.0,
    "officetel_count": 230,
    "multi": 56.9,
-   "name": "화양동 어린이대공원역 쪽 북쪽",
+   "name": "화양동 북동쪽",
    "minutes": 5
   },
   {
@@ -573,7 +573,7 @@
    "officetel": 106.0,
    "officetel_count": 107,
    "multi": 55.1,
-   "name": "구의동 구의역 쪽 남쪽 동쪽",
+   "name": "구의동 남쪽",
    "minutes": 10
   },
   {
@@ -598,7 +598,7 @@
    "officetel": 123.5,
    "officetel_count": 39,
    "multi": 54.6,
-   "name": "자양동 건대입구역 쪽 남쪽",
+   "name": "자양동 서쪽 1",
    "minutes": 6
   }
  ],
@@ -625,7 +625,7 @@
    "officetel": null,
    "officetel_count": 6,
    "multi": 53.1,
-   "name": "휘경동 회기역 쪽 동쪽",
+   "name": "휘경동 동쪽",
    "minutes": 13
   },
   {
@@ -650,7 +650,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 49.2,
-   "name": "종암동 고려대역 쪽",
+   "name": "종암동 남쪽",
    "minutes": 15
   },
   {
@@ -675,7 +675,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 53.1,
-   "name": "휘경동 회기역 쪽 남쪽",
+   "name": "휘경동 남쪽",
    "minutes": 14
   },
   {
@@ -750,7 +750,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 53.3,
-   "name": "이문동 외대앞역 쪽 북쪽",
+   "name": "이문동 북서쪽",
    "minutes": 3
   },
   {
@@ -775,7 +775,7 @@
    "officetel": null,
    "officetel_count": 6,
    "multi": 53.3,
-   "name": "이문동 신이문역 쪽 북쪽",
+   "name": "이문동 북동쪽 2",
    "minutes": 13
   },
   {
@@ -825,7 +825,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 53.3,
-   "name": "이문동 회기역 쪽",
+   "name": "이문동 남서쪽",
    "minutes": 2
   },
   {
@@ -850,7 +850,7 @@
    "officetel": 65.4,
    "officetel_count": 30,
    "multi": 53.3,
-   "name": "이문동 신이문역 쪽 남쪽",
+   "name": "이문동 북동쪽 1",
    "minutes": 12
   },
   {
@@ -900,7 +900,7 @@
    "officetel": 70.2,
    "officetel_count": 50,
    "multi": 53.3,
-   "name": "이문동 외대앞역 쪽 남쪽",
+   "name": "이문동 남쪽",
    "minutes": 5
   },
   {
@@ -925,7 +925,7 @@
    "officetel": 74.8,
    "officetel_count": 90,
    "multi": 53.1,
-   "name": "휘경동 회기역 쪽 서쪽 북쪽",
+   "name": "휘경동 서쪽 1",
    "minutes": 5
   },
   {
@@ -950,7 +950,7 @@
    "officetel": 73.9,
    "officetel_count": 13,
    "multi": 53.3,
-   "name": "이문동 외대앞역 쪽 동쪽",
+   "name": "이문동 남동쪽",
    "minutes": 7
   },
   {
@@ -975,7 +975,7 @@
    "officetel": 80.5,
    "officetel_count": 151,
    "multi": 53.1,
-   "name": "휘경동 회기역 쪽 서쪽 남쪽",
+   "name": "휘경동 남서쪽",
    "minutes": 9
   },
   {
@@ -1000,7 +1000,7 @@
    "officetel": 93.0,
    "officetel_count": 44,
    "multi": 53.1,
-   "name": "휘경동 회기역 쪽 북쪽",
+   "name": "휘경동 서쪽 2",
    "minutes": 8
   },
   {
@@ -1025,7 +1025,7 @@
    "officetel": 84.9,
    "officetel_count": 29,
    "multi": 53.1,
-   "name": "휘경동 외대앞역 쪽",
+   "name": "휘경동 북동쪽",
    "minutes": 12
   },
   {
@@ -1050,7 +1050,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 49.2,
-   "name": "종암동 월곡역 쪽",
+   "name": "종암동 북쪽",
    "minutes": 13
   }
  ],
@@ -1104,7 +1104,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 55.0,
-   "name": "제기동 고려대역 쪽 북쪽",
+   "name": "제기동 북동쪽",
    "minutes": 1
   },
   {
@@ -1129,7 +1129,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 49.2,
-   "name": "종암동 고려대역 쪽",
+   "name": "종암동 남쪽",
    "minutes": 5
   },
   {
@@ -1154,7 +1154,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 49.2,
-   "name": "종암동 월곡역 쪽 서쪽",
+   "name": "종암동 북서쪽",
    "minutes": 10
   },
   {
@@ -1179,7 +1179,7 @@
    "officetel": 50.0,
    "officetel_count": 15,
    "multi": 53.7,
-   "name": "안암동2가 동쪽",
+   "name": "안암동2가 북동쪽",
    "minutes": 2
   },
   {
@@ -1204,7 +1204,7 @@
    "officetel": 54.3,
    "officetel_count": 15,
    "multi": 49.3,
-   "name": "용두동 안암역 쪽",
+   "name": "용두동 북쪽",
    "minutes": 2
   },
   {
@@ -1229,7 +1229,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 53.7,
-   "name": "안암동2가 서쪽",
+   "name": "안암동2가 남서쪽",
    "minutes": 3
   },
   {
@@ -1254,7 +1254,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 55.0,
-   "name": "제기동 고려대역 쪽 남쪽",
+   "name": "제기동 동쪽",
    "minutes": 2
   },
   {
@@ -1279,7 +1279,7 @@
    "officetel": 37.0,
    "officetel_count": 17,
    "multi": 55.0,
-   "name": "제기동 안암역 쪽",
+   "name": "제기동 남서쪽",
    "minutes": 3
   },
   {
@@ -1379,7 +1379,7 @@
    "officetel": 68.4,
    "officetel_count": 60,
    "multi": 49.3,
-   "name": "용두동 신설동역 쪽",
+   "name": "용두동 남서쪽",
    "minutes": 10
   },
   {
@@ -1504,7 +1504,7 @@
    "officetel": 81.9,
    "officetel_count": 324,
    "multi": 49.3,
-   "name": "용두동 제기동역 쪽",
+   "name": "용두동 남동쪽",
    "minutes": 11
   },
   {
@@ -1554,7 +1554,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 49.2,
-   "name": "종암동 월곡역 쪽 동쪽",
+   "name": "종암동 북동쪽",
    "minutes": 11
   }
  ],
@@ -1736,7 +1736,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 44.3,
-   "name": "수유동 4.19민주묘지역 쪽 북쪽",
+   "name": "수유동 북서쪽",
    "minutes": 3
   },
   {
@@ -1761,7 +1761,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 44.3,
-   "name": "수유동 가오리역 쪽 서쪽",
+   "name": "수유동 남쪽",
    "minutes": 10
   },
   {
@@ -1811,7 +1811,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 44.3,
-   "name": "수유동 가오리역 쪽 동쪽",
+   "name": "수유동 동쪽",
    "minutes": 7
   },
   {
@@ -1836,7 +1836,7 @@
    "officetel": 66.0,
    "officetel_count": 14,
    "multi": 44.3,
-   "name": "수유동 4.19민주묘지역 쪽 동쪽",
+   "name": "수유동 북쪽",
    "minutes": 3
   },
   {
@@ -1861,7 +1861,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 44.3,
-   "name": "수유동 4.19민주묘지역 쪽 남쪽",
+   "name": "수유동 서쪽",
    "minutes": 8
   }
  ],
@@ -1888,7 +1888,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 54.9,
-   "name": "신당동 서쪽",
+   "name": "신당동 남서쪽",
    "minutes": 8
   },
   {
@@ -2140,7 +2140,7 @@
    "officetel": null,
    "officetel_count": 3,
    "multi": 47.3,
-   "name": "남가좌동 가좌역 쪽 남쪽",
+   "name": "남가좌동 남쪽",
    "minutes": 7
   },
   {
@@ -2190,7 +2190,7 @@
    "officetel": 41.5,
    "officetel_count": 18,
    "multi": 45.4,
-   "name": "홍은동 가좌역 쪽",
+   "name": "홍은동 남동쪽",
    "minutes": 6
   },
   {
@@ -2215,7 +2215,7 @@
    "officetel": null,
    "officetel_count": 6,
    "multi": 44.8,
-   "name": "응암동 증산역 쪽",
+   "name": "응암동 서쪽",
    "minutes": 13
   },
   {
@@ -2240,7 +2240,7 @@
    "officetel": null,
    "officetel_count": 6,
    "multi": 44.8,
-   "name": "응암동 새절역 쪽",
+   "name": "응암동 동쪽",
    "minutes": 9
   },
   {
@@ -2265,7 +2265,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 47.3,
-   "name": "남가좌동 증산역 쪽",
+   "name": "남가좌동 북서쪽",
    "minutes": 2
   },
   {
@@ -2290,7 +2290,7 @@
    "officetel": null,
    "officetel_count": 2,
    "multi": 45.4,
-   "name": "홍은동 증산역 쪽",
+   "name": "홍은동 북서쪽",
    "minutes": 1
   },
   {
@@ -2315,7 +2315,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 47.3,
-   "name": "남가좌동 가좌역 쪽 북쪽",
+   "name": "남가좌동 동쪽",
    "minutes": 3
   }
  ],
@@ -2422,7 +2422,7 @@
    "officetel": null,
    "officetel_count": 3,
    "multi": 59.2,
-   "name": "창전동 광흥창역 쪽",
+   "name": "창전동 남쪽",
    "minutes": 15
   },
   {
@@ -2447,7 +2447,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 58.9,
-   "name": "신수동 대흥역 쪽 북쪽",
+   "name": "신수동 북쪽",
    "minutes": 2
   },
   {
@@ -2497,7 +2497,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 58.9,
-   "name": "신수동 대흥역 쪽 남쪽",
+   "name": "신수동 남쪽",
    "minutes": 9
   },
   {
@@ -2522,7 +2522,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 59.2,
-   "name": "창전동 홍대입구역 쪽",
+   "name": "창전동 북쪽",
    "minutes": 15
   },
   {
@@ -2547,7 +2547,7 @@
    "officetel": null,
    "officetel_count": 2,
    "multi": 58.9,
-   "name": "신수동 대흥역 쪽 동쪽",
+   "name": "신수동 동쪽",
    "minutes": 4
   },
   {
@@ -2622,7 +2622,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 53.9,
-   "name": "염리동 대흥역 쪽",
+   "name": "염리동 남쪽",
    "minutes": 7
   },
   {
@@ -2647,7 +2647,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 58.9,
-   "name": "신수동 광흥창역 쪽",
+   "name": "신수동 서쪽",
    "minutes": 9
   },
   {
@@ -2722,7 +2722,7 @@
    "officetel": 94.3,
    "officetel_count": 396,
    "multi": 60.5,
-   "name": "대현동 이대역 쪽 남쪽",
+   "name": "대현동 남동쪽",
    "minutes": 6
   },
   {
@@ -2747,7 +2747,7 @@
    "officetel": 104.2,
    "officetel_count": 57,
    "multi": 60.5,
-   "name": "대현동 신촌역 쪽 남쪽",
+   "name": "대현동 남서쪽",
    "minutes": 6
   },
   {
@@ -2772,7 +2772,7 @@
    "officetel": null,
    "officetel_count": 2,
    "multi": 53.9,
-   "name": "염리동 이대역 쪽",
+   "name": "염리동 북쪽",
    "minutes": 8
   },
   {
@@ -2797,7 +2797,7 @@
    "officetel": 97.4,
    "officetel_count": 154,
    "multi": 60.5,
-   "name": "대현동 이대역 쪽 북쪽",
+   "name": "대현동 북동쪽",
    "minutes": 8
   },
   {
@@ -2847,7 +2847,7 @@
    "officetel": 101.9,
    "officetel_count": 28,
    "multi": 60.5,
-   "name": "대현동 신촌역 쪽 북쪽",
+   "name": "대현동 북서쪽",
    "minutes": 8
   }
  ],
@@ -2899,7 +2899,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 43.8,
-   "name": "공릉동 공릉역 쪽 남쪽",
+   "name": "공릉동 남서쪽",
    "minutes": 12
   },
   {
@@ -2924,7 +2924,7 @@
    "officetel": null,
    "officetel_count": 4,
    "multi": 43.8,
-   "name": "공릉동 공릉역 쪽 서쪽",
+   "name": "공릉동 서쪽",
    "minutes": 9
   },
   {
@@ -2949,7 +2949,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 43.8,
-   "name": "공릉동 공릉역 쪽 동쪽 서쪽",
+   "name": "공릉동 북서쪽",
    "minutes": 6
   },
   {
@@ -2999,7 +2999,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 43.8,
-   "name": "공릉동 화랑대역 쪽 동쪽",
+   "name": "공릉동 동쪽",
    "minutes": 14
   },
   {
@@ -3024,7 +3024,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 43.8,
-   "name": "공릉동 공릉역 쪽 동쪽 동쪽",
+   "name": "공릉동 북쪽",
    "minutes": 4
   },
   {
@@ -3049,7 +3049,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 43.8,
-   "name": "공릉동 화랑대역 쪽 서쪽",
+   "name": "공릉동 남동쪽",
    "minutes": 10
   }
  ],
@@ -3076,7 +3076,7 @@
    "officetel": 61.7,
    "officetel_count": 44,
    "multi": 62.0,
-   "name": "서초동 남부터미널역 쪽 북쪽",
+   "name": "서초동 남동쪽 1",
    "minutes": 4
   },
   {
@@ -3101,7 +3101,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 62.0,
-   "name": "서초동 남부터미널역 쪽 동쪽",
+   "name": "서초동 남동쪽 2",
    "minutes": 12
   },
   {
@@ -3126,7 +3126,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 62.0,
-   "name": "서초동 교대역 쪽 동쪽",
+   "name": "서초동 북동쪽",
    "minutes": 7
   },
   {
@@ -3151,7 +3151,7 @@
    "officetel": 83.2,
    "officetel_count": 35,
    "multi": 62.0,
-   "name": "서초동 남부터미널역 쪽 서쪽 남쪽",
+   "name": "서초동 남쪽 1",
    "minutes": 7
   },
   {
@@ -3176,7 +3176,7 @@
    "officetel": 84.1,
    "officetel_count": 154,
    "multi": 62.0,
-   "name": "서초동 남부터미널역 쪽 서쪽 북쪽",
+   "name": "서초동 남서쪽",
    "minutes": 4
   },
   {
@@ -3201,7 +3201,7 @@
    "officetel": 90.9,
    "officetel_count": 16,
    "multi": 62.0,
-   "name": "서초동 서초역 쪽 북쪽",
+   "name": "서초동 북서쪽 2",
    "minutes": 8
   },
   {
@@ -3226,7 +3226,7 @@
    "officetel": 91.2,
    "officetel_count": 68,
    "multi": 62.0,
-   "name": "서초동 남부터미널역 쪽 남쪽",
+   "name": "서초동 남쪽 2",
    "minutes": 7
   },
   {
@@ -3251,7 +3251,7 @@
    "officetel": null,
    "officetel_count": 8,
    "multi": 62.0,
-   "name": "서초동 서초역 쪽 동쪽",
+   "name": "서초동 북서쪽 1",
    "minutes": 3
   },
   {
@@ -3276,7 +3276,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 62.0,
-   "name": "서초동 서초역 쪽 남쪽",
+   "name": "서초동 서쪽",
    "minutes": 10
   },
   {
@@ -3301,7 +3301,7 @@
    "officetel": 103.8,
    "officetel_count": 20,
    "multi": 62.0,
-   "name": "서초동 교대역 쪽 서쪽",
+   "name": "서초동 북쪽",
    "minutes": 5
   }
  ],
@@ -3430,7 +3430,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 53.1,
-   "name": "휘경동 남쪽",
+   "name": "휘경동 남동쪽",
    "minutes": 5
   },
   {
@@ -3580,7 +3580,7 @@
    "officetel": 65.8,
    "officetel_count": 25,
    "multi": 39.7,
-   "name": "청량리동 회기역 쪽",
+   "name": "청량리동 북동쪽",
    "minutes": 6
   },
   {
@@ -3605,7 +3605,7 @@
    "officetel": 74.8,
    "officetel_count": 90,
    "multi": 53.1,
-   "name": "휘경동 서쪽 북쪽",
+   "name": "휘경동 북서쪽",
    "minutes": 10
   },
   {
@@ -3630,7 +3630,7 @@
    "officetel": 80.5,
    "officetel_count": 151,
    "multi": 53.1,
-   "name": "휘경동 서쪽 남쪽",
+   "name": "휘경동 서쪽",
    "minutes": 5
   },
   {
@@ -3655,7 +3655,7 @@
    "officetel": 93.0,
    "officetel_count": 44,
    "multi": 53.1,
-   "name": "휘경동 북쪽",
+   "name": "휘경동 북동쪽",
    "minutes": 10
   },
   {
@@ -3680,7 +3680,7 @@
    "officetel": 107.5,
    "officetel_count": 180,
    "multi": 39.7,
-   "name": "청량리동 청량리역 쪽",
+   "name": "청량리동 남서쪽",
    "minutes": 10
   },
   {
@@ -3732,7 +3732,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 43.8,
-   "name": "공릉동 화랑대역 쪽 동쪽",
+   "name": "공릉동 동쪽",
    "minutes": 1
   },
   {
@@ -3757,7 +3757,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 43.8,
-   "name": "공릉동 공릉역 쪽",
+   "name": "공릉동 북서쪽",
    "minutes": 14
   },
   {
@@ -3782,7 +3782,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 43.8,
-   "name": "공릉동 화랑대역 쪽 서쪽",
+   "name": "공릉동 남서쪽",
    "minutes": 14
   }
  ],
@@ -3834,7 +3834,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 54.7,
-   "name": "명륜3가 동쪽",
+   "name": "명륜3가 남동쪽",
    "minutes": 3
   },
   {
@@ -3859,7 +3859,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 54.7,
-   "name": "명륜3가 서쪽",
+   "name": "명륜3가 북서쪽",
    "minutes": 3
   },
   {
@@ -3884,7 +3884,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 58.3,
-   "name": "명륜1가 한성대입구역 쪽",
+   "name": "명륜1가 북쪽",
    "minutes": 6
   },
   {
@@ -3909,7 +3909,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 58.3,
-   "name": "명륜1가 혜화역 쪽",
+   "name": "명륜1가 남쪽",
    "minutes": 5
   }
  ],
@@ -3936,7 +3936,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 42.9,
-   "name": "율전동 남쪽 동쪽",
+   "name": "율전동 남동쪽 1",
    "minutes": 2
   },
   {
@@ -3961,7 +3961,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 43.9,
-   "name": "천천동 성균관대역 쪽",
+   "name": "천천동 북쪽",
    "minutes": 1
   },
   {
@@ -3986,7 +3986,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 42.9,
-   "name": "율전동 북쪽 서쪽 1",
+   "name": "율전동 북서쪽",
    "minutes": 11
   },
   {
@@ -4011,7 +4011,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 43.9,
-   "name": "천천동 화서역 쪽",
+   "name": "천천동 남쪽",
    "minutes": 3
   },
   {
@@ -4036,7 +4036,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 42.9,
-   "name": "율전동 북쪽 서쪽 2",
+   "name": "율전동 북쪽 2",
    "minutes": 14
   },
   {
@@ -4061,7 +4061,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 42.9,
-   "name": "율전동 북쪽 동쪽 1",
+   "name": "율전동 북동쪽",
    "minutes": 9
   },
   {
@@ -4086,7 +4086,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 42.9,
-   "name": "율전동 북쪽 동쪽 2",
+   "name": "율전동 북쪽 1",
    "minutes": 12
   },
   {
@@ -4111,7 +4111,7 @@
    "officetel": 49.7,
    "officetel_count": 10,
    "multi": 42.9,
-   "name": "율전동 남쪽 서쪽",
+   "name": "율전동 남서쪽 1",
    "minutes": 4
   },
   {
@@ -4136,7 +4136,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 42.9,
-   "name": "율전동 남쪽 남쪽",
+   "name": "율전동 남서쪽 2",
    "minutes": 4
   },
   {
@@ -4161,7 +4161,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 42.9,
-   "name": "율전동 동쪽",
+   "name": "율전동 남동쪽 2",
    "minutes": 3
   }
  ],
@@ -4188,7 +4188,7 @@
    "officetel": 50.0,
    "officetel_count": 15,
    "multi": 53.7,
-   "name": "안암동2가 동쪽",
+   "name": "안암동2가 북동쪽",
    "minutes": 7
   },
   {
@@ -4213,7 +4213,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 53.7,
-   "name": "안암동2가 서쪽",
+   "name": "안암동2가 남서쪽",
    "minutes": 8
   },
   {
@@ -4440,7 +4440,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 48.1,
-   "name": "중곡동 북쪽",
+   "name": "중곡동 북서쪽",
    "minutes": 13
   },
   {
@@ -4465,7 +4465,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 57.8,
-   "name": "능동 아차산역 쪽",
+   "name": "능동 동쪽",
    "minutes": 14
   },
   {
@@ -4490,7 +4490,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 56.9,
-   "name": "화양동 건대입구역 쪽",
+   "name": "화양동 남서쪽",
    "minutes": 10
   },
   {
@@ -4515,7 +4515,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 55.4,
-   "name": "군자동 군자역 쪽 남쪽",
+   "name": "군자동 동쪽",
    "minutes": 4
   },
   {
@@ -4565,7 +4565,7 @@
    "officetel": 77.3,
    "officetel_count": 227,
    "multi": 56.9,
-   "name": "화양동 어린이대공원역 쪽 서쪽",
+   "name": "화양동 북서쪽",
    "minutes": 7
   },
   {
@@ -4590,7 +4590,7 @@
    "officetel": 80.5,
    "officetel_count": 18,
    "multi": 56.9,
-   "name": "화양동 어린이대공원역 쪽 동쪽",
+   "name": "화양동 동쪽",
    "minutes": 4
   },
   {
@@ -4615,7 +4615,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 57.8,
-   "name": "능동 군자역 쪽",
+   "name": "능동 서쪽",
    "minutes": 9
   },
   {
@@ -4640,7 +4640,7 @@
    "officetel": 86.3,
    "officetel_count": 133,
    "multi": 48.1,
-   "name": "중곡동 남쪽",
+   "name": "중곡동 남동쪽",
    "minutes": 12
   },
   {
@@ -4665,7 +4665,7 @@
    "officetel": 88.6,
    "officetel_count": 11,
    "multi": 55.4,
-   "name": "군자동 어린이대공원역 쪽 서쪽",
+   "name": "군자동 남서쪽 2",
    "minutes": 7
   },
   {
@@ -4690,7 +4690,7 @@
    "officetel": 90.7,
    "officetel_count": 102,
    "multi": 55.4,
-   "name": "군자동 군자역 쪽 북쪽",
+   "name": "군자동 북동쪽",
    "minutes": 10
   },
   {
@@ -4715,7 +4715,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 55.4,
-   "name": "군자동 어린이대공원역 쪽 동쪽",
+   "name": "군자동 남서쪽 1",
    "minutes": 3
   },
   {
@@ -4740,7 +4740,7 @@
    "officetel": 97.7,
    "officetel_count": 21,
    "multi": 56.9,
-   "name": "화양동 어린이대공원역 쪽 남쪽",
+   "name": "화양동 남동쪽",
    "minutes": 7
   },
   {
@@ -4765,7 +4765,7 @@
    "officetel": 99.0,
    "officetel_count": 230,
    "multi": 56.9,
-   "name": "화양동 어린이대공원역 쪽 북쪽",
+   "name": "화양동 북동쪽",
    "minutes": 2
   }
  ],
@@ -4792,7 +4792,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 58.3,
-   "name": "청파동2가 북쪽",
+   "name": "청파동2가 북서쪽",
    "minutes": 1
   },
   {
@@ -4867,7 +4867,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 58.3,
-   "name": "청파동2가 남쪽",
+   "name": "청파동2가 남동쪽",
    "minutes": 3
   },
   {
@@ -4892,7 +4892,7 @@
    "officetel": 75.8,
    "officetel_count": 63,
    "multi": 48.5,
-   "name": "공덕동 애오개역 쪽 북쪽",
+   "name": "공덕동 북동쪽",
    "minutes": 9
   },
   {
@@ -5067,7 +5067,7 @@
    "officetel": null,
    "officetel_count": 7,
    "multi": 48.5,
-   "name": "공덕동 애오개역 쪽 남쪽",
+   "name": "공덕동 남동쪽",
    "minutes": 6
   },
   {
@@ -5092,7 +5092,7 @@
    "officetel": 105.2,
    "officetel_count": 65,
    "multi": 48.5,
-   "name": "공덕동 공덕역 쪽",
+   "name": "공덕동 서쪽",
    "minutes": 15
   },
   {
@@ -5194,7 +5194,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 54.5,
-   "name": "상도1동 서쪽",
+   "name": "상도1동 남서쪽",
    "minutes": 13
   },
   {
@@ -5219,7 +5219,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 54.5,
-   "name": "상도1동 동쪽",
+   "name": "상도1동 북동쪽",
    "minutes": 12
   }
  ],
@@ -5246,7 +5246,7 @@
    "officetel": 47.1,
    "officetel_count": 21,
    "multi": 58.2,
-   "name": "연희동 가좌역 쪽 북쪽",
+   "name": "연희동 북쪽 2",
    "minutes": 13
   },
   {
@@ -5271,7 +5271,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 58.2,
-   "name": "연희동 신촌역 쪽 남쪽 남쪽",
+   "name": "연희동 남동쪽 1",
    "minutes": 1
   },
   {
@@ -5321,7 +5321,7 @@
    "officetel": 59.6,
    "officetel_count": 43,
    "multi": 58.2,
-   "name": "연희동 신촌역 쪽 북쪽 북쪽",
+   "name": "연희동 북동쪽 1",
    "minutes": 5
   },
   {
@@ -5396,7 +5396,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 60.8,
-   "name": "창천동 홍대입구역 쪽",
+   "name": "창천동 북서쪽",
    "minutes": 5
   },
   {
@@ -5421,7 +5421,7 @@
    "officetel": 67.4,
    "officetel_count": 14,
    "multi": 60.8,
-   "name": "창천동 신촌역 쪽 북쪽",
+   "name": "창천동 북쪽",
    "minutes": 3
   },
   {
@@ -5446,7 +5446,7 @@
    "officetel": null,
    "officetel_count": 3,
    "multi": 58.2,
-   "name": "연희동 홍대입구역 쪽 서쪽",
+   "name": "연희동 남서쪽",
    "minutes": 11
   },
   {
@@ -5471,7 +5471,7 @@
    "officetel": null,
    "officetel_count": 7,
    "multi": 58.2,
-   "name": "연희동 가좌역 쪽 남쪽",
+   "name": "연희동 북쪽 1",
    "minutes": 9
   },
   {
@@ -5496,7 +5496,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 58.2,
-   "name": "연희동 신촌역 쪽 남쪽 북쪽",
+   "name": "연희동 남동쪽 2",
    "minutes": 3
   },
   {
@@ -5546,7 +5546,7 @@
    "officetel": 71.4,
    "officetel_count": 19,
    "multi": 58.2,
-   "name": "연희동 홍대입구역 쪽 동쪽",
+   "name": "연희동 남쪽 2",
    "minutes": 6
   },
   {
@@ -5571,7 +5571,7 @@
    "officetel": 68.7,
    "officetel_count": 11,
    "multi": 58.2,
-   "name": "연희동 신촌역 쪽 북쪽 남쪽",
+   "name": "연희동 북동쪽 2",
    "minutes": 5
   },
   {
@@ -5621,7 +5621,7 @@
    "officetel": 73.4,
    "officetel_count": 84,
    "multi": 58.2,
-   "name": "연희동 홍대입구역 쪽 남쪽",
+   "name": "연희동 남쪽 1",
    "minutes": 4
   },
   {
@@ -5646,7 +5646,7 @@
    "officetel": 87.3,
    "officetel_count": 74,
    "multi": 60.8,
-   "name": "창천동 신촌역 쪽 동쪽",
+   "name": "창천동 남동쪽",
    "minutes": 8
   },
   {
@@ -5696,7 +5696,7 @@
    "officetel": 94.3,
    "officetel_count": 396,
    "multi": 60.5,
-   "name": "대현동 이대역 쪽 남쪽",
+   "name": "대현동 남동쪽",
    "minutes": 13
   },
   {
@@ -5721,7 +5721,7 @@
    "officetel": 104.2,
    "officetel_count": 57,
    "multi": 60.5,
-   "name": "대현동 신촌역 쪽 남쪽",
+   "name": "대현동 남서쪽",
    "minutes": 9
   },
   {
@@ -5746,7 +5746,7 @@
    "officetel": 97.4,
    "officetel_count": 154,
    "multi": 60.5,
-   "name": "대현동 이대역 쪽 북쪽",
+   "name": "대현동 북동쪽",
    "minutes": 11
   },
   {
@@ -5771,7 +5771,7 @@
    "officetel": 100.3,
    "officetel_count": 59,
    "multi": 60.8,
-   "name": "창천동 신촌역 쪽 서쪽",
+   "name": "창천동 남쪽",
    "minutes": 9
   },
   {
@@ -5796,7 +5796,7 @@
    "officetel": 101.9,
    "officetel_count": 28,
    "multi": 60.5,
-   "name": "대현동 신촌역 쪽 북쪽",
+   "name": "대현동 북서쪽",
    "minutes": 9
   }
  ],
@@ -5899,7 +5899,7 @@
    "officetel": 67.4,
    "officetel_count": 14,
    "multi": 60.8,
-   "name": "창천동 서쪽",
+   "name": "창천동 북서쪽",
    "minutes": 15
   },
   {
@@ -5974,7 +5974,7 @@
    "officetel": 87.3,
    "officetel_count": 74,
    "multi": 60.8,
-   "name": "창천동 동쪽",
+   "name": "창천동 남동쪽",
    "minutes": 11
   },
   {
@@ -5999,7 +5999,7 @@
    "officetel": 94.3,
    "officetel_count": 396,
    "multi": 60.5,
-   "name": "대현동 이대역 쪽 남쪽",
+   "name": "대현동 남동쪽",
    "minutes": 5
   },
   {
@@ -6024,7 +6024,7 @@
    "officetel": 104.2,
    "officetel_count": 57,
    "multi": 60.5,
-   "name": "대현동 신촌역 쪽 남쪽",
+   "name": "대현동 남서쪽",
    "minutes": 5
   },
   {
@@ -6074,7 +6074,7 @@
    "officetel": 97.4,
    "officetel_count": 154,
    "multi": 60.5,
-   "name": "대현동 이대역 쪽 북쪽",
+   "name": "대현동 북동쪽",
    "minutes": 2
   },
   {
@@ -6099,7 +6099,7 @@
    "officetel": 101.9,
    "officetel_count": 28,
    "multi": 60.5,
-   "name": "대현동 신촌역 쪽 북쪽",
+   "name": "대현동 북서쪽",
    "minutes": 3
   },
   {
@@ -6151,7 +6151,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 40.0,
-   "name": "용현동 제물포역 쪽",
+   "name": "용현동 북쪽",
    "minutes": 13
   },
   {
@@ -6226,7 +6226,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 40.0,
-   "name": "용현동 인하대역 쪽 동쪽",
+   "name": "용현동 남동쪽 1",
    "minutes": 6
   },
   {
@@ -6251,7 +6251,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 40.0,
-   "name": "용현동 인하대역 쪽 남쪽",
+   "name": "용현동 남동쪽 2",
    "minutes": 6
   },
   {
@@ -6276,7 +6276,7 @@
    "officetel": 61.0,
    "officetel_count": 27,
    "multi": 40.0,
-   "name": "용현동 인하대역 쪽 서쪽",
+   "name": "용현동 북서쪽",
    "minutes": 8
   }
  ],
@@ -6328,7 +6328,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 49.5,
-   "name": "상도동 상도역 쪽 서쪽",
+   "name": "상도동 북서쪽",
    "minutes": 12
   },
   {
@@ -6353,7 +6353,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 49.5,
-   "name": "상도동 숭실대입구역 쪽",
+   "name": "상도동 남동쪽",
    "minutes": 13
   },
   {
@@ -6378,7 +6378,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 49.5,
-   "name": "상도동 상도역 쪽 남쪽",
+   "name": "상도동 서쪽",
    "minutes": 14
   },
   {
@@ -6403,7 +6403,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 54.5,
-   "name": "상도1동 서쪽",
+   "name": "상도1동 남서쪽",
    "minutes": 7
   },
   {
@@ -6428,7 +6428,7 @@
    "officetel": null,
    "officetel_count": 7,
    "multi": 49.5,
-   "name": "상도동 상도역 쪽 동쪽",
+   "name": "상도동 북쪽",
    "minutes": 9
   },
   {
@@ -6453,7 +6453,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 54.5,
-   "name": "상도1동 동쪽",
+   "name": "상도1동 남동쪽",
    "minutes": 3
   },
   {
@@ -6505,7 +6505,7 @@
    "officetel": 35.6,
    "officetel_count": 20,
    "multi": 38.6,
-   "name": "대덕면 남쪽",
+   "name": "대덕면 남서쪽",
    "minutes": 5
   },
   {
@@ -6530,7 +6530,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 38.6,
-   "name": "대덕면 북쪽",
+   "name": "대덕면 북동쪽",
    "minutes": 2
   }
  ],
@@ -6557,7 +6557,7 @@
    "officetel": null,
    "officetel_count": 6,
    "multi": 53.1,
-   "name": "휘경동 회기역 쪽 동쪽",
+   "name": "휘경동 동쪽",
    "minutes": 12
   },
   {
@@ -6582,7 +6582,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 53.1,
-   "name": "휘경동 회기역 쪽 남쪽",
+   "name": "휘경동 남쪽",
    "minutes": 15
   },
   {
@@ -6607,7 +6607,7 @@
    "officetel": 54.1,
    "officetel_count": 13,
    "multi": 53.3,
-   "name": "이문동 신이문역 쪽 북쪽",
+   "name": "이문동 북쪽",
    "minutes": 12
   },
   {
@@ -6657,7 +6657,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 53.3,
-   "name": "이문동 외대앞역 쪽 북쪽",
+   "name": "이문동 서쪽",
    "minutes": 1
   },
   {
@@ -6682,7 +6682,7 @@
    "officetel": null,
    "officetel_count": 6,
    "multi": 53.3,
-   "name": "이문동 신이문역 쪽 남쪽 북쪽",
+   "name": "이문동 북동쪽 2",
    "minutes": 8
   },
   {
@@ -6707,7 +6707,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 53.3,
-   "name": "이문동 회기역 쪽",
+   "name": "이문동 남쪽 3",
    "minutes": 4
   },
   {
@@ -6732,7 +6732,7 @@
    "officetel": 65.4,
    "officetel_count": 30,
    "multi": 53.3,
-   "name": "이문동 신이문역 쪽 남쪽 남쪽",
+   "name": "이문동 북동쪽 1",
    "minutes": 7
   },
   {
@@ -6757,7 +6757,7 @@
    "officetel": 70.2,
    "officetel_count": 50,
    "multi": 53.3,
-   "name": "이문동 외대앞역 쪽 남쪽",
+   "name": "이문동 남쪽 2",
    "minutes": 2
   },
   {
@@ -6782,7 +6782,7 @@
    "officetel": 74.8,
    "officetel_count": 90,
    "multi": 53.1,
-   "name": "휘경동 회기역 쪽 서쪽 북쪽",
+   "name": "휘경동 서쪽 1",
    "minutes": 9
   },
   {
@@ -6807,7 +6807,7 @@
    "officetel": 73.9,
    "officetel_count": 13,
    "multi": 53.3,
-   "name": "이문동 외대앞역 쪽 동쪽",
+   "name": "이문동 남쪽 1",
    "minutes": 1
   },
   {
@@ -6832,7 +6832,7 @@
    "officetel": 80.5,
    "officetel_count": 151,
    "multi": 53.1,
-   "name": "휘경동 회기역 쪽 서쪽 남쪽",
+   "name": "휘경동 남서쪽",
    "minutes": 14
   },
   {
@@ -6857,7 +6857,7 @@
    "officetel": 93.0,
    "officetel_count": 44,
    "multi": 53.1,
-   "name": "휘경동 회기역 쪽 북쪽",
+   "name": "휘경동 서쪽 2",
    "minutes": 10
   },
   {
@@ -6882,7 +6882,7 @@
    "officetel": 84.9,
    "officetel_count": 29,
    "multi": 53.1,
-   "name": "휘경동 외대앞역 쪽",
+   "name": "휘경동 북동쪽",
    "minutes": 7
   }
  ],
@@ -6909,7 +6909,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 43.0,
-   "name": "모현읍 초월역 쪽 동쪽",
+   "name": "모현읍 동쪽",
    "minutes": 2
   },
   {
@@ -6934,7 +6934,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 43.0,
-   "name": "모현읍 초월역 쪽 서쪽",
+   "name": "모현읍 북서쪽",
    "minutes": 8
   },
   {
@@ -6959,7 +6959,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 43.0,
-   "name": "모현읍 초월역 쪽 남쪽",
+   "name": "모현읍 남동쪽",
    "minutes": 5
   },
   {
@@ -6984,7 +6984,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 43.0,
-   "name": "모현읍 초월역 쪽 북쪽",
+   "name": "모현읍 북쪽",
    "minutes": 7
   },
   {
@@ -7009,7 +7009,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 43.0,
-   "name": "모현읍 전대·에버랜드역 쪽",
+   "name": "모현읍 남서쪽",
    "minutes": 11
   }
  ],
@@ -7188,7 +7188,7 @@
    "officetel": null,
    "officetel_count": 7,
    "multi": 57.3,
-   "name": "마장동 북쪽",
+   "name": "마장동 북동쪽",
    "minutes": 13
   },
   {
@@ -7238,7 +7238,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 57.3,
-   "name": "마장동 남쪽",
+   "name": "마장동 남서쪽",
    "minutes": 8
   },
   {
@@ -7263,7 +7263,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 53.9,
-   "name": "성수동1가 서쪽 북쪽",
+   "name": "성수동1가 서쪽",
    "minutes": 9
   },
   {
@@ -7313,7 +7313,7 @@
    "officetel": null,
    "officetel_count": 9,
    "multi": 55.4,
-   "name": "행당동 서쪽 서쪽",
+   "name": "행당동 서쪽 2",
    "minutes": 13
   },
   {
@@ -7338,7 +7338,7 @@
    "officetel": 83.4,
    "officetel_count": 20,
    "multi": 53.9,
-   "name": "성수동1가 동쪽 서쪽",
+   "name": "성수동1가 동쪽 2",
    "minutes": 11
   },
   {
@@ -7363,7 +7363,7 @@
    "officetel": 85.0,
    "officetel_count": 52,
    "multi": 55.4,
-   "name": "행당동 서쪽 동쪽",
+   "name": "행당동 서쪽 1",
    "minutes": 12
   },
   {
@@ -7438,7 +7438,7 @@
    "officetel": 109.7,
    "officetel_count": 10,
    "multi": 53.9,
-   "name": "성수동1가 서쪽 남쪽",
+   "name": "성수동1가 남서쪽",
    "minutes": 13
   },
   {
@@ -7463,7 +7463,7 @@
    "officetel": 125.0,
    "officetel_count": 16,
    "multi": 53.9,
-   "name": "성수동1가 동쪽 동쪽",
+   "name": "성수동1가 동쪽 1",
    "minutes": 10
   }
  ],
@@ -7490,7 +7490,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 40.2,
-   "name": "사동 사리역 쪽 동쪽 북쪽",
+   "name": "사동 남동쪽 1",
    "minutes": 9
   },
   {
@@ -7515,7 +7515,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 40.2,
-   "name": "사동 한대앞역 쪽 서쪽 서쪽 2",
+   "name": "사동 서쪽 2",
    "minutes": 2
   },
   {
@@ -7540,7 +7540,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 40.2,
-   "name": "사동 사리역 쪽 서쪽",
+   "name": "사동 남쪽",
    "minutes": 3
   },
   {
@@ -7565,7 +7565,7 @@
    "officetel": 40.0,
    "officetel_count": 14,
    "multi": 40.2,
-   "name": "사동 한대앞역 쪽 동쪽 동쪽",
+   "name": "사동 북동쪽 2",
    "minutes": 12
   },
   {
@@ -7590,7 +7590,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 40.2,
-   "name": "사동 한대앞역 쪽 서쪽 동쪽",
+   "name": "사동 서쪽 3",
    "minutes": 2
   },
   {
@@ -7615,7 +7615,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 40.2,
-   "name": "사동 사리역 쪽 동쪽 남쪽",
+   "name": "사동 남동쪽 2",
    "minutes": 11
   },
   {
@@ -7640,7 +7640,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 40.2,
-   "name": "사동 한대앞역 쪽 서쪽 서쪽 1",
+   "name": "사동 서쪽 1",
    "minutes": 1
   },
   {
@@ -7665,7 +7665,7 @@
    "officetel": null,
    "officetel_count": 1,
    "multi": 40.2,
-   "name": "사동 한대앞역 쪽 동쪽 서쪽",
+   "name": "사동 북동쪽 1",
    "minutes": 8
   }
  ],
@@ -7692,7 +7692,7 @@
    "officetel": null,
    "officetel_count": 3,
    "multi": 59.2,
-   "name": "창전동 광흥창역 쪽",
+   "name": "창전동 남쪽",
    "minutes": 7
   },
   {
@@ -7742,7 +7742,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 65.0,
-   "name": "서교동 홍대입구역 쪽 서쪽",
+   "name": "서교동 북서쪽 2",
    "minutes": 14
   },
   {
@@ -7767,7 +7767,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 59.2,
-   "name": "창전동 홍대입구역 쪽",
+   "name": "창전동 북쪽",
    "minutes": 3
   },
   {
@@ -7792,7 +7792,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 61.0,
-   "name": "상수동 서쪽",
+   "name": "상수동 남서쪽",
    "minutes": 7
   },
   {
@@ -7817,7 +7817,7 @@
    "officetel": null,
    "officetel_count": 0,
    "multi": 65.0,
-   "name": "서교동 합정역 쪽 남쪽",
+   "name": "서교동 남쪽",
    "minutes": 10
   },
   {
@@ -7892,7 +7892,7 @@
    "officetel": null,
    "officetel_count": 5,
    "multi": 61.0,
-   "name": "상수동 동쪽",
+   "name": "상수동 북동쪽",
    "minutes": 2
   },
   {
@@ -7967,7 +7967,7 @@
    "officetel": null,
    "officetel_count": 3,
    "multi": 65.0,
-   "name": "서교동 홍대입구역 쪽 동쪽",
+   "name": "서교동 동쪽",
    "minutes": 2
   },
   {
@@ -8017,7 +8017,7 @@
    "officetel": 96.2,
    "officetel_count": 40,
    "multi": 65.0,
-   "name": "서교동 합정역 쪽 서쪽",
+   "name": "서교동 남서쪽",
    "minutes": 14
   },
   {
@@ -8042,7 +8042,7 @@
    "officetel": 105.9,
    "officetel_count": 36,
    "multi": 65.0,
-   "name": "서교동 홍대입구역 쪽 남쪽",
+   "name": "서교동 북동쪽",
    "minutes": 6
   },
   {
@@ -8092,7 +8092,7 @@
    "officetel": null,
    "officetel_count": 3,
    "multi": 65.0,
-   "name": "서교동 합정역 쪽 북쪽",
+   "name": "서교동 북서쪽 1",
    "minutes": 9
   }
  ]

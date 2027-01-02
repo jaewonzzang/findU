@@ -17,7 +17,6 @@ from functools import lru_cache
 from pathlib import Path
 
 from transit.model import WALK_DETOUR, WALK_M_PER_MIN
-from transit.table import station_list
 from universities import UNIVERSITIES
 
 _DIR = Path(__file__).parent
@@ -25,7 +24,6 @@ _DIR = Path(__file__).parent
 SIZE_M = 350
 WALK_MINUTES = 15  # 캠퍼스 경계에서
 MIN_BUILDINGS = 3  # 건물 하나가 값을 정하지 않게
-STATION_MAX_M = 1000  # 역이 이보다 멀면 이름에 쓰지 않는다
 MAX_SPREAD_M = 150  # 어림에 쓴 번지들이 이보다 퍼져 있으면 믿지 않는다
 
 LAT_M = 110_950  # 위도 1도
@@ -92,16 +90,8 @@ def _side(p: Point, middle: Point) -> str:
     return _SIDES[round(angle / (math.pi / 4)) % 8]
 
 
-def _name_all(blocks: list[dict], school: Point) -> None:
-    """동에 구획이 하나면 "대흥동", 여럿이면 가까운 역을 기준으로 "대흥역 북서쪽"이라고 부른다."""
-    def landmark(b: dict) -> str:
-        here = (b["lat"], b["lng"])
-        station = min(station_list(), key=lambda s: _metres(here, (s["lat"], s["lng"])))
-        place = (station["lat"], station["lng"])
-        if _metres(here, place) > STATION_MAX_M:
-            return f"학교 {_side(here, school)}"
-        return f"{station['name']} {_side(here, place)}"
-
+def _name_all(blocks: list[dict]) -> None:
+    """동에 구획이 하나면 "대흥동", 여럿이면 그 가운데에서 본 방향을 붙여 "대현동 북쪽"이라고 부른다."""
     def same_names() -> list[list[dict]]:
         by = defaultdict(list)
         for b in blocks:
@@ -109,11 +99,9 @@ def _name_all(blocks: list[dict], school: Point) -> None:
         return [group for group in by.values() if len(group) > 1]
 
     for group in same_names():
+        middle = (sum(b["lat"] for b in group) / len(group), sum(b["lng"] for b in group) / len(group))
         for b in group:
-            b["name"] = landmark(b)
-    for group in same_names():
-        for b in group:
-            b["name"] = f"{b['dong'][1]} {b['name']}"
+            b["name"] = f"{b['name']} {_side((b['lat'], b['lng']), middle)}"
     for group in same_names():
         for i, b in enumerate(sorted(group, key=lambda b: b["minutes"]), 1):
             b["name"] = f"{b['name']} {i}"
@@ -156,6 +144,6 @@ def build_blocks(deals_by_dong: dict[tuple[str, str], list], summarize) -> dict[
             minutes = walk_minutes(u["id"], (block["lat"], block["lng"]))
             if minutes <= WALK_MINUTES:
                 near.append({**block, "name": block["dong"][1], "minutes": minutes})
-        _name_all(near, (u["lat"], u["lng"]))
+        _name_all(near)
         result[u["id"]] = sorted(near, key=lambda b: (b["monthly"], b["minutes"]))
     return result

@@ -201,10 +201,30 @@ async def deals_near(dongs: set[tuple[str, str]]) -> list[tuple[tuple[str, str],
     keys = [(s, d, m) for s in SOURCES for d in districts for m in recent_months()]
     fetched = await asyncio.gather(*(deals_in(*k) for k in keys))
     # 읍·면은 자료에 "초월읍 쌍동리"처럼 리까지 적혀 있어 앞부분만 견준다.
-    return [
+    return without_public_housing([
         ((district, name), deal) for (_, district, _), deals in zip(keys, fetched) for deal in deals
         if (name := deal.dong.split(" ")[0]) and (district, name) in dongs
-    ]
+    ])
+
+
+def without_public_housing(found: list[tuple[tuple[str, str], Deal]]) -> list[tuple[tuple[str, str], Deal]]:
+    """LH·SH 임대주택은 아무나 들어갈 수 없고 시세보다 훨씬 싸서 뺀다. 자료에 표시가 없어 건물의 계약 모양으로 알아본다.
+
+    임대주택은 보증금을 산식으로 정해 987만 원처럼 끝자리가 들쭉날쭉하거나, 보증금 100만·200만 원에 월세가 아주 싸다.
+    """
+    odd = lambda d: d.deposit % 10 != 0
+    buildings = defaultdict(list)
+    for dong, d in found:
+        if d.jibun and is_room(d):
+            buildings[dong, d.jibun].append(d)
+    public = {
+        key for key, deals in buildings.items()
+        if len(deals) >= 3 and (
+            sum(map(odd, deals)) * 3 >= len(deals)
+            or (statistics.median(d.monthly for d in deals) < 25 and statistics.median(d.deposit for d in deals) <= 200)
+        )
+    }
+    return [(dong, d) for dong, d in found if not odd(d) and (dong, d.jibun) not in public]
 
 
 async def rent_in(dongs: set[tuple[str, str]]) -> dict | None:

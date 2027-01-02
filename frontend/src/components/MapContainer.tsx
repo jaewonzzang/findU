@@ -66,8 +66,8 @@ interface Box {
     h: number;
 }
 const GAP = 6;
-const overlaps = (a: Box, b: Box) =>
-    Math.abs(a.x - b.x) < (a.w + b.w) / 2 + GAP && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + GAP;
+const overlaps = (a: Box, b: Box, gap = GAP) =>
+    Math.abs(a.x - b.x) < (a.w + b.w) / 2 + gap && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + gap;
 
 interface Drawn {
     pin: MapPin;
@@ -107,7 +107,7 @@ function arrangePins(map: any, root: HTMLElement, drawn: Map<string, Drawn>, pro
         const shifts = i < 5 && found.pin.name !== undefined ? [[0, 0], [0, -32], [0, 32], [-side, 0], [side, 0]] : [[0, 0]];
         const shift = shifts.find(([dx, dy]) => {
             const box = { x: x + dx, y: y + dy, ...size };
-            return inView(box) && !taken.some((t) => overlaps(t, box));
+            return inView(box) && !taken.some((t) => overlaps(t, box, found.pin.name === "" ? 2 : GAP));
         });
         if (!lit && (!shift || written >= props.maxLabels)) return;
         const [dx, dy] = shift ?? [0, 0];
@@ -116,10 +116,15 @@ function arrangePins(map: any, root: HTMLElement, drawn: Map<string, Drawn>, pro
         states.set(id, { state: lit ? "lit" : "label", dx, dy, z: lit ? 999 : 600 - Math.min(i, 300) });
     });
 
+    // 글씨 밑에 반쯤 깔린 점은 지저분하다.
+    const covered = (id: string) => {
+        const point = { ...at(drawn.get(id)!.pin), w: 10, h: 10 };
+        return taken.some((t) => overlaps(t, point, 0));
+    };
     drawn.forEach(({ marker }, id) => {
         const el = root.querySelector<HTMLElement>(`[data-pin="${id}"]`);
         if (!el) return;
-        const { state, dx, dy, z } = states.get(id) ?? { state: dots.has(id) ? "dot" : "hidden", dx: 0, dy: 0, z: 100 };
+        const { state, dx, dy, z } = states.get(id) ?? { state: dots.has(id) && !covered(id) ? "dot" : "hidden", dx: 0, dy: 0, z: 100 };
         el.dataset.state = state;
         el.style.setProperty("--dx", `${dx}px`);
         el.style.setProperty("--dy", `${dy}px`);
@@ -254,7 +259,7 @@ const MapContainer = (props: MapContainerProps) => {
                 map: mapRef.current,
                 title: pin.title,
                 icon: {
-                    content: `<div class="pin ${motion}" data-pin="${pin.id}"><span style="animation-delay:${delay}ms">${text}</span>${
+                    content: `<div class="pin ${pin.name === "" ? "pin-block" : ""} ${motion}" data-pin="${pin.id}"><span style="animation-delay:${delay}ms">${text}</span>${
                         pin.name !== undefined ? "" : `<div class="pin-name">${pin.title}</div>`
                     }</div>`,
                     anchor: new Point(0, 0),

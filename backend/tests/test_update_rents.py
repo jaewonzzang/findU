@@ -183,3 +183,11 @@ def test_reads_multi_family_homes_and_villages(monkeypatch):
     _fake_http(monkeypatch, handler)
     found = asyncio.run(update_rents.deals_near({("41610", "초월읍")}))
     assert [(dong, d.kind, d.area_m2) for dong, d in found] == [(("41610", "초월읍"), "다가구", 20)] * 48
+
+
+def test_public_housing_is_left_out():
+    dong = ("11410", "홍은동")
+    formula = [(dong, Deal("홍은동", 16, deposit, 7, "8-541")) for deposit in (987, 470, 486, 500)]
+    youth = [(dong, Deal("홍은동", 16, 100, 21, "9"))] * 3
+    private = [(dong, Deal("홍은동", 20, 500, 45, "10"))] * 3 + [(dong, Deal("홍은동", 20, 200, 20, "11"))]
+    assert update_rents.without_public_housing(formula + youth + private) == private
